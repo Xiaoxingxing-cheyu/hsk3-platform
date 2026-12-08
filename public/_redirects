@@ -1,0 +1,4 @@
+# SPA fallback for static hosts (Cloudflare Pages, Netlify).
+# Any unknown path is served index.html with HTTP 200 so that client-side
+# routing (/login, /teacher, /student/lessons/...) works on a hard refresh.
+/*    /index.html   200
