@@ -1,0 +1,13 @@
+# Normalise line endings so Windows checkouts do not produce noisy diffs
+# and Vercel builds see the same bytes as local.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+# Keep generated lockfile diffs readable
+package-lock.json text eol=lf

@@ -1,0 +1,330 @@
+/* ==========================================================================
+   Application shell: sidebar on desktop, bottom tab bar on mobile
+   ========================================================================== */
+
+.app-shell {
+  display: flex;
+  min-height: 100dvh;
+  background: var(--c-paper);
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  width: 264px;
+  flex: 0 0 264px;
+  background: var(--c-card);
+  border-right: 1px solid var(--c-line);
+  padding: var(--sp-5) var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-2);
+}
+
+.brand__mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, var(--c-green-400), var(--c-green-600));
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-hanzi);
+  font-size: 1.5rem;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(5, 150, 105, 0.35);
+  flex: none;
+}
+
+.brand__text strong {
+  display: block;
+  font-size: var(--fs-md);
+  letter-spacing: -0.01em;
+}
+
+.brand__text span {
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+  font-family: var(--font-zh);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.nav__label {
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--c-muted);
+  font-weight: 800;
+  padding: var(--sp-3) var(--sp-3) var(--sp-1);
+}
+
+.nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 10px var(--sp-3);
+  border-radius: var(--r-md);
+  color: var(--c-ink-soft);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  text-decoration: none !important;
+  transition: background var(--transition), color var(--transition);
+}
+
+.nav__item:hover {
+  background: #f1f7f3;
+  color: var(--c-ink);
+}
+
+.nav__item.is-active {
+  background: var(--c-green-50);
+  color: var(--c-primary-dark);
+  box-shadow: inset 0 0 0 1px var(--c-green-200);
+}
+
+.nav__icon {
+  font-size: 1.15rem;
+  width: 22px;
+  text-align: center;
+  flex: none;
+}
+
+.nav__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.nav__text .zh {
+  font-size: 0.75em;
+  color: var(--c-muted);
+  font-weight: 500;
+}
+
+.sidebar__footer {
+  margin-top: auto;
+  border-top: 1px solid var(--c-line);
+  padding-top: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2);
+  border-radius: var(--r-md);
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--c-primary-soft);
+  color: var(--c-primary-dark);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  flex: none;
+  border: 2px solid var(--c-green-200);
+}
+
+.user-chip__meta {
+  min-width: 0;
+}
+
+.user-chip__meta strong {
+  display: block;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-chip__meta span {
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+}
+
+/* ---------- Main column ---------- */
+.app-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-content {
+  width: 100%;
+  max-width: var(--w-app);
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-6) var(--sp-16);
+  flex: 1;
+}
+
+.app-content--narrow {
+  max-width: var(--w-narrow);
+}
+
+/* ---------- Mobile top bar ---------- */
+.mobile-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-card);
+  border-bottom: 1px solid var(--c-line);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.mobile-bar .brand__mark {
+  width: 34px;
+  height: 34px;
+  font-size: 1.15rem;
+  border-radius: 10px;
+}
+
+/* The chunky button shadow looks clipped inside the sticky bar; use a flat
+   outline instead on mobile. */
+.mobile-bar .btn--quiet {
+  box-shadow: none;
+  border: 1px solid var(--c-line-strong);
+}
+
+/* ---------- Bottom nav (mobile) ---------- */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--c-card);
+  border-top: 1px solid var(--c-line);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  z-index: 40;
+}
+
+.bottom-nav__inner {
+  display: flex;
+  justify-content: space-around;
+  align-items: stretch;
+}
+
+.bottom-nav__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border-radius: var(--r-sm);
+  color: var(--c-muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none !important;
+}
+
+.bottom-nav__item .nav__icon {
+  font-size: 1.25rem;
+}
+
+.bottom-nav__item.is-active {
+  color: var(--c-primary-dark);
+  background: var(--c-green-50);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-bar {
+    display: flex;
+  }
+
+  .bottom-nav {
+    display: block;
+  }
+
+  .app-content {
+    padding: var(--sp-4) var(--sp-4) calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .page-head h1 {
+    font-size: var(--fs-xl);
+  }
+}
+
+/* ---------- Public / auth layout ---------- */
+.public-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(1200px 600px at 20% -10%, #dcfce7 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, #dbeafe 0%, transparent 55%), var(--c-paper);
+}
+
+.public-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-6) var(--sp-4);
+}
+
+.auth-card {
+  width: min(440px, 100%);
+  background: var(--c-card);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--c-line);
+  box-shadow: var(--sh-md);
+  padding: var(--sp-8);
+}
+
+.auth-card__head {
+  text-align: center;
+  margin-bottom: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.auth-card__head .brand__mark {
+  width: 56px;
+  height: 56px;
+  font-size: 2rem;
+  border-radius: 17px;
+}
+
+.auth-card h1 {
+  font-size: var(--fs-xl);
+}
+
+.auth-card__foot {
+  margin-top: var(--sp-5);
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+}

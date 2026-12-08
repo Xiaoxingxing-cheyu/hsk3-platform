@@ -1,0 +1,48 @@
+# Supabase local configuration (used by the Supabase CLI when available).
+# The hosted project needs no local Docker: open the SQL editor and run the
+# files in supabase/migrations in order, then deploy the functions.
+
+project_id = "hsk3-platform"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+jwt_expiry = 3600
+enable_signup = false
+
+[auth.email]
+enable_signup = false
+double_confirm_changes = false
+
+[functions.register-device]
+verify_jwt = true
+
+[functions.check-device]
+verify_jwt = true
+
+[functions.create-student]
+verify_jwt = true
+
+[functions.submit-exam]
+verify_jwt = true
+
+[storage]
+enabled = true
+# Course images / audio. Never large video files.
+file_size_limit = "5MiB"

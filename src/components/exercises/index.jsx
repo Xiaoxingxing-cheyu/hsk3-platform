@@ -1,0 +1,694 @@
+/**
+ * Exercise renderers.
+ *
+ * Seven primitives cover every required task format:
+ *   intro  - teaching card (ungraded)
+ *   choice - single choice (hanzi / pinyin / Russian / English / listening)
+ *   tone   - tone identification
+ *   match  - word ↔ meaning matching
+ *   order  - sentence / word ordering
+ *   input  - typed answer (hanzi, pinyin, Russian, Chinese)
+ *   speech - Web Speech API recognition
+ *
+ * The public payload never contains the answer key. Feedback is rendered only
+ * from the server response (`result`), which arrives after grading.
+ */
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Bi } from '../common/Bi.jsx'
+import {
+  isSpeechRecognitionSupported,
+  isSpeechSynthesisSupported,
+  speak,
+  startRecognition,
+} from '../../features/speech/speech.js'
+
+const LETTERS = 'ABCDEFGH'
+
+/** Empty response object for a task type. */
+export function emptyResponse(type) {
+  switch (type) {
+    case 'match':
+      return { pairs: [] }
+    case 'order':
+      return { order: [] }
+    case 'input':
+      return { text: '' }
+    case 'speech':
+      return { transcript: '' }
+    case 'tone':
+      return { tone: null }
+    case 'choice':
+      return { option_id: null }
+    default:
+      return {}
+  }
+}
+
+/** Whether the current response can be submitted. */
+export function isResponseComplete(type, response) {
+  if (!response) return false
+  switch (type) {
+    case 'intro':
+      return true
+    case 'match':
+      return Array.isArray(response.pairs) && response.pairs.length > 0
+    case 'order':
+      return Array.isArray(response.order) && response.order.length > 0
+    case 'input':
+      return typeof response.text === 'string' && response.text.trim().length > 0
+    case 'speech':
+      return typeof response.transcript === 'string' && response.transcript.trim().length > 0
+    case 'tone':
+      return response.tone !== null && response.tone !== undefined
+    case 'choice':
+      return Boolean(response.option_id)
+    default:
+      return false
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Teaching card                                                       */
+/* ------------------------------------------------------------------ */
+
+const TONE_MARKS = { 1: 'ˉ', 2: 'ˊ', 3: 'ˇ', 4: 'ˋ' }
+
+export function IntroCard({ exercise }) {
+  const p = exercise.prompt || {}
+  return (
+    <div>
+      {p.hanzi ? (
+        <div className="hanzi-display">
+          <span className="hanzi-display__char hanzi">{p.hanzi}</span>
+          {p.pinyin ? <span className="hanzi-display__pinyin">{p.pinyin}</span> : null}
+          {p.tone ? (
+            <span className="hanzi-display__tone">
+              {TONE_MARKS[p.tone] || ''} {p.tone_ru || `тон ${p.tone}`}
+              {p.tone_zh ? <span lang="zh"> · {p.tone_zh}</span> : null}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+
+      {p.meanings ? (
+        <div className="stack--sm stack" style={{ marginBottom: 20 }}>
+          <div className="row">
+            <span className="badge">RU</span>
+            <strong>{p.meanings.ru}</strong>
+          </div>
+          <div className="row">
+            <span className="badge badge--blue">EN</span>
+            <span>{p.meanings.en}</span>
+          </div>
+        </div>
+      ) : null}
+
+      {Array.isArray(p.words) && p.words.length > 0 ? (
+        <div className="grid grid--3" style={{ marginBottom: 20 }}>
+          {p.words.map((w) => (
+            <div key={w.hanzi} className="word-card" style={{ marginBottom: 0 }}>
+              <span className="word-card__hanzi hanzi">{w.hanzi}</span>
+              <span className="word-card__pinyin pinyin">{w.pinyin}</span>
+              <span className="word-card__meanings">
+                <span>{w.ru}</span>
+                <span className="muted">· {w.en}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {p.example ? (
+        <div className="card" style={{ background: '#f7fdf9', boxShadow: 'none' }}>
+          <div className="xs muted" style={{ marginBottom: 6 }}>
+            <Bi ru="Пример" zh="例句" inline />
+          </div>
+          <div className="hanzi" style={{ fontSize: '1.35rem' }}>
+            {p.example.zh}
+          </div>
+          {p.example.pinyin ? <div className="pinyin">{p.example.pinyin}</div> : null}
+          <div className="small muted" style={{ marginTop: 4 }}>
+            {p.example.ru}
+          </div>
+        </div>
+      ) : null}
+
+      {p.note ? (
+        <div className="alert alert--info" style={{ marginTop: 16, marginBottom: 0 }}>
+          <span className="alert__icon">💡</span>
+          <div>
+            <div>{p.note.ru}</div>
+            {p.note.zh ? (
+              <div className="bi__zh" lang="zh">
+                {p.note.zh}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Single choice                                                       */
+/* ------------------------------------------------------------------ */
+
+export function ChoiceExercise({ exercise, response, onChange, disabled, result }) {
+  const options = exercise.options || []
+  const fmt = exercise.prompt?.option_format || 'text'
+  const selectedId = response?.option_id
+  const correctId = result?.correct_answer?.correct_option_id
+
+  return (
+    <div className="options">
+      {options.map((opt, i) => {
+        const isSelected = selectedId === opt.id
+        const isCorrect = result && correctId === opt.id
+        const isWrong = result && isSelected && correctId !== opt.id
+        const cls = [
+          'option',
+          isSelected && !result ? 'is-selected' : '',
+          isCorrect ? 'is-correct' : '',
+          isWrong ? 'is-wrong' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')
+
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            className={cls}
+            disabled={disabled}
+            aria-pressed={isSelected}
+            onClick={() => onChange({ option_id: opt.id })}
+          >
+            <span className="option__key">{LETTERS[i] || i + 1}</span>
+            <span className="option__body">
+              <span className={fmt === 'hanzi' ? 'option__hanzi hanzi' : ''}>{opt.text}</span>
+              {opt.pinyin ? <span className="option__sub pinyin">{opt.pinyin}</span> : null}
+              {opt.sub ? <span className="option__sub">{opt.sub}</span> : null}
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Tone identification                                                 */
+/* ------------------------------------------------------------------ */
+
+const TONES = [
+  { tone: 1, mark: 'ˉ', ru: 'Первый тон', zh: '第一声' },
+  { tone: 2, mark: 'ˊ', ru: 'Второй тон', zh: '第二声' },
+  { tone: 3, mark: 'ˇ', ru: 'Третий тон', zh: '第三声' },
+  { tone: 4, mark: 'ˋ', ru: 'Четвёртый тон', zh: '第四声' },
+  { tone: 5, mark: '·', ru: 'Нейтральный', zh: '轻声' },
+]
+
+export function ToneExercise({ response, onChange, disabled, result }) {
+  const selected = response?.tone
+  const correct = result?.correct_answer?.tone
+
+  return (
+    <div className="tone-grid">
+      {TONES.map((t) => {
+        const cls = [
+          'tone-chip',
+          selected === t.tone && !result ? 'is-selected' : '',
+          result && correct === t.tone ? 'is-correct' : '',
+          result && selected === t.tone && correct !== t.tone ? 'is-wrong' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')
+        return (
+          <button
+            key={t.tone}
+            type="button"
+            className={cls}
+            disabled={disabled}
+            aria-pressed={selected === t.tone}
+            onClick={() => onChange({ tone: t.tone })}
+          >
+            <span className="tone-chip__mark">{t.mark}</span>
+            <span>{t.ru}</span>
+            <span className="tone-chip__label" lang="zh">
+              {t.zh}
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Matching                                                            */
+/* ------------------------------------------------------------------ */
+
+export function MatchExercise({ exercise, response, onChange, disabled, result }) {
+  const options = exercise.options || []
+  const left = useMemo(() => options.filter((o) => o.side === 'left'), [options])
+  const right = useMemo(() => options.filter((o) => o.side === 'right'), [options])
+
+  const [activeLeft, setActiveLeft] = useState(null)
+  const pairs = response?.pairs || []
+  const map = useMemo(() => {
+    const m = {}
+    for (const p of pairs) m[p.left] = p.right
+    return m
+  }, [pairs])
+
+  const rightUsed = new Set(pairs.map((p) => p.right))
+  const keyMap = result?.correct_answer?.map || null
+
+  function pickLeft(id) {
+    if (disabled || map[id]) return
+    setActiveLeft((prev) => (prev === id ? null : id))
+  }
+
+  function pickRight(id) {
+    if (disabled || rightUsed.has(id) || !activeLeft) return
+    onChange({ pairs: [...pairs, { left: activeLeft, right: id }] })
+    setActiveLeft(null)
+  }
+
+  function unpair(leftId) {
+    if (disabled) return
+    onChange({ pairs: pairs.filter((p) => p.left !== leftId) })
+  }
+
+  function pairState(leftId) {
+    if (!keyMap) return null
+    const chosen = map[leftId]
+    if (!chosen) return 'missing'
+    return keyMap[leftId] === chosen ? 'ok' : 'bad'
+  }
+
+  return (
+    <div className="grid grid--2" style={{ alignItems: 'start' }}>
+      <div className="stack stack--sm">
+        <span className="xs muted">
+          <Bi ru="Слово" zh="词语" inline />
+        </span>
+        {left.map((item) => {
+          const chosen = map[item.id]
+          const state = pairState(item.id)
+          const cls = [
+            'option',
+            activeLeft === item.id ? 'is-selected' : '',
+            state === 'ok' ? 'is-correct' : '',
+            state === 'bad' ? 'is-wrong' : '',
+            chosen ? 'is-selected' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={cls}
+              disabled={disabled || Boolean(chosen)}
+              onClick={() => (chosen ? unpair(item.id) : pickLeft(item.id))}
+              title={chosen ? 'Нажмите, чтобы отменить / 点击取消' : undefined}
+            >
+              <span className="option__body">
+                <span className="option__hanzi hanzi">{item.text}</span>
+                {item.pinyin ? <span className="option__sub pinyin">{item.pinyin}</span> : null}
+              </span>
+              {chosen ? <span className="option__sub">🔗</span> : null}
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="stack stack--sm">
+        <span className="xs muted">
+          <Bi ru="Значение" zh="释义" inline />
+        </span>
+        {right.map((item) => {
+          const used = rightUsed.has(item.id)
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`option ${used ? 'is-selected' : ''}`}
+              disabled={disabled || used}
+              onClick={() => pickRight(item.id)}
+            >
+              <span className="option__body">
+                <span>{item.text}</span>
+                {item.sub ? <span className="option__sub">{item.sub}</span> : null}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {pairs.length > 0 && !disabled ? (
+        <div className="xs muted" style={{ gridColumn: '1 / -1' }}>
+          <Bi ru="Нажмите на слово слева, чтобы отменить пару." zh="点击左侧词语可取消配对。" inline />
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Ordering                                                            */
+/* ------------------------------------------------------------------ */
+
+export function OrderExercise({ exercise, response, onChange, disabled, result }) {
+  const tokens = exercise.options || []
+  const order = response?.order || []
+  const byId = useMemo(() => Object.fromEntries(tokens.map((t) => [t.id, t])), [tokens])
+  const remaining = tokens.filter((t) => !order.includes(t.id))
+  const correctOrder = result?.correct_answer?.order || null
+
+  function add(id) {
+    if (disabled) return
+    onChange({ order: [...order, id] })
+  }
+  function remove(id) {
+    if (disabled) return
+    onChange({ order: order.filter((x) => x !== id) })
+  }
+
+  return (
+    <div>
+      <div className="sentence-slots" aria-label="Ваш ответ / 你的答案">
+        {order.length === 0 ? (
+          <span className="xs muted">
+            <Bi ru="Нажимайте на слова ниже…" zh="点击下方词语组句…" inline />
+          </span>
+        ) : null}
+        {order.map((id, idx) => {
+          const isRight = correctOrder ? correctOrder[idx] === id : null
+          const cls = [
+            'token',
+            'token--placed',
+            correctOrder && isRight ? 'is-correct' : '',
+            correctOrder && !isRight ? 'is-wrong' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+          return (
+            <button
+              key={`${id}-${idx}`}
+              type="button"
+              className={cls}
+              disabled={disabled}
+              onClick={() => remove(id)}
+            >
+              {byId[id]?.text ?? id}
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="word-bank">
+        {remaining.map((t) => (
+          <button key={t.id} type="button" className="token" disabled={disabled} onClick={() => add(t.id)}>
+            {t.text}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Typed input                                                         */
+/* ------------------------------------------------------------------ */
+
+const INPUT_STYLE = {
+  hanzi: { className: 'input input--hanzi', placeholder: '汉字', lang: 'zh' },
+  pinyin: { className: 'input input--pinyin', placeholder: 'pīnyīn', lang: 'en' },
+  ru: { className: 'input', placeholder: 'Напишите по-русски', lang: 'ru' },
+  zh: { className: 'input input--hanzi', placeholder: '写中文句子', lang: 'zh' },
+}
+
+export function InputExercise({ exercise, response, onChange, disabled }) {
+  const mode = exercise.prompt?.input_mode || 'hanzi'
+  const style = INPUT_STYLE[mode] || INPUT_STYLE.hanzi
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (!disabled) ref.current?.focus()
+  }, [exercise.id, disabled])
+
+  return (
+    <div>
+      <input
+        ref={ref}
+        type="text"
+        className={style.className}
+        lang={style.lang}
+        placeholder={style.placeholder}
+        value={response?.text || ''}
+        disabled={disabled}
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="off"
+        spellCheck="false"
+        onChange={(e) => onChange({ text: e.target.value })}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.preventDefault()
+        }}
+      />
+      {exercise.prompt?.input_hint ? (
+        <p className="xs muted" style={{ marginTop: 8 }}>
+          {exercise.prompt.input_hint}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Speech                                                             */
+/* ------------------------------------------------------------------ */
+
+export function SpeechExercise({ exercise, response, onChange, disabled }) {
+  const [listening, setListening] = useState(false)
+  const [error, setError] = useState(null)
+  const [speaking, setSpeaking] = useState(false)
+  const stopRef = useRef(null)
+  const supported = isSpeechRecognitionSupported()
+  const say = exercise.prompt?.say || ''
+
+  useEffect(() => {
+    return () => stopRef.current?.()
+  }, [])
+
+  function start() {
+    if (disabled) return
+    setError(null)
+    setListening(true)
+    stopRef.current = startRecognition({
+      lang: exercise.prompt?.lang || 'zh-CN',
+      onResult: (text) => {
+        setListening(false)
+        if (text) onChange({ transcript: text })
+      },
+      onError: (code) => {
+        setListening(false)
+        setError(code)
+      },
+      onEnd: () => setListening(false),
+    })
+  }
+
+  async function playSample() {
+    setSpeaking(true)
+    await speak(say, { lang: exercise.prompt?.lang || 'zh-CN' })
+    setSpeaking(false)
+  }
+
+  return (
+    <div className="speech-box">
+      {say ? (
+        <div className="stack stack--sm" style={{ alignItems: 'center' }}>
+          <div className="hanzi" style={{ fontSize: '1.6rem' }}>
+            {say}
+          </div>
+          {exercise.prompt?.pinyin ? <div className="pinyin">{exercise.prompt.pinyin}</div> : null}
+          {exercise.prompt?.translation_ru ? (
+            <div className="small muted">{exercise.prompt.translation_ru}</div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {isSpeechSynthesisSupported() && say ? (
+        <button type="button" className={`audio-btn ${speaking ? 'audio-btn--playing' : ''}`} onClick={playSample}>
+          🔊 <Bi ru="Прослушать образец" zh="听示范" inline />
+        </button>
+      ) : null}
+
+      {!supported ? (
+        <div className="alert alert--warn" style={{ marginBottom: 0, textAlign: 'left' }}>
+          <span className="alert__icon">⚠️</span>
+          <div>
+            <div>
+              Голосовое распознавание недоступно в этом браузере. Введите предложение вручную — ответ будет
+              проверен.
+            </div>
+            <div className="bi__zh" lang="zh">
+              此浏览器不支持语音识别，请手动输入句子，系统仍会正常评分。
+            </div>
+            <input
+              type="text"
+              className="input input--hanzi"
+              style={{ marginTop: 10 }}
+              lang="zh"
+              value={response?.transcript || ''}
+              disabled={disabled}
+              onChange={(e) => onChange({ transcript: e.target.value })}
+              placeholder="在这里输入句子 / 在此输入句子"
+            />
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className={`mic-btn ${listening ? 'is-listening' : ''}`}
+          onClick={start}
+          disabled={disabled || listening}
+          aria-label="Начать запись / 开始录音"
+        >
+          🎤
+        </button>
+      )}
+
+      {listening ? (
+        <div className="small muted">
+          <Bi ru="Слушаю…" zh="正在听…" inline />
+        </div>
+      ) : null}
+
+      <div className="transcript" lang="zh">
+        {response?.transcript || (
+          <span className="xs muted">
+            <Bi ru="Распознанный текст появится здесь" zh="识别结果将显示在这里" inline />
+          </span>
+        )}
+      </div>
+
+      {error ? (
+        <div className="xs" style={{ color: 'var(--c-danger)' }}>
+          {error === 'not-allowed'
+            ? 'Доступ к микрофону запрещён. Разрешите его в настройках браузера. / 麦克风权限被拒绝。'
+            : `Ошибка распознавания: ${error} / 识别错误`}
+        </div>
+      ) : null}
+
+      <div className="xs muted" style={{ maxWidth: 420 }}>
+        <Bi
+          ru="Это распознавание речи, а не оценка произношения: платформа сравнивает распознанный текст с образцом."
+          zh="这是语音识别，不是发音评分：平台只比较识别出的文本与目标句子。"
+        />
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Dispatcher                                                          */
+/* ------------------------------------------------------------------ */
+
+export function ExerciseBody({ exercise, response, onChange, disabled, result }) {
+  switch (exercise.type) {
+    case 'intro':
+      return <IntroCard exercise={exercise} />
+    case 'choice':
+      return (
+        <ChoiceExercise
+          exercise={exercise}
+          response={response}
+          onChange={onChange}
+          disabled={disabled}
+          result={result}
+        />
+      )
+    case 'tone':
+      return <ToneExercise response={response} onChange={onChange} disabled={disabled} result={result} />
+    case 'match':
+      return (
+        <MatchExercise
+          exercise={exercise}
+          response={response}
+          onChange={onChange}
+          disabled={disabled}
+          result={result}
+        />
+      )
+    case 'order':
+      return (
+        <OrderExercise
+          exercise={exercise}
+          response={response}
+          onChange={onChange}
+          disabled={disabled}
+          result={result}
+        />
+      )
+    case 'input':
+      return (
+        <InputExercise exercise={exercise} response={response} onChange={onChange} disabled={disabled} />
+      )
+    case 'speech':
+      return (
+        <SpeechExercise exercise={exercise} response={response} onChange={onChange} disabled={disabled} />
+      )
+    default:
+      return (
+        <div className="alert alert--warn">
+          <span className="alert__icon">⚠️</span>
+          <div>
+            Неизвестный тип задания: <code>{exercise.type}</code>
+            <div className="bi__zh" lang="zh">
+              未知题型
+            </div>
+          </div>
+        </div>
+      )
+  }
+}
+
+/** Human label for the task ribbon (bilingual). */
+export function exerciseLabel(exercise) {
+  const skill = exercise.prompt?.skill
+  const bySkill = {
+    listening: { ru: 'Аудирование', zh: '听辨' },
+    reading: { ru: 'Чтение', zh: '认读' },
+    pinyin: { ru: 'Пиньинь', zh: '拼音' },
+    tone: { ru: 'Тон', zh: '声调' },
+    meaning: { ru: 'Значение', zh: '释义' },
+    vocabulary: { ru: 'Словарь', zh: '词汇' },
+    grammar: { ru: 'Грамматика', zh: '语法' },
+    writing: { ru: 'Письмо', zh: '书写' },
+    translation: { ru: 'Перевод', zh: '翻译' },
+    speaking: { ru: 'Говорение', zh: '口语' },
+    review: { ru: 'Повторение', zh: '复习' },
+  }
+  if (skill && bySkill[skill]) return bySkill[skill]
+  switch (exercise.type) {
+    case 'intro':
+      return { ru: 'Новая тема', zh: '新知识' }
+    case 'tone':
+      return bySkill.tone
+    case 'match':
+      return { ru: 'Соответствие', zh: '配对' }
+    case 'order':
+      return { ru: 'Порядок слов', zh: '语序' }
+    case 'input':
+      return { ru: 'Письменный ответ', zh: '书写' }
+    case 'speech':
+      return bySkill.speaking
+    default:
+      return { ru: 'Задание', zh: '练习' }
+  }
+}

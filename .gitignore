@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+.npm-cache/
+
+# build output
+dist/
+dist-ssr/
+
+# local env files - NEVER commit keys
+.env
+.env.local
+.env.*.local
+
+# transient dirs created by editors / tools
+.tmp/
+*.tmpdir/
+.*.tmpdir/
+
+# supabase local state & secrets
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+
+# Supabase CLI home redirected into the project (its telemetry/token cache)
+.home/
+
+# editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log

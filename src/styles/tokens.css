@@ -1,0 +1,96 @@
+/* ==========================================================================
+   Design tokens
+   A single source of truth for colours, spacing, radii, shadows and type.
+   The palette is Duolingo-*inspired* (friendly green, rounded cards, chunky
+   buttons) but original: no logos, illustrations or assets from Duolingo.
+   ========================================================================== */
+
+:root {
+  /* Brand */
+  --c-green-50: #ecfdf5;
+  --c-green-100: #d1fae5;
+  --c-green-200: #a7f3d0;
+  --c-green-400: #34d399;
+  --c-green-500: #10b981;
+  --c-green-600: #059669;
+  --c-green-700: #047857;
+  --c-green-900: #064e3b;
+
+  /* Accents used for exercise types / feedback */
+  --c-blue-500: #3b82f6;
+  --c-blue-600: #2563eb;
+  --c-blue-50: #eff6ff;
+  --c-amber-500: #f59e0b;
+  --c-amber-50: #fffbeb;
+  --c-red-500: #ef4444;
+  --c-red-600: #dc2626;
+  --c-red-50: #fef2f2;
+  --c-purple-500: #8b5cf6;
+  --c-purple-50: #f5f3ff;
+
+  /* Neutrals */
+  --c-ink: #10231b;
+  --c-ink-soft: #3f5a4e;
+  --c-muted: #6b7f75;
+  --c-line: #e2e8e4;
+  --c-line-strong: #c9d6cf;
+  --c-paper: #f6faf7;
+  --c-card: #ffffff;
+
+  /* Semantic */
+  --c-primary: var(--c-green-600);
+  --c-primary-dark: var(--c-green-700);
+  --c-primary-soft: var(--c-green-100);
+  --c-success: #16a34a;
+  --c-success-soft: #dcfce7;
+  --c-danger: var(--c-red-600);
+  --c-danger-soft: var(--c-red-50);
+  --c-warning: #b45309;
+  --c-warning-soft: var(--c-amber-50);
+
+  /* Type */
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-zh: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif;
+  --font-hanzi: "Kaiti SC", "STKaiti", "KaiTi", var(--font-zh);
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: 2.25rem;
+  --fs-hanzi-xl: 4.5rem;
+  --fs-hanzi-lg: 3rem;
+
+  /* Spacing scale (4px base) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* Radii */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-pill: 999px;
+
+  /* Elevation */
+  --sh-sm: 0 1px 2px rgba(16, 35, 27, 0.06);
+  --sh-md: 0 6px 18px rgba(16, 35, 27, 0.08);
+  --sh-lg: 0 18px 40px rgba(16, 35, 27, 0.12);
+  --sh-inset: inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+
+  /* Layout */
+  --w-app: 1120px;
+  --w-narrow: 640px;
+  --h-nav: 68px;
+  --transition: 160ms ease;
+}

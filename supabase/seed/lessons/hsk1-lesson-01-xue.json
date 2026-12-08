@@ -1,0 +1,697 @@
+{
+  "schema_version": 1,
+  "course": {
+    "code": "hsk1-core-2026",
+    "level": 1,
+    "title_ru": "HSK 1 — базовый курс",
+    "title_zh": "HSK 1 基础课程",
+    "subtitle_ru": "Первый уровень: иероглифы, тоны и первые фразы",
+    "subtitle_zh": "第一级：汉字、声调与基础句型",
+    "description_ru": "Демонстрационный курс платформы. Первый урок построен вокруг иероглифа 学 и слов 学生, 学习, 学校.",
+    "description_zh": "平台示例课程。第一课围绕汉字「学」及词语「学生、学习、学校」展开。",
+    "textbook": "HSK 3.0 Standard Course (sample)"
+  },
+  "lessons": [
+    {
+      "ordinal": 1,
+      "title_ru": "Урок 1. Иероглиф 学",
+      "title_zh": "第一课：汉字「学」",
+      "focus_hanzi": "学",
+      "summary_ru": "Знакомство с 学 (xué), вторым тоном и словами 学生, 学习, 学校.",
+      "summary_zh": "学习汉字「学」(xué)、第二声，以及「学生、学习、学校」。",
+      "video": {
+        "status": "planned",
+        "provider": null,
+        "url": null,
+        "duration_sec": null,
+        "note_ru": "Видеоурок будет добавлен преподавателем (внешний хостинг).",
+        "note_zh": "课程视频将由教师添加（外部视频托管）。"
+      },
+      "modules": {
+        "preview": [
+          {
+            "type": "intro",
+            "points": 0,
+            "prompt": {
+              "skill": "reading",
+              "ru": "Новый иероглиф",
+              "zh": "认识新汉字",
+              "hanzi": "学",
+              "pinyin": "xué",
+              "tone": 2,
+              "tone_ru": "второй тон (восходящий)",
+              "tone_zh": "第二声（阳平）",
+              "meanings": { "ru": "учиться, изучать", "en": "to study, to learn" },
+              "note": {
+                "ru": "Сверху — «крыша» 冖, ниже ребёнок 子: ребёнок под крышей школы. В упрощённом написании 8 черт.",
+                "zh": "上部是「冖」，下部是「子」，像孩子在学校屋檐下学习。简体共 8 画。"
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": {}
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "pinyin",
+              "ru": "Выберите правильный пиньинь для 学",
+              "zh": "选择「学」的正确拼音",
+              "option_format": "pinyin"
+            },
+            "options": [
+              { "id": "a", "text": "xué" },
+              { "id": "b", "text": "xuè" },
+              { "id": "c", "text": "xiě" },
+              { "id": "d", "text": "shuō" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "学 читается xué — второй, восходящий тон.",
+              "zh": "「学」读 xué，是第二声。"
+            }
+          },
+          {
+            "type": "tone",
+            "points": 10,
+            "prompt": {
+              "skill": "tone",
+              "ru": "Какой тон у слога xué в иероглифе 学?",
+              "zh": "「学」的 xué 是第几声？",
+              "hanzi": "学",
+              "pinyin": "xué"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "tone": 2 },
+            "explanation": {
+              "ru": "Знак ˊ над e обозначает второй тон: голос идёт вверх.",
+              "zh": "e 上的 ˊ 表示第二声，声音由低到高。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "meaning",
+              "ru": "Что означает 学?",
+              "zh": "「学」是什么意思？",
+              "option_format": "text"
+            },
+            "options": [
+              { "id": "a", "text": "учиться, изучать" },
+              { "id": "b", "text": "отдыхать" },
+              { "id": "c", "text": "работать" },
+              { "id": "d", "text": "жить" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "学 — «учиться, изучать». Отдельный иероглиф обычно входит в слова.",
+              "zh": "「学」表示学习，常与其他字组成词语。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "meaning",
+              "ru": "Выберите английское значение 学",
+              "zh": "选择「学」的英文释义",
+              "option_format": "text"
+            },
+            "options": [
+              { "id": "a", "text": "to study / to learn" },
+              { "id": "b", "text": "to sleep" },
+              { "id": "c", "text": "to eat" },
+              { "id": "d", "text": "to buy" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "Английское соответствие — to study / to learn.",
+              "zh": "英文对应 to study / to learn。"
+            }
+          },
+          {
+            "type": "intro",
+            "points": 0,
+            "prompt": {
+              "skill": "vocabulary",
+              "ru": "Три слова с иероглифом 学",
+              "zh": "含「学」的三个词",
+              "words": [
+                { "hanzi": "学生", "pinyin": "xuésheng", "ru": "ученик, студент", "en": "student" },
+                { "hanzi": "学习", "pinyin": "xuéxí", "ru": "учиться, изучать", "en": "to study" },
+                { "hanzi": "学校", "pinyin": "xuéxiào", "ru": "школа", "en": "school" }
+              ],
+              "note": {
+                "ru": "В 学生 второй слог читается нейтрально: xuésheng, а не xuéshēng.",
+                "zh": "「学生」的第二个音节读轻声：xuésheng。"
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": {}
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "listening",
+              "ru": "Прослушайте слово и выберите иероглифы",
+              "zh": "听录音，选择对应的汉字",
+              "option_format": "hanzi"
+            },
+            "options": [
+              { "id": "a", "text": "学习", "pinyin": "xuéxí" },
+              { "id": "b", "text": "学生", "pinyin": "xuésheng" },
+              { "id": "c", "text": "学校", "pinyin": "xuéxiào" },
+              { "id": "d", "text": "学院", "pinyin": "xuéyuàn" }
+            ],
+            "media": { "audio_text": "学生", "audio_lang": "zh-CN" },
+            "answer": { "correct_option_id": "b" },
+            "explanation": {
+              "ru": "Звучит xuésheng — 学生, «ученик».",
+              "zh": "听到的是 xuésheng，即「学生」。"
+            }
+          },
+          {
+            "type": "match",
+            "points": 20,
+            "prompt": {
+              "skill": "vocabulary",
+              "ru": "Соедините слова со значениями",
+              "zh": "把词语与释义配对"
+            },
+            "options": [
+              { "id": "L1", "side": "left", "text": "学生", "pinyin": "xuésheng" },
+              { "id": "L2", "side": "left", "text": "学习", "pinyin": "xuéxí" },
+              { "id": "L3", "side": "left", "text": "学校", "pinyin": "xuéxiào" },
+              { "id": "R1", "side": "right", "text": "учиться" },
+              { "id": "R2", "side": "right", "text": "ученик, студент" },
+              { "id": "R3", "side": "right", "text": "школа" }
+            ],
+            "media": {},
+            "answer": { "map": { "L1": "R2", "L2": "R1", "L3": "R3" } },
+            "explanation": {
+              "ru": "学生 — ученик, 学习 — учиться, 学校 — школа.",
+              "zh": "学生—学生，学习—学习，学校—学校。"
+            }
+          },
+          {
+            "type": "intro",
+            "points": 0,
+            "prompt": {
+              "skill": "grammar",
+              "ru": "Простое предложение",
+              "zh": "简单句",
+              "example": {
+                "zh": "我是学生。",
+                "pinyin": "Wǒ shì xuésheng.",
+                "ru": "Я студент."
+              },
+              "note": {
+                "ru": "是 (shì) связывает два существительных: «A есть B». В русском «быть» в настоящем времени опускается, в китайском 是 нужен.",
+                "zh": "「是」连接两个名词：A 是 B。中文里一般不能省略「是」。"
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": {}
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "listening",
+              "ru": "Прослушайте слово и выберите правильный пиньинь",
+              "zh": "听录音，选择正确的拼音",
+              "option_format": "pinyin"
+            },
+            "options": [
+              { "id": "a", "text": "xuéxiào" },
+              { "id": "b", "text": "xuéxí" },
+              { "id": "c", "text": "xuésheng" },
+              { "id": "d", "text": "xué" }
+            ],
+            "media": { "audio_text": "学校", "audio_lang": "zh-CN" },
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "学校 — xuéxiào, «школа».",
+              "zh": "「学校」读 xuéxiào。"
+            }
+          },
+          {
+            "type": "order",
+            "points": 15,
+            "prompt": {
+              "skill": "grammar",
+              "ru": "Составьте предложение «Я студент»",
+              "zh": "组成句子：我是学生。",
+              "hint_ru": "Порядок: подлежащее → 是 → существительное.",
+              "hint_zh": "语序：主语 → 是 → 名词。"
+            },
+            "options": [
+              { "id": "b1", "text": "学生" },
+              { "id": "b2", "text": "。" },
+              { "id": "b3", "text": "我" },
+              { "id": "b4", "text": "是" }
+            ],
+            "media": {},
+            "answer": { "order": ["b3", "b4", "b1", "b2"] },
+            "explanation": {
+              "ru": "我 + 是 + 学生 + 。 — «Я студент».",
+              "zh": "我 + 是 + 学生 + 。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 15,
+            "prompt": {
+              "skill": "writing",
+              "ru": "Напишите иероглиф «учиться»",
+              "zh": "写出「学习」的「学」字",
+              "input_mode": "hanzi",
+              "input_hint": "Один иероглиф / 一个汉字"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["学"] },
+            "explanation": {
+              "ru": "学 — 8 черт. Сверху 冖, снизу 子.",
+              "zh": "「学」共 8 画，上「冖」下「子」。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 15,
+            "prompt": {
+              "skill": "pinyin",
+              "ru": "Запишите пиньинь иероглифа 学",
+              "zh": "写出「学」的拼音",
+              "input_mode": "pinyin",
+              "input_hint": "Можно с тоном или цифрой: xué / xue2"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["xué", "xue2"] },
+            "explanation": {
+              "ru": "xué — второй тон. Запись xue2 тоже принимается.",
+              "zh": "xué 为第二声，写作 xue2 也可接受。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "translation",
+              "ru": "Выберите китайское слово «школа»",
+              "zh": "选择「学校」对应的中文词",
+              "option_format": "hanzi"
+            },
+            "options": [
+              { "id": "a", "text": "学生", "pinyin": "xuésheng" },
+              { "id": "b", "text": "学习", "pinyin": "xuéxí" },
+              { "id": "c", "text": "学校", "pinyin": "xuéxiào" },
+              { "id": "d", "text": "老师", "pinyin": "lǎoshī" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "c" },
+            "explanation": {
+              "ru": "学校 — школа. 老师 — учитель, 学生 — ученик.",
+              "zh": "「学校」= школа；「老师」是老师，「学生」是学生。"
+            }
+          }
+        ],
+        "review": [
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "review",
+              "ru": "Что означает 学习?",
+              "zh": "「学习」是什么意思？",
+              "option_format": "text"
+            },
+            "options": [
+              { "id": "a", "text": "учиться, изучать" },
+              { "id": "b", "text": "школа" },
+              { "id": "c", "text": "ученик" },
+              { "id": "d", "text": "учитель" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "学习 — учиться. 学校 — школа, 学生 — ученик.",
+              "zh": "「学习」表示学习；「学校」是学校，「学生」是学生。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 15,
+            "prompt": {
+              "skill": "pinyin",
+              "ru": "Запишите пиньинь слова 学校",
+              "zh": "写出「学校」的拼音",
+              "input_mode": "pinyin",
+              "input_hint": "xuéxiào или xue2xiao4"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["xuéxiào", "xue2xiao4"] },
+            "explanation": {
+              "ru": "xuéxiào: второй и четвёртый тоны.",
+              "zh": "xuéxiào：第二声 + 第四声。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 15,
+            "prompt": {
+              "skill": "writing",
+              "ru": "Заполните пропуск: 我 ___ 汉语。",
+              "zh": "填空：我 ___ 汉语。",
+              "input_mode": "hanzi",
+              "input_hint": "Глагол «учиться» / 表示“学习”的字"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["学"] },
+            "explanation": {
+              "ru": "我学汉语。— «Я учу китайский». В разговорной речи 学 = 学习.",
+              "zh": "我学汉语。口语中「学」=「学习」。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "listening",
+              "ru": "Прослушайте и выберите правильное слово",
+              "zh": "听录音，选择正确的词语",
+              "option_format": "hanzi"
+            },
+            "options": [
+              { "id": "a", "text": "学校", "pinyin": "xuéxiào" },
+              { "id": "b", "text": "学生", "pinyin": "xuésheng" },
+              { "id": "c", "text": "学习", "pinyin": "xuéxí" },
+              { "id": "d", "text": "汉语", "pinyin": "Hànyǔ" }
+            ],
+            "media": { "audio_text": "学校", "audio_lang": "zh-CN" },
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "Звучит xuéxiào — 学校.",
+              "zh": "听到 xuéxiào，即「学校」。"
+            }
+          },
+          {
+            "type": "order",
+            "points": 15,
+            "prompt": {
+              "skill": "grammar",
+              "ru": "Составьте предложение «Я изучаю китайский язык»",
+              "zh": "组成句子：我学习汉语。",
+              "hint_ru": "Подлежащее + глагол + дополнение.",
+              "hint_zh": "主语 + 动词 + 宾语。"
+            },
+            "options": [
+              { "id": "c1", "text": "汉语" },
+              { "id": "c2", "text": "我" },
+              { "id": "c3", "text": "。" },
+              { "id": "c4", "text": "学习" }
+            ],
+            "media": {},
+            "answer": { "order": ["c2", "c4", "c1", "c3"] },
+            "explanation": {
+              "ru": "我 + 学习 + 汉语 + 。",
+              "zh": "我 + 学习 + 汉语 + 。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 15,
+            "prompt": {
+              "skill": "writing",
+              "ru": "Переведите на китайский: «учиться»",
+              "zh": "把「学习」写成汉字",
+              "input_mode": "hanzi",
+              "input_hint": "Один иероглиф / 一个汉字"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["学"] },
+            "explanation": {
+              "ru": "学 (xué) — учиться.",
+              "zh": "「学」表示学习。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 20,
+            "prompt": {
+              "skill": "translation",
+              "ru": "Переведите на русский: 我是学生。",
+              "zh": "把「我是学生。」翻译成俄语",
+              "input_mode": "ru",
+              "input_hint": "Напишите по-русски / 用俄语书写"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["я студент", "я студентка", "я ученик", "я ученица"] },
+            "explanation": {
+              "ru": "我是学生。— «Я студент». 我 — я, 是 — есть, 学生 — студент.",
+              "zh": "「我是学生。」意思是“我是学生”。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 20,
+            "prompt": {
+              "skill": "translation",
+              "ru": "Переведите на китайский: «Я изучаю китайский язык.»",
+              "zh": "把「Я изучаю китайский язык.」翻译成中文",
+              "input_mode": "zh",
+              "input_hint": "我 + 学习 + 汉语 / 我 + 学 + 汉语"
+            },
+            "options": [],
+            "media": {},
+            "answer": {
+              "accepted": ["我学习汉语", "我学汉语", "我学习中文", "我学中文"]
+            },
+            "explanation": {
+              "ru": "我学习汉语。 Без 是: глагол 学习 уже есть.",
+              "zh": "我学习汉语。句中已有动词「学习」，不用「是」。"
+            }
+          },
+          {
+            "type": "speech",
+            "points": 20,
+            "prompt": {
+              "skill": "speaking",
+              "ru": "Произнесите предложение вслух",
+              "zh": "朗读下面的句子",
+              "say": "我是学生",
+              "pinyin": "Wǒ shì xuésheng.",
+              "translation_ru": "Я студент.",
+              "lang": "zh-CN"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "target": "我是学生", "min_similarity": 0.8 },
+            "explanation": {
+              "ru": "Платформа сравнивает распознанный текст с фразой, а не оценивает произношение.",
+              "zh": "平台只比较识别出的文本，不做发音评分。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "review",
+              "ru": "Кто такой 学生?",
+              "zh": "「学生」指的是？",
+              "option_format": "text"
+            },
+            "options": [
+              { "id": "a", "text": "ученик, студент" },
+              { "id": "b", "text": "школа" },
+              { "id": "c", "text": "учитель" },
+              { "id": "d", "text": "книга" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "学生 — ученик. 老师 — учитель.",
+              "zh": "「学生」是学生，「老师」是老师。"
+            }
+          },
+          {
+            "type": "match",
+            "points": 20,
+            "prompt": {
+              "skill": "review",
+              "ru": "Соедините слово и перевод",
+              "zh": "把词语与翻译配对"
+            },
+            "options": [
+              { "id": "L1", "side": "left", "text": "老师", "pinyin": "lǎoshī" },
+              { "id": "L2", "side": "left", "text": "学生", "pinyin": "xuésheng" },
+              { "id": "L3", "side": "left", "text": "学校", "pinyin": "xuéxiào" },
+              { "id": "R1", "side": "right", "text": "школа" },
+              { "id": "R2", "side": "right", "text": "учитель" },
+              { "id": "R3", "side": "right", "text": "ученик" }
+            ],
+            "media": {},
+            "answer": { "map": { "L1": "R2", "L2": "R3", "L3": "R1" } },
+            "explanation": {
+              "ru": "老师 — учитель, 学生 — ученик, 学校 — школа.",
+              "zh": "老师—老师，学生—学生，学校—学校。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 15,
+            "prompt": {
+              "skill": "translation",
+              "ru": "Что означает 学校很大?",
+              "zh": "「学校很大。」是什么意思？",
+              "option_format": "text"
+            },
+            "options": [
+              { "id": "a", "text": "Школа очень большая." },
+              { "id": "b", "text": "Школа очень маленькая." },
+              { "id": "c", "text": "Ученик очень большой." },
+              { "id": "d", "text": "Я учусь в школе." }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "很 (hěn) — «очень», 大 (dà) — «большой».",
+              "zh": "「很」表示很，「大」表示大。"
+            }
+          }
+        ],
+        "exam": [
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "review",
+              "ru": "Выберите правильный пиньинь для 学生",
+              "zh": "选择「学生」的正确拼音",
+              "option_format": "pinyin"
+            },
+            "options": [
+              { "id": "a", "text": "xuéxí" },
+              { "id": "b", "text": "xuésheng" },
+              { "id": "c", "text": "xuéxiào" },
+              { "id": "d", "text": "xuěsheng" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "b" },
+            "explanation": {
+              "ru": "学生 — xuésheng, второй слог нейтральный.",
+              "zh": "「学生」读 xuésheng，第二音节为轻声。"
+            }
+          },
+          {
+            "type": "tone",
+            "points": 10,
+            "prompt": {
+              "skill": "tone",
+              "ru": "Определите тон слога xué",
+              "zh": "判断 xué 的声调",
+              "hanzi": "学",
+              "pinyin": "xué"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "tone": 2 },
+            "explanation": { "ru": "xué — второй тон.", "zh": "xué 是第二声。" }
+          },
+          {
+            "type": "input",
+            "points": 15,
+            "prompt": {
+              "skill": "writing",
+              "ru": "Напишите иероглиф «школа» (один иероглиф)",
+              "zh": "写出「学」字（学校的第一字）",
+              "input_mode": "hanzi"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["学"] },
+            "explanation": { "ru": "学校 начинается с 学.", "zh": "「学校」的第一个字是「学」。" }
+          },
+          {
+            "type": "order",
+            "points": 15,
+            "prompt": {
+              "skill": "grammar",
+              "ru": "Составьте предложение «Он студент»",
+              "zh": "组成句子：他是学生。",
+              "hint_ru": "他 — он.",
+              "hint_zh": "「他」表示他。"
+            },
+            "options": [
+              { "id": "d1", "text": "是" },
+              { "id": "d2", "text": "学生" },
+              { "id": "d3", "text": "他" },
+              { "id": "d4", "text": "。" }
+            ],
+            "media": {},
+            "answer": { "order": ["d3", "d1", "d2", "d4"] },
+            "explanation": { "ru": "他 + 是 + 学生 + 。", "zh": "他 + 是 + 学生 + 。" }
+          },
+          {
+            "type": "input",
+            "points": 20,
+            "prompt": {
+              "skill": "translation",
+              "ru": "Переведите на русский: 我学习汉语。",
+              "zh": "把「我学习汉语。」翻译成俄语",
+              "input_mode": "ru"
+            },
+            "options": [],
+            "media": {},
+            "answer": {
+              "accepted": [
+                "я изучаю китайский язык",
+                "я учу китайский язык",
+                "я изучаю китайский",
+                "я учу китайский"
+              ]
+            },
+            "explanation": {
+              "ru": "我学习汉语。— «Я изучаю китайский язык».",
+              "zh": "「我学习汉语。」意思是“我学习汉语”。"
+            }
+          },
+          {
+            "type": "speech",
+            "points": 20,
+            "prompt": {
+              "skill": "speaking",
+              "ru": "Произнесите: «Я изучаю китайский язык»",
+              "zh": "朗读句子：我学习汉语",
+              "say": "我学习汉语",
+              "pinyin": "Wǒ xuéxí Hànyǔ.",
+              "translation_ru": "Я изучаю китайский язык.",
+              "lang": "zh-CN"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "target": "我学习汉语", "min_similarity": 0.75 },
+            "explanation": {
+              "ru": "Проверяется текст, распознанный браузером.",
+              "zh": "系统比对浏览器识别出的文本。"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

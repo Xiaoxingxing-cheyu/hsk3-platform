@@ -1,0 +1,39 @@
+{
+  "name": "hsk3-platform",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "HSK 3.0 interactive Chinese learning platform (Russian-first UI) - React + Vite + Supabase",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:db": "node scripts/test-db.mjs",
+    "test:e2e": "node scripts/e2e-test.mjs",
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "seed": "node scripts/seed.mjs",
+    "content:check": "node scripts/validate-content.mjs",
+    "verify": "node scripts/verify-setup.mjs",
+    "check": "node scripts/check-env.mjs",
+    "setup:env": "node scripts/setup-env.mjs",
+    "check:keys": "node scripts/check-keys.mjs",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "create-teacher": "node scripts/create-teacher.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.47.10",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "pg": "^8.23.1",
+    "playwright-core": "^1.65.2",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8"
+  }
+}
