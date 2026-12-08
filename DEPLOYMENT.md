@@ -238,6 +238,57 @@ npm run dev
 
 ---
 
+## I-2. Netlify или Cloudflare Pages (использовано в этом проекте)
+
+Vercel может заблокировать вход («account requires further verification»). Платформа —
+статический SPA, поэтому переносится на другой хостинг без правок кода: конфигурации
+уже лежат в репозитории.
+
+### Netlify
+
+1. <https://app.netlify.com/signup> → **Sign up with GitHub**.
+2. **Add new site → Import an existing project → GitHub** → установить Netlify GitHub App
+   (Repository access: *Only select repositories* → `hsk3-platform`).
+3. Build settings подхватятся из `netlify.toml`: `npm run build` → `dist`.
+4. **Environment variables** — добавить только две:
+   `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+   `SERVICE_ROLE`, `DB_URL`, `ACCESS_TOKEN` в хостинг **не добавлять**.
+5. **Start building** → через минуту сайт живой.
+
+⚠️ **Важно:** новая панель Netlify по умолчанию делает проект **приватным** — снаружи
+возвращается `401 Login Redirect`. Нужно открыть **Manage → Who can see it → Project
+visibility → Public** (Production и Deploy Preview) и сохранить. Проверка:
+
+```powershell
+curl.exe -I https://<site>.netlify.app/login   # ожидается 200
+```
+
+### Cloudflare Pages
+
+1. <https://dash.cloudflare.com> → **Workers & Pages → Create → Pages → Connect to Git**.
+2. Выбрать `hsk3-platform`; Framework preset **Vite**, build `npm run build`, output `dist`.
+3. Добавить те же две переменные окружения → **Save and Deploy**.
+
+SPA-роутинг на обоих хостингах обеспечивает `public/_redirects`
+(`/* /index.html 200`), поэтому `/login`, `/teacher`, `/student/...` работают при
+жёстком обновлении страницы.
+
+### После деплоя — обязательные шаги
+
+```powershell
+# 1. CORS функций только на домен сайта (+ localhost для разработки)
+npx supabase secrets set ALLOWED_ORIGINS="https://<site>.netlify.app,http://localhost:5173" `
+  --project-ref <ref> --yes
+
+# 2. Проверка входа/уроков на живом сайте
+$env:SMOKE_BASE_URL="https://<site>.netlify.app"; npm run test:browser
+```
+
+В Supabase → Authentication → URL Configuration выставить Site URL на домен сайта
+(через Management API это делается так же, как в разделе C).
+
+---
+
 ## J. Как обновлять содержание
 
 1. Отредактируйте `supabase/seed/lessons/*.json`

@@ -167,3 +167,49 @@ npm run verify          13/13
 Тестовые студенты удаляются автоматически.
 
 Осталось только: деплой на Vercel (раздел 3 этого файла).
+
+---
+
+## 8. Деплой выполнен — 2026-12-08
+
+| Что | Значение |
+| --- | --- |
+| Сайт | <https://hsk3-platform.netlify.app> |
+| Хостинг | Netlify (Free), автодеплой из GitHub при каждом `git push` в `main` |
+| Репозиторий | <https://github.com/Xiaoxingxing-cheyu/hsk3-platform> (private) |
+| Supabase | проект `qruuxrasxwdbzbzqmlhn`, Frankfurt |
+
+Vercel отклонил вход («Your account requires further verification»), поэтому площадка —
+Netlify. Код от этого не изменился: `vercel.json` и `public/_redirects` остались в
+репозитории, переезд на Vercel/Cloudflare займёт 5 минут.
+
+### Выполненные настройки после деплоя
+
+- `ALLOWED_ORIGINS` в Edge Functions = `https://hsk3-platform.netlify.app,http://localhost:5173`
+  (проверено: чужой Origin получает ACAO чужого домена → браузер блокирует запрос);
+- Supabase Auth: `site_url` → адрес Netlify, `uri_allow_list` включает домен и localhost;
+- **`disable_signup = true`** — самостоятельная регистрация закрыта (иначе любой мог бы
+  создать аккаунт через публичный anon key);
+- Netlify «Project visibility» переключён с Private на **Public** — без этого снаружи
+  возвращался `401 Login Redirect`.
+
+### Проверка после деплоя
+
+```powershell
+$env:SMOKE_BASE_URL="https://hsk3-platform.netlify.app"; npm run test:browser
+```
+
+Результат: **21/21** — вход преподавателя, создание студента через форму, курс → урок →
+тренажёр, серверная проверка ответа, мобильный вид 390px, защита ролей, ноль ошибок в
+консоли. Прогон повторили дважды: сразу после деплоя и после ужесточения CORS/Auth.
+
+### Как обновить сайт
+
+```powershell
+git add .
+git commit -m "..." 
+git push          # Netlify пересоберёт автоматически (~1 мин)
+```
+
+Функции Supabase деплоятся отдельно (`npx supabase functions deploy <name> --project-ref ... --yes`),
+миграции — `npm run db:migrate`.

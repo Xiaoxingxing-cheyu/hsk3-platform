@@ -5,6 +5,13 @@
 база Supabase, деплой фронтенда на Vercel.
 界面俄语在上、中文在下；教学内容包含汉字、拼音、声调、俄语与英语释义。
 
+**Живой сайт / 线上地址:** <https://hsk3-platform.netlify.app>
+**Репозиторий / 代码仓库:** <https://github.com/Xiaoxingxing-cheyu/hsk3-platform>
+
+> Хостинг: Netlify (бесплатный план). Vercel-конфигурация (`vercel.json`) и
+> Cloudflare Pages (`public/_redirects`) тоже лежат в репозитории — платформу можно
+> перенести на любой статический хостинг без изменения кода.
+
 ---
 
 ## 1. Что уже работает
