@@ -15,6 +15,7 @@ import { env, toAuthEmail } from '../../config/env.js'
 import { getDeviceContext } from '../devices/deviceId.js'
 import { getSupabaseClient } from '../../services/supabase/client.js'
 import { callFunction, FunctionError } from '../../services/supabase/functions.js'
+import { useLocale } from '../../i18n/index.jsx'
 
 const AuthContext = createContext(null)
 
@@ -29,6 +30,9 @@ const INITIAL = {
 
 export function AuthProvider({ children }) {
   const [state, setState] = useState(INITIAL)
+  // Which entry link the learner opened (/ru or /en). Sent to the server so the
+  // teacher can see the student's track.
+  const locale = useLocale()
   // Prevents a concurrent SIGNED_OUT event from overwriting the device-block
   // screen with the anonymous screen.
   const blockedRef = useRef(null)
@@ -47,7 +51,7 @@ export function AuthProvider({ children }) {
 
   /** Ask the server to bind this browser (or confirm an existing binding). */
   const ensureDevice = useCallback(async () => {
-    const payload = getDeviceContext()
+    const payload = { ...getDeviceContext(), locale }
     try {
       const result = await callFunction('register-device', { ...payload, action: 'login' })
       return { ok: true, device: result.device ?? { device_id: payload.device_id } }
@@ -63,7 +67,7 @@ export function AuthProvider({ children }) {
       }
       throw err
     }
-  }, [])
+  }, [locale])
 
   /** Full post-login bootstrap, shared by the boot effect and signIn(). */
   const bootstrap = useCallback(

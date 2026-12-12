@@ -1,4 +1,4 @@
-/** Student dashboard: streak, XP, continue-learning card and assigned courses. */
+﻿/** Student dashboard: streak, XP, continue-learning card and assigned courses. */
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../features/auth/AuthProvider.jsx'
 import { Bi, BtnLabel } from '../../components/common/Bi.jsx'
@@ -6,7 +6,7 @@ import { EmptyState, ErrorState, LoadingScreen, ProgressBar, Stat } from '../../
 import { useAsync } from '../../features/common/useAsync.js'
 import { getMySummary, listMyProgress } from '../../services/supabase/progress.js'
 import { listMyCourses } from '../../services/supabase/courses.js'
-import { formatPercent, pluralRu } from '../../lib/format.js'
+import { formatPercent, pluralRu , pluralEn} from '../../lib/format.js'
 
 export function StudentHome() {
   const { profile } = useAuth()
@@ -70,7 +70,7 @@ export function StudentHome() {
             <Bi ru="С возвращением" zh="欢迎回来" inline />
           </span>
           <h1 style={{ marginTop: 12 }}>
-            <Bi ru={`Привет, ${name}!`} zh={`你好，${name}！`} />
+            <Bi ru={`Привет, ${name}!`} en={`Hi, ${name}!`} zh={`你好，${name}！`} />
           </h1>
           <p>
             <Bi
@@ -81,10 +81,10 @@ export function StudentHome() {
           <div className="hero__badges">
             <span className="hero__badge">⚡ {summary.xp} XP</span>
             <span className="hero__badge">
-              🔥 <Bi ru={`серия ${summary.streak} дн.`} zh={`连续 ${summary.streak} 天`} inline />
+              🔥 <Bi ru={`серия ${summary.streak} дн.`} en={`streak ${summary.streak} days`} zh={`连续 ${summary.streak} 天`} inline />
             </span>
             <span className="hero__badge">
-              🎯 <Bi ru={`средний балл ${formatPercent(summary.averageScore)}`} zh={`平均 ${formatPercent(summary.averageScore)}`} inline />
+              🎯 <Bi ru={`средний балл ${formatPercent(summary.averageScore)}`} en={`average ${formatPercent(summary.averageScore)}`} zh={`平均 ${formatPercent(summary.averageScore)}`} inline />
             </span>
           </div>
         </div>
@@ -99,6 +99,7 @@ export function StudentHome() {
           >
             <BtnLabel
               ru={next.module === 'preview' ? 'Продолжить обучение' : 'Перейти к повторению'}
+              en={next.module === 'preview' ? 'Continue learning' : 'Go to review'}
               zh={next.module === 'preview' ? '继续学习' : '进入复习'}
             />
           </Link>
@@ -136,7 +137,7 @@ export function StudentHome() {
               <div className="row row--between" style={{ marginBottom: 8 }}>
                 <span className="badge">HSK {c.level}</span>
                 <span className="xs muted">
-                  {c.lesson_count} <Bi ru={pluralRu(c.lesson_count, 'урок', 'урока', 'уроков')} zh="课" inline />
+                  {c.lesson_count} <Bi ru={pluralRu(c.lesson_count, 'урок', 'урока', 'уроков')} en={pluralEn(c.lesson_count, 'lesson')} zh="课" inline />
                 </span>
               </div>
               <div className="card__title">
@@ -173,6 +174,7 @@ export function StudentHome() {
                 <span style={{ flex: 1 }}>
                   <Bi
                     ru={a.module === 'review' ? 'Повторение' : a.module === 'exam' ? 'Итоговый тест' : 'Практика'}
+                    en={a.module === 'review' ? 'Review' : a.module === 'exam' ? 'Lesson test' : 'Practice'}
                     zh={a.module === 'review' ? '课后复习' : a.module === 'exam' ? '综合测试' : '练习'}
                     inline
                   />

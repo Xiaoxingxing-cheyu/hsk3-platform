@@ -3,7 +3,7 @@ import { Bi } from '../../components/common/Bi.jsx'
 import { EmptyState, ErrorState, LoadingScreen } from '../../components/common/States.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
 import { listAllCourses } from '../../services/supabase/teacher.js'
-import { pluralRu } from '../../lib/format.js'
+import { pluralRu , pluralEn} from '../../lib/format.js'
 
 export function TeacherCoursesPage() {
   const { data: courses, loading, error, reload } = useAsync(() => listAllCourses(), [])
@@ -29,7 +29,7 @@ export function TeacherCoursesPage() {
         <EmptyState emoji="📚" ru="Курсов пока нет" zh="暂无课程">
           <p className="small muted" style={{ maxWidth: 460 }}>
             <Bi
-              ru="Загрузите样板 курс командой npm run seed после настройки Supabase."
+              ru="Загрузите пример курса командой npm run seed после настройки Supabase."
               zh="配置 Supabase 后，运行 npm run seed 导入示例课程。"
             />
           </p>
@@ -53,7 +53,7 @@ export function TeacherCoursesPage() {
               <div className="row" style={{ marginTop: 12, gap: 6 }}>
                 <span className="badge badge--muted">{c.code}</span>
                 <span className="badge badge--muted">
-                  {c.lesson_count} <Bi ru={pluralRu(c.lesson_count, 'урок', 'урока', 'уроков')} zh="课" inline />
+                  {c.lesson_count} <Bi ru={pluralRu(c.lesson_count, 'урок', 'урока', 'уроков')} en={pluralEn(c.lesson_count, 'lesson')} zh="课" inline />
                 </span>
                 {c.textbook ? <span className="badge badge--muted">{c.textbook}</span> : null}
               </div>

@@ -1,4 +1,4 @@
-/** Lesson entry point: the three modules (preview / video / review + exam). */
+﻿/** Lesson entry point: the three modules (preview / video / review + exam). */
 import { Link, useParams } from 'react-router-dom'
 import { Bi } from '../../components/common/Bi.jsx'
 import { EmptyState, ErrorState, LoadingScreen } from '../../components/common/States.jsx'
@@ -6,6 +6,7 @@ import { useAsync } from '../../features/common/useAsync.js'
 import { getLesson, listExercises } from '../../services/supabase/courses.js'
 import { listMyProgress } from '../../services/supabase/progress.js'
 import { formatPercent, MODULE_LABELS } from '../../lib/format.js'
+import { useLocale } from '../../i18n/index.jsx'
 
 const MODULES = [
   {
@@ -14,9 +15,11 @@ const MODULES = [
     tone: '',
     to: (id) => `/student/lessons/${id}/preview`,
     ru: 'Предварительное изучение',
+    en: 'Pre-study',
     zh: '课前预习',
-    descRu: '14 коротких заданий: иероглиф, пиньинь, тон, слова, фразы и грамматика.',
-    descZh: '14 个短任务：汉字、拼音、声调、词汇、例句与语法。',
+    descRu: 'Короткие задания: иероглиф, пиньинь, тон, слова, фразы и грамматика.',
+    descEn: 'Short tasks: characters, pinyin, tones, vocabulary, phrases and grammar.',
+    descZh: '短任务：汉字、拼音、声调、词汇、例句与语法。',
   },
   {
     key: 'video',
@@ -24,9 +27,12 @@ const MODULES = [
     tone: 'module-card__icon--blue',
     to: (id) => `/student/lessons/${id}/video`,
     ru: 'Видеоурок',
+    en: 'Video lesson',
     zh: '课程视频',
-    descRu: 'Место для записи преподавателя. Модуль будет подключён позже.',
-    descZh: '教师录制的视频区域，后续开放。',
+    // Video is delivered by the teacher outside the platform (no player here).
+    descRu: 'Видео предоставляет преподаватель — обратитесь к нему.',
+    descEn: 'Your teacher provides the video — please ask them.',
+    descZh: '视频由教师提供，请联系老师。',
   },
   {
     key: 'review',
@@ -34,14 +40,18 @@ const MODULES = [
     tone: 'module-card__icon--purple',
     to: (id) => `/student/lessons/${id}/review`,
     ru: 'Повторение',
+    en: 'Review',
     zh: '课后复习',
     descRu: 'Полный набор упражнений с оценкой и сохранением результата.',
+    descEn: 'Full exercise set with grading and saved results.',
     descZh: '完整题型练习，自动评分并保存成绩。',
   },
 ]
 
 export function LessonPage() {
   const { lessonId } = useParams()
+  const locale = useLocale()
+  const desc = (m) => (locale === 'en' ? (m.descEn ?? m.descRu) : m.descRu)
   const { data, loading, error, reload } = useAsync(async () => {
     const lesson = await getLesson(lessonId)
     if (!lesson) return { lesson: null, progress: [], counts: {} }
@@ -85,7 +95,7 @@ export function LessonPage() {
 
       <div className="page-head" style={{ marginTop: 12 }}>
         <span className="badge">
-          <Bi ru={`Урок ${lesson.ordinal}`} zh={`第 ${lesson.ordinal} 课`} inline />
+          <Bi ru={`Урок ${lesson.ordinal}`} en={`Lesson ${lesson.ordinal}`} zh={`第 ${lesson.ordinal} 课`} inline />
         </span>
         <h1 style={{ marginTop: 8 }}>
           <Bi ru={lesson.title_ru} zh={lesson.title_zh} />
@@ -129,10 +139,10 @@ export function LessonPage() {
               </span>
               <div>
                 <div style={{ fontWeight: 800 }}>
-                  <Bi ru={m.ru} zh={m.zh} />
+                  <Bi ru={m.ru} en={m.en} zh={m.zh} />
                 </div>
                 <p className="xs muted" style={{ marginTop: 4 }}>
-                  {m.descRu}
+                  {desc(m)}
                 </p>
                 <p className="xs muted" lang="zh">
                   {m.descZh}
@@ -172,6 +182,7 @@ export function LessonPage() {
             <p className="xs muted" style={{ marginTop: 4 }}>
               <Bi
                 ru={`Комплексная проверка: ${counts.exam} заданий, оценка сохраняется для преподавателя.`}
+                en={`Mixed check: ${counts.exam} tasks, the score is saved for your teacher.`}
                 zh={`综合检测：${counts.exam} 题，成绩将保存供教师查看。`}
               />
             </p>
@@ -206,7 +217,12 @@ export function LessonPage() {
                   {st?.status === 'completed' ? '✓' : '·'}
                 </span>
                 <span style={{ flex: 1 }}>
-                  <Bi ru={MODULE_LABELS[m].ru} zh={MODULE_LABELS[m].zh} inline />
+                  <Bi
+                    ru={MODULE_LABELS[m].ru}
+                    en={MODULE_LABELS[m].en}
+                    zh={MODULE_LABELS[m].zh}
+                    inline
+                  />
                 </span>
                 <span className="small muted">
                   {st ? `${st.completion_pct}%` : <Bi ru="не начато" zh="未开始" inline />}

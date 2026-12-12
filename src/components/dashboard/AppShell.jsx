@@ -6,6 +6,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../features/auth/AuthProvider.jsx'
 import { Bi, BtnLabel } from '../common/Bi.jsx'
 import { getDeviceLabel } from '../../features/devices/deviceId.js'
+import { translate, useLocale } from '../../i18n/index.jsx'
 
 const STUDENT_NAV = [
   { to: '/student', icon: '🏠', ru: 'Главная', zh: '首页', end: true },
@@ -43,6 +44,8 @@ const TEACHER_MOBILE = ['/teacher', '/teacher/students', '/teacher/courses', '/t
 export function AppShell() {
   const { profile, role, signOut } = useAuth()
   const navigate = useNavigate()
+  const locale = useLocale()
+  const t = (value) => translate(value, locale)
   const nav = role === 'teacher' ? TEACHER_NAV : STUDENT_NAV
   const mobileNav =
     role === 'teacher' ? TEACHER_NAV.filter((item) => TEACHER_MOBILE.includes(item.to)) : STUDENT_NAV
@@ -61,7 +64,7 @@ export function AppShell() {
         <Brand />
         <nav className="nav" aria-label="Основная навигация / 主导航">
           <span className="nav__label">
-            {role === 'teacher' ? 'Кабинет преподавателя' : 'Обучение'}
+            {role === 'teacher' ? t('Кабинет преподавателя') : t('Обучение')}
           </span>
           {nav.map((item) => (
             <NavLink
@@ -74,7 +77,7 @@ export function AppShell() {
                 {item.icon}
               </span>
               <span className="nav__text">
-                <span>{item.ru}</span>
+                <span>{t(item.ru)}</span>
                 <span className="zh" lang="zh">
                   {item.zh}
                 </span>
@@ -91,7 +94,7 @@ export function AppShell() {
             <span className="user-chip__meta">
               <strong>{displayName}</strong>
               <span>
-                {roleLabel.ru} · {roleLabel.zh}
+                {t(roleLabel.ru)} · {roleLabel.zh}
               </span>
             </span>
           </div>
@@ -125,7 +128,7 @@ export function AppShell() {
                 <span className="nav__icon" aria-hidden="true">
                   {item.icon}
                 </span>
-                <span>{item.zh}</span>
+                <span>{t(item.ru)}</span>
               </NavLink>
             ))}
           </div>

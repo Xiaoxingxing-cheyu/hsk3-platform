@@ -31,7 +31,8 @@ export function TeacherHome() {
             <Bi ru="Кабинет преподавателя" zh="教师工作台" inline />
           </span>
           <h1 style={{ marginTop: 12 }}>
-            <Bi ru={`Здравствуйте, ${profile?.display_name || profile?.username}!`} zh={`您好，${profile?.display_name || profile?.username}！`} />
+            <Bi ru={`Здравствуйте, ${profile?.display_name || profile?.username}!`}
+            en={`Hello, ${profile?.display_name || profile?.username}!`} zh={`您好，${profile?.display_name || profile?.username}！`} />
           </h1>
           <p>
             <Bi

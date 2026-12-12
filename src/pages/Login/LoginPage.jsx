@@ -56,7 +56,7 @@ export function LoginPage() {
             <span className="brand__mark" aria-hidden="true">
               学
             </span>
-            <Bi ru={APP_NAME_RU} zh={APP_NAME_ZH} />
+            <Bi ru={APP_NAME_RU} en="HSK 3.0 — Chinese language course" zh={APP_NAME_ZH} />
             <p className="small muted">
               <Bi ru="Вход в личный кабинет" zh="登录学习平台" />
             </p>

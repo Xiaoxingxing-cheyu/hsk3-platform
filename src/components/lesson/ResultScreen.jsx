@@ -11,12 +11,12 @@ export function ResultScreen({ summary, module, answers = [], onExit, onRepeat }
   const emoji = score >= 90 ? '🏆' : score >= 70 ? '🎉' : score >= 50 ? '💪' : '📚'
   const title =
     score >= 90
-      ? { ru: 'Отлично!', zh: '太棒了！' }
+      ? { ru: 'Отлично!', en: 'Excellent!', zh: '太棒了！' }
       : score >= 70
-        ? { ru: 'Хорошая работа!', zh: '做得很好！' }
+        ? { ru: 'Хорошая работа!', en: 'Good job!', zh: '做得很好！' }
         : score >= 50
-          ? { ru: 'Неплохо, продолжайте!', zh: '不错，继续努力！' }
-          : { ru: 'Есть над чем поработать', zh: '还需要多练习' }
+          ? { ru: 'Неплохо, продолжайте!', en: 'Not bad — keep going!', zh: '不错，继续努力！' }
+          : { ru: 'Есть над чем поработать', en: 'There is room to improve', zh: '还需要多练习' }
 
   return (
     <div className="runner">
@@ -24,7 +24,7 @@ export function ResultScreen({ summary, module, answers = [], onExit, onRepeat }
         <span className="result__emoji" aria-hidden="true">
           {emoji}
         </span>
-        <Bi ru={title.ru} zh={title.zh} />
+        <Bi ru={title.ru} en={title.en} zh={title.zh} />
         <div className="result__score">{score}%</div>
         <div className="small muted">
           <Bi ru="Правильных ответов" zh="正确率" inline />: {correct} / {total}

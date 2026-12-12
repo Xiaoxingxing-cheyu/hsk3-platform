@@ -25,6 +25,7 @@ export function DeviceLimitPage({ blocked }) {
             <p className="small muted">
               <Bi
                 ru={`На этот аккаунт уже привязано ${limit} устройства. Вход с нового устройства отклонён.`}
+              en={`This account already has ${limit} devices bound. Sign-in from a new device was rejected.`}
                 zh={`此账号已绑定 ${limit} 台设备，新设备登录已被拒绝。`}
               />
             </p>

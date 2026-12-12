@@ -25,6 +25,22 @@ const SHOTS = join(ROOT, '.tmp', 'shots')
 mkdirSync(SHOTS, { recursive: true })
 
 const BASE = process.env.SMOKE_BASE_URL || 'http://127.0.0.1:5173'
+// The script can run against either track: BASE ending in /en switches the
+// expected copy (and therefore also verifies the translation is applied).
+const IS_EN = /\/en\/?$/.test(BASE)
+const EXPECT = IS_EN
+  ? {
+      loginIntro: 'Sign in to your account',
+      dashboard: 'Teacher dashboard',
+      nav: 'My courses',
+      logout: 'Sign out',
+    }
+  : {
+      loginIntro: 'Вход в личный кабинет',
+      dashboard: 'Кабинет преподавателя',
+      nav: 'Мои курсы',
+      logout: 'Выйти',
+    }
 const TEACHER = process.env.E2E_TEACHER || 'teacher'
 const TEACHER_PW = process.env.E2E_TEACHER_PASSWORD || 'HSK3teacher2026x7Kq'
 const domain = process.env.STUDENT_EMAIL_DOMAIN || 'hsk3.local'
@@ -110,6 +126,11 @@ async function main() {
       (await page.locator('.bi__zh').count()) > 0,
       `${await page.locator('.bi__zh').count()} элементов`,
     )
+    check(
+      IS_EN ? 'UI переведён на английский' : 'UI на русском',
+      (await page.getByText(EXPECT.loginIntro, { exact: false }).count()) > 0,
+      EXPECT.loginIntro,
+    )
 
     // ---- 2. teacher login ------------------------------------------
     await page.fill('#login-identifier', TEACHER)
@@ -118,10 +139,14 @@ async function main() {
     await waitForPath(page, /\/teacher$/, 25000)
     check('вход преподавателя → /teacher', true, page.url())
     await page.waitForLoadState('networkidle')
+    // Data arrives after the network goes idle; wait for the rendered hero.
+    await page.waitForSelector('.hero', { timeout: 20000 })
     await shot(page, '02-teacher-home')
+    const dashTexts = await page.getByText(EXPECT.dashboard, { exact: false }).count()
     check(
       'кабинет преподавателя отрисован',
-      (await page.locator('text=Кабинет преподавателя').count()) > 0,
+      (await page.locator('.hero').count()) > 0 && dashTexts > 0,
+      `${EXPECT.dashboard} (matches=${dashTexts})`,
     )
 
     // ---- 3. create student via UI ----------------------------------
@@ -139,7 +164,7 @@ async function main() {
 
     // ---- 4. logout, login as student -------------------------------
     await page.goto(`${BASE}/teacher`, { waitUntil: 'networkidle' })
-    await page.click('button:has-text("Выйти")')
+    await page.click(`button:has-text("${EXPECT.logout}")`)
     await waitForPath(page, /\/login/, 20000)
     check('выход из аккаунта', true)
 
@@ -194,8 +219,15 @@ async function main() {
     await shot(page, '08-feedback')
 
     // Feedback must be either correct or wrong, never empty/failed.
-    const isCorrect = feedbackText.includes('Правильный ответ')
-    const isWrong = feedbackText.includes('Попробуйте')
+    const isCorrect = /Правильный ответ|Correct answer/.test(feedbackText)
+    const isWrong = /Попробуйте|Try again/.test(feedbackText)
+    if (IS_EN) {
+      check(
+        'обратная связь на английском',
+        !/Правильный ответ|Попробуйте/.test(feedbackText),
+        feedbackText.slice(0, 50),
+      )
+    }
     check('обратная связь распознана', isCorrect || isWrong)
     if (isWrong) {
       const answerShown = await page.locator('.feedback__answer').count()

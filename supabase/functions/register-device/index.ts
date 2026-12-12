@@ -87,6 +87,17 @@ Deno.serve(async (req) => {
     return fail(req, 'DEVICE_REJECTED', 'Устройство отклонено / 设备被拒绝', 403, data ?? {})
   }
 
+  // Remember which entry link the learner uses (informational, shown to the
+  // teacher). Accounts are shared: the same student can open the other track.
+  const locale = body.locale === 'en' ? 'en' : body.locale === 'ru' ? 'ru' : null
+  if (locale && action !== 'logout') {
+    const { error: localeError } = await admin
+      .from('profiles')
+      .update({ locale })
+      .eq('id', caller.user.id)
+    if (localeError) console.error('could not store locale', localeError)
+  }
+
   return ok(req, {
     device: {
       device_id: data.device_id ?? deviceId,

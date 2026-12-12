@@ -109,7 +109,12 @@ export function StudentsPage() {
               {students.map((s) => (
                 <tr key={s.id}>
                   <td>
-                    <div style={{ fontWeight: 700 }}>{s.display_name || '—'}</div>
+                    <div style={{ fontWeight: 700 }}>
+                      {s.display_name || '—'}{' '}
+                      <span className={`badge ${s.locale === 'en' ? 'badge--blue' : 'badge--muted'}`}>
+                        {s.locale === 'en' ? 'EN' : 'RU'}
+                      </span>
+                    </div>
                     <div className="xs muted">
                       XP {s.xp_total} · 🔥 {s.streak_days}
                     </div>

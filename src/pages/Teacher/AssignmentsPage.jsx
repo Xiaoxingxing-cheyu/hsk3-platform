@@ -7,7 +7,7 @@ import { EmptyState, ErrorState, LoadingScreen } from '../../components/common/S
 import { useToast } from '../../components/common/Toast.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
 import { listAllCourses, listAssignments, listStudents, setStudentCourses } from '../../services/supabase/teacher.js'
-import { pluralRu } from '../../lib/format.js'
+import { pluralRu , pluralEn} from '../../lib/format.js'
 
 export function AssignmentsPage() {
   const toast = useToast()
@@ -105,7 +105,7 @@ export function AssignmentsPage() {
                         {c.title_zh}
                       </span>
                       <span className="xs muted" style={{ display: 'block' }}>
-                        {c.lesson_count} <Bi ru={pluralRu(c.lesson_count, 'урок', 'урока', 'уроков')} zh="课" inline />
+                        {c.lesson_count} <Bi ru={pluralRu(c.lesson_count, 'урок', 'урока', 'уроков')} en={pluralEn(c.lesson_count, 'lesson')} zh="课" inline />
                       </span>
                     </span>
                   </label>

@@ -44,6 +44,11 @@ export function pluralRu(count, one, few, many) {
   return many
 }
 
+/** English plural form for a count (1 lesson / 2 lessons). */
+export function pluralEn(count, one, many) {
+  return Number(count) === 1 ? one : (many ?? `${one}s`)
+}
+
 /** Human wording for a 0-100 score. */
 export function scoreTone(value) {
   const n = Number(value)
@@ -54,10 +59,10 @@ export function scoreTone(value) {
 }
 
 export const MODULE_LABELS = {
-  preview: { ru: 'Предварительное изучение', zh: '课前预习' },
-  video: { ru: 'Видеоурок', zh: '课程视频' },
-  review: { ru: 'Повторение', zh: '课后复习' },
-  exam: { ru: 'Итоговый тест', zh: '综合测试' },
+  preview: { ru: 'Предварительное изучение', en: 'Pre-study', zh: '课前预习' },
+  video: { ru: 'Видеоурок', en: 'Video lesson', zh: '课程视频' },
+  review: { ru: 'Повторение', en: 'Review', zh: '课后复习' },
+  exam: { ru: 'Итоговый тест', en: 'Lesson test', zh: '综合测试' },
 }
 
 export const STATUS_LABELS = {

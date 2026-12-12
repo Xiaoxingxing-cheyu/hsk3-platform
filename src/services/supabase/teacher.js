@@ -24,7 +24,7 @@ export async function listStudents() {
   const { data, error } = await supabase
     .from('profiles')
     .select(
-      `id, username, display_name, role, xp_total, streak_days, last_activity_on, created_at,
+      `id, username, display_name, role, locale, xp_total, streak_days, last_activity_on, created_at,
        attempts:exercise_attempts (id, module, status, score_pct, completed_at)`,
     )
     .eq('role', 'student')
@@ -42,6 +42,7 @@ export async function listStudents() {
       id: s.id,
       username: s.username,
       display_name: s.display_name,
+      locale: s.locale ?? 'ru',
       xp_total: s.xp_total,
       streak_days: s.streak_days,
       last_activity_on: s.last_activity_on,

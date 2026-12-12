@@ -65,7 +65,7 @@ export function ModuleRunnerPage({ module }) {
             </div>
           </div>
           <span className="badge">
-            <Bi ru={label.ru} zh={label.zh} inline />
+            <Bi ru={label.ru} en={label.en} zh={label.zh} inline />
           </span>
         </div>
       </div>

@@ -5,7 +5,7 @@ import { EmptyState, ErrorState, LoadingScreen, ProgressBar } from '../../compon
 import { useAsync } from '../../features/common/useAsync.js'
 import { getCourse } from '../../services/supabase/courses.js'
 import { listMyProgress } from '../../services/supabase/progress.js'
-import { MODULE_LABELS, pluralRu } from '../../lib/format.js'
+import { MODULE_LABELS, pluralRu , pluralEn} from '../../lib/format.js'
 
 export function CourseDetailPage() {
   const { courseId } = useParams()
@@ -88,7 +88,7 @@ export function CourseDetailPage() {
         <ProgressBar value={pct} max={100} />
         <div className="row" style={{ marginTop: 12, gap: 8 }}>
           <span className="badge badge--muted">
-            {course.lessons.length} <Bi ru={pluralRu(course.lessons.length, 'урок', 'урока', 'уроков')} zh="课" inline />
+            {course.lessons.length} <Bi ru={pluralRu(course.lessons.length, 'урок', 'урока', 'уроков')} en={pluralEn(course.lessons.length, 'lesson')} zh="课" inline />
           </span>
           <span className="badge badge--muted">
             {doneModules}/{totalModules} <Bi ru="модулей" zh="模块" inline />

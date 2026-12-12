@@ -5,7 +5,7 @@ import { EmptyState, ErrorState, LoadingScreen, ProgressBar } from '../../compon
 import { useAsync } from '../../features/common/useAsync.js'
 import { listMyCourses } from '../../services/supabase/courses.js'
 import { listMyProgress } from '../../services/supabase/progress.js'
-import { formatDateShort, pluralRu } from '../../lib/format.js'
+import { formatDateShort, pluralRu , pluralEn} from '../../lib/format.js'
 
 export function CoursesPage() {
   const { data, loading, error, reload } = useAsync(async () => {
@@ -52,7 +52,8 @@ export function CoursesPage() {
                     <Bi ru={`HSK ${c.level}`} zh={`HSK ${c.level}级`} inline />
                   </span>
                   <span className="xs muted">
-                    <Bi ru={`назначен ${formatDateShort(c.assigned_at)}`} zh={`分配于 ${formatDateShort(c.assigned_at)}`} inline />
+                    <Bi ru={`назначен ${formatDateShort(c.assigned_at)}`}
+                      en={`assigned ${formatDateShort(c.assigned_at)}`} zh={`分配于 ${formatDateShort(c.assigned_at)}`} inline />
                   </span>
                 </div>
                 <div className="card__title">
@@ -73,7 +74,7 @@ export function CoursesPage() {
                 ) : null}
                 <div className="row" style={{ marginTop: 12, gap: 6 }}>
                   <span className="badge badge--muted">
-                    {c.lesson_count} <Bi ru={pluralRu(c.lesson_count, 'урок', 'урока', 'уроков')} zh="课" inline />
+                    {c.lesson_count} <Bi ru={pluralRu(c.lesson_count, 'урок', 'урока', 'уроков')} en={pluralEn(c.lesson_count, 'lesson')} zh="课" inline />
                   </span>
                   {c.textbook ? <span className="badge badge--muted">{c.textbook}</span> : null}
                 </div>

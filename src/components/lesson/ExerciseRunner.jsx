@@ -260,6 +260,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
               <span>{result.is_correct ? '✓' : '✗'}</span>
               <Bi
                 ru={result.is_correct ? 'Правильный ответ' : 'Попробуйте ещё раз'}
+                en={result.is_correct ? 'Correct answer' : 'Try again'}
                 zh={result.is_correct ? '回答正确' : '请再试一次'}
                 inline
               />
@@ -299,6 +300,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
             ) : (
               <BtnLabel
                 ru={result ? 'Продолжить' : isIntro ? 'Понятно' : 'Проверить'}
+                en={result ? 'Continue' : isIntro ? 'Got it' : 'Check'}
                 zh={result ? '继续' : isIntro ? '明白了' : '检查'}
               />
             )}
@@ -332,6 +334,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
         <p className="small muted">
           <Bi
             ru={`Отвечено ${answeredCount} из ${total}. Прогресс сохранится, но результат не будет зачтён до завершения.`}
+            en={`Answered ${answeredCount} of ${total}. Progress is kept, but the result counts only after you finish.`}
             zh={`已作答 ${answeredCount} / ${total}。进度会保留，但未完成前不会计分。`}
           />
         </p>
