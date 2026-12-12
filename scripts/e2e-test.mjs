@@ -46,9 +46,9 @@ async function login(client, email, password) {
   return data.session
 }
 
-async function registerDevice(client, deviceId, action = 'login') {
+async function registerDevice(client, deviceId, action = 'login', locale) {
   const { data, error } = await client.functions.invoke('register-device', {
-    body: { device_id: deviceId, label: 'e2e test', user_agent: 'node-e2e', action },
+    body: { device_id: deviceId, label: 'e2e test', user_agent: 'node-e2e', action, locale },
   })
   return { data, error }
 }
@@ -137,19 +137,25 @@ async function main() {
 
     const student = clientFor(device1)
     await login(student, `${username}@${domain}`, password)
-    const reg1 = await registerDevice(student, device1)
+    // Device 1 logs in through the RUSSIAN track.
+    const reg1 = await registerDevice(student, device1, 'login', 'ru')
     check('студент: устройство №1 разрешено', reg1.data?.ok === true, `bound=${reg1.data?.device?.bound_count}/2`)
 
     const student2 = clientFor(device2)
     await login(student2, `${username}@${domain}`, password)
-    const reg2 = await registerDevice(student2, device2)
-    check('студент: устройство №2 разрешено', reg2.data?.ok === true, `bound=${reg2.data?.device?.bound_count}/2`)
+    // Device 2 logs in through the ENGLISH track: the quota is shared.
+    const reg2 = await registerDevice(student2, device2, 'login', 'en')
+    check('студент: устройство №2 разрешено (другой трек)', reg2.data?.ok === true, `bound=${reg2.data?.device?.bound_count}/2`)
 
     const student3 = clientFor(device3)
     await login(student3, `${username}@${domain}`, password)
-    const reg3 = await registerDevice(student3, device3)
+    const reg3 = await registerDevice(student3, device3, 'login', 'en')
     const limitHit = Boolean(reg3.error) || reg3.data?.ok === false
-    check('студент: устройство №3 отклонено', limitHit, reg3.error?.message ?? 'unexpected success')
+    check(
+      'студент: устройство №3 отклонено несмотря на другой трек',
+      limitHit,
+      reg3.error?.message ?? 'unexpected success',
+    )
 
     // rejected device must not read course data
     const deniedCourses = await student3.from('courses').select('id').limit(1)
