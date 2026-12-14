@@ -63,7 +63,7 @@ export async function listAllCourses() {
   const supabase = requireSupabaseClient()
   const { data, error } = await supabase
     .from('courses')
-    .select('id, code, level, title_ru, title_zh, subtitle_ru, subtitle_zh, textbook, is_published, lessons(id)')
+    .select('id, code, level, title_ru, title_en, title_zh, subtitle_ru, subtitle_en, subtitle_zh, textbook, is_published, lessons(id)')
     .order('level', { ascending: true })
     .order('code', { ascending: true })
 
@@ -150,7 +150,7 @@ export async function listStudentProgress(studentId) {
     .select(
       `id, lesson_id, module, status, completion_pct, xp_earned, best_score, attempts_count,
        started_at, completed_at,
-       lesson:lessons (id, ordinal, title_ru, title_zh, course:courses (id, code, title_ru, title_zh))`,
+       lesson:lessons (id, ordinal, title_ru, title_en, title_zh, course:courses (id, code, title_ru, title_en, title_zh))`,
     )
     .eq('student_id', studentId)
     .order('started_at', { ascending: false })
@@ -167,7 +167,7 @@ export async function listStudentAttempts(studentId, { limit = 100 } = {}) {
     .select(
       `id, lesson_id, module, attempt_no, status, total_questions, answered_count, correct_count,
        score_pct, xp_earned, started_at, completed_at, device_id,
-       lesson:lessons (id, ordinal, title_ru, title_zh, course:courses (id, code, title_ru, title_zh))`,
+       lesson:lessons (id, ordinal, title_ru, title_en, title_zh, course:courses (id, code, title_ru, title_en, title_zh))`,
     )
     .eq('student_id', studentId)
     .order('started_at', { ascending: false })
@@ -200,7 +200,7 @@ export async function getAttemptDetail(attemptId) {
       `id, student_id, lesson_id, module, attempt_no, status, total_questions, answered_count,
        correct_count, score_pct, xp_earned, started_at, completed_at,
        student:profiles (id, username, display_name),
-       lesson:lessons (id, ordinal, title_ru, title_zh, course:courses (id, code, title_ru, title_zh)),
+       lesson:lessons (id, ordinal, title_ru, title_en, title_zh, course:courses (id, code, title_ru, title_en, title_zh)),
        answers:exercise_answers (
          id, exercise_id, submitted_answer, is_correct, points_awarded, feedback, answered_at,
          exercise:exercises (id, ordinal, type, prompt, options)

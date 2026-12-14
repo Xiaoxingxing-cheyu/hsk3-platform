@@ -19,14 +19,46 @@ export function isSpeechRecognitionSupported() {
 
 /**
  * Speak a Chinese text with the browser voice.
- * Resolves when the utterance finishes (or immediately when unsupported).
+ * Resolves when the utterance finishes, is stopped, or the engine never
+ * reports the end. Starting a new utterance stops the previous one.
  */
+let activeSpeech = null
+
+function completeSpeech(handle, ok) {
+  if (!handle || activeSpeech !== handle) return
+  activeSpeech = null
+  if (handle.timer) clearTimeout(handle.timer)
+  handle.resolve(ok)
+}
+
+/** Stop any speech that is currently being played. */
+export function stopSpeaking() {
+  const handle = activeSpeech
+  if (isSpeechSynthesisSupported()) {
+    try {
+      window.speechSynthesis.cancel()
+    } catch {
+      /* ignore */
+    }
+  }
+  completeSpeech(handle, false)
+}
+
+/** True while a `speak()` call is still playing. */
+export function isSpeaking() {
+  return Boolean(activeSpeech)
+}
+
 export function speak(text, { lang = 'zh-CN', rate = 0.85 } = {}) {
   if (!isSpeechSynthesisSupported() || !text) return Promise.resolve(false)
 
   return new Promise((resolve) => {
     try {
-      window.speechSynthesis.cancel()
+      // A new press replaces whatever was playing.
+      stopSpeaking()
+      const handle = { resolve, timer: null }
+      activeSpeech = handle
+
       const utterance = new SpeechSynthesisUtterance(text)
       utterance.lang = lang
       utterance.rate = rate
@@ -35,12 +67,13 @@ export function speak(text, { lang = 'zh-CN', rate = 0.85 } = {}) {
       const voices = window.speechSynthesis.getVoices?.() || []
       const chinese = voices.find((v) => (v.lang || '').toLowerCase().startsWith('zh'))
       if (chinese) utterance.voice = chinese
-      utterance.onend = () => resolve(true)
-      utterance.onerror = () => resolve(false)
+      utterance.onend = () => completeSpeech(handle, true)
+      utterance.onerror = () => completeSpeech(handle, false)
       window.speechSynthesis.speak(utterance)
       // Safety net: some browsers never fire `onend`.
-      setTimeout(() => resolve(true), 8000)
+      handle.timer = setTimeout(() => completeSpeech(handle, true), 15000)
     } catch {
+      completeSpeech(activeSpeech, false)
       resolve(false)
     }
   })

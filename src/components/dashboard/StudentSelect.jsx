@@ -1,11 +1,13 @@
 /** Reusable student picker used by progress / grades / devices / assignments. */
 import { Bi } from '../common/Bi.jsx'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function StudentSelect({ students, value, onChange, loading }) {
+  const locale = useLocale()
   return (
     <div className="field" style={{ maxWidth: 420 }}>
       <label className="field__label" htmlFor="student-select">
-        <span>Студент</span>
+        <span>{locale === 'en' ? 'Student' : 'Студент'}</span>
         <span className="bi__zh" lang="zh">
           选择学生
         </span>
@@ -18,7 +20,13 @@ export function StudentSelect({ students, value, onChange, loading }) {
         disabled={loading}
       >
         <option value="">
-          {loading ? 'Загрузка… / 加载中…' : '— Выберите студента / 请选择学生 —'}
+          {loading
+            ? locale === 'en'
+              ? 'Loading… / 加载中…'
+              : 'Загрузка… / 加载中…'
+            : locale === 'en'
+              ? '— Select a student — / 请选择学生 —'
+              : '— Выберите студента / 请选择学生 —'}
         </option>
         {students.map((s) => (
           <option key={s.id} value={s.id}>

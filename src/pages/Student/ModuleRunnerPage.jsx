@@ -79,7 +79,8 @@ export function ModuleRunnerPage({ module }) {
           </button>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 800, fontSize: 'var(--fs-sm)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {(locale === 'en' ? (data?.lesson?.title_en ?? data?.lesson?.title_ru) : data?.lesson?.title_ru) || 'Урок'}
+              {(locale === 'en' ? (data?.lesson?.title_en ?? data?.lesson?.title_ru) : data?.lesson?.title_ru) ||
+                (locale === 'en' ? 'Lesson' : 'Урок')}
             </div>
             <div className="bi__zh" lang="zh">
               {data?.lesson?.title_zh || ''}

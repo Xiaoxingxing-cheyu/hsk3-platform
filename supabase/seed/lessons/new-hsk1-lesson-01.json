@@ -384,9 +384,9 @@
             "points": 15,
             "prompt": {
               "skill": "writing",
-              "ru": "Напишите иероглиф 好",
-              "en": "Write the character 好",
-              "zh": "写出汉字「好」",
+              "ru": "Введите иероглиф 好 с помощью клавиатуры",
+              "en": "Type the character 好 with your input method",
+              "zh": "请用输入法输入这个汉字「好」",
               "input_mode": "hanzi",
               "input_hint": { "ru": "Один иероглиф", "en": "One character", "zh": "一个汉字" }
             },
@@ -404,9 +404,9 @@
             "points": 15,
             "prompt": {
               "skill": "pinyin",
-              "ru": "Запишите пиньинь слова 老师",
-              "en": "Write the pinyin for 老师",
-              "zh": "写出「老师」的拼音",
+              "ru": "Введите пиньинь слова 老师 с помощью клавиатуры",
+              "en": "Type the pinyin for 老师 with your keyboard",
+              "zh": "请用输入法输入「老师」的拼音",
               "input_mode": "pinyin",
               "input_hint": {
                 "ru": "Можно с тонами или цифрами: lǎoshī / lao3shi1",
@@ -630,9 +630,9 @@
             "points": 15,
             "prompt": {
               "skill": "writing",
-              "ru": "Напишите иероглиф 谢",
-              "en": "Write the character 谢",
-              "zh": "写出汉字「谢」",
+              "ru": "Введите иероглиф 谢 с помощью клавиатуры",
+              "en": "Type the character 谢 with your input method",
+              "zh": "请用输入法输入这个汉字「谢」",
               "input_mode": "hanzi",
               "input_hint": { "ru": "Один иероглиф", "en": "One character", "zh": "一个汉字" }
             },
@@ -798,9 +798,9 @@
             "points": 15,
             "prompt": {
               "skill": "pinyin",
-              "ru": "Запишите пиньинь слова 谢谢",
-              "en": "Write the pinyin for 谢谢",
-              "zh": "写出「谢谢」的拼音",
+              "ru": "Введите пиньинь слова 谢谢 с помощью клавиатуры",
+              "en": "Type the pinyin for 谢谢 with your keyboard",
+              "zh": "请用输入法输入「谢谢」的拼音",
               "input_mode": "pinyin",
               "input_hint": {
                 "ru": "Второй слог нейтральный: xièxie / xie4xie",
@@ -822,9 +822,9 @@
             "points": 15,
             "prompt": {
               "skill": "writing",
-              "ru": "Вставьте пропущенное: 老师，您___！",
-              "en": "Fill in the blank: 老师，您___！",
-              "zh": "填空：老师，您___！",
+              "ru": "Введите пропущенный иероглиф: 老师，您___！",
+              "en": "Type the missing character: 老师，您___！",
+              "zh": "请用输入法输入这个汉字：老师，您___！",
               "input_mode": "hanzi",
               "input_hint": { "ru": "Один иероглиф", "en": "One character", "zh": "一个汉字" }
             },
@@ -890,9 +890,9 @@
             "points": 15,
             "prompt": {
               "skill": "writing",
-              "ru": "Напишите слово «одноклассник»",
-              "en": "Write the word for 'classmate'",
-              "zh": "写出「同学」两个汉字",
+              "ru": "Введите слово «одноклассник» с помощью клавиатуры",
+              "en": "Type the word for 'classmate' with your input method",
+              "zh": "请用输入法输入「同学」",
               "input_mode": "hanzi",
               "input_hint": { "ru": "Два иероглифа", "en": "Two characters", "zh": "两个汉字" }
             },
@@ -1081,9 +1081,9 @@
             "points": 15,
             "prompt": {
               "skill": "pinyin",
-              "ru": "Запишите пиньинь слова 学生",
-              "en": "Write the pinyin for 学生",
-              "zh": "写出「学生」的拼音",
+              "ru": "Введите пиньинь слова 学生 с помощью клавиатуры",
+              "en": "Type the pinyin for 学生 with your keyboard",
+              "zh": "请用输入法输入「学生」的拼音",
               "input_mode": "pinyin",
               "input_hint": {
                 "ru": "Второй слог — нейтральный: xuésheng / xue2sheng",
@@ -1191,9 +1191,9 @@
             "points": 15,
             "prompt": {
               "skill": "writing",
-              "ru": "Напишите иероглиф 好",
-              "en": "Write the character 好",
-              "zh": "写出汉字「好」",
+              "ru": "Введите иероглиф 好 с помощью клавиатуры",
+              "en": "Type the character 好 with your input method",
+              "zh": "请用输入法输入这个汉字「好」",
               "input_mode": "hanzi"
             },
             "options": [],

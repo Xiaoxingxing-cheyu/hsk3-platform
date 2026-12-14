@@ -13,7 +13,7 @@ import { ProgressBar } from '../common/States.jsx'
 import { useToast } from '../common/Toast.jsx'
 import { ExerciseBody, emptyResponse, exerciseLabel, isResponseComplete } from '../exercises/index.jsx'
 import { callFunction } from '../../services/supabase/functions.js'
-import { speak } from '../../features/speech/speech.js'
+import { speak, stopSpeaking } from '../../features/speech/speech.js'
 import { ResultScreen } from './ResultScreen.jsx'
 import { localizedField, useLocale } from '../../i18n/index.jsx'
 
@@ -23,9 +23,13 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
   const locale = useLocale()
 
   const [attemptId, setAttemptId] = useState(null)
+  const [queue, setQueue] = useState(() =>
+    exercises.map((exercise) => ({ exercise, redo: false })),
+  )
   const [index, setIndex] = useState(0)
   const [response, setResponse] = useState(() => emptyResponse(exercises[0]?.type))
   const [result, setResult] = useState(null)
+  const [wrongCount, setWrongCount] = useState(0)
   const [busy, setBusy] = useState(false)
   const [xp, setXp] = useState(0)
   const [answers, setAnswers] = useState([])
@@ -33,10 +37,15 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
   const [summary, setSummary] = useState(null)
   const [fatalError, setFatalError] = useState(null)
 
-  const current = exercises[index]
-  const total = exercises.length
+  const entry = queue[index]
+  const current = entry?.exercise
+  const isRedo = Boolean(entry?.redo)
+  const total = queue.length
   const isIntro = current?.type === 'intro'
   const answeredCount = answers.length
+
+  // Stop any audio when the runner leaves the screen.
+  useEffect(() => () => stopSpeaking(), [])
 
   const stateRef = useRef({ index, attemptId })
   stateRef.current = { index, attemptId }
@@ -63,12 +72,13 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
     }
   }, [lesson.id, module])
 
-  const goNext = useCallback(() => {
-    const next = Math.min(index + 1, exercises.length - 1)
+  /** Show a queue entry, clearing all feedback and colours. */
+  const advanceTo = useCallback((nextIndex, nextQueue) => {
     setResult(null)
-    setIndex(next)
-    setResponse(emptyResponse(exercises[next]?.type))
-  }, [index, exercises])
+    setWrongCount(0)
+    setIndex(nextIndex)
+    setResponse(emptyResponse(nextQueue[nextIndex]?.exercise?.type))
+  }, [])
 
   async function submitAnswer() {
     if (!attemptId || !current) return
@@ -109,6 +119,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
 
   async function finish() {
     if (!attemptId) return
+    stopSpeaking()
     setBusy(true)
     try {
       const data = await callFunction('submit-exam', {
@@ -128,12 +139,34 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
 
   function primaryAction() {
     if (isIntro) {
+      stopSpeaking()
       if (index + 1 >= total) return finish()
-      return goNext()
+      return advanceTo(index + 1, queue)
     }
     if (!result) return submitAnswer()
-    if (index + 1 >= total) return finish()
-    return goNext()
+
+    // Leaving the current card: stop whatever is still being read aloud.
+    stopSpeaking()
+
+    if (result.is_correct) {
+      if (index + 1 >= total) return finish()
+      return advanceTo(index + 1, queue)
+    }
+
+    // First mistake: stay on the same task, clear colours/feedback and retry.
+    if (wrongCount < 1) {
+      setResult(null)
+      setWrongCount((count) => count + 1)
+      setResponse(emptyResponse(current.type))
+      return
+    }
+
+    // Second mistake: the correct answer is already shown in the feedback.
+    // Move on and put this task at the very end of the queue — it keeps
+    // returning until the student gets it right.
+    const nextQueue = [...queue, { exercise: current, redo: true }]
+    setQueue(nextQueue)
+    advanceTo(index + 1, nextQueue)
   }
 
   // Enter triggers the primary action (fast keyboard flow on desktop).
@@ -158,7 +191,9 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
         <div className="alert alert--error">
           <span className="alert__icon">⚠️</span>
           <div>
-            <div>Не удалось начать занятие: {fatalError}</div>
+            <div>
+              {(locale === 'en' ? 'Could not start the lesson: ' : 'Не удалось начать занятие: ') + fatalError}
+            </div>
             <div className="bi__zh" lang="zh">
               无法开始练习，请稍后再试。
             </div>
@@ -194,6 +229,12 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
 
   const canSubmit = isIntro || Boolean(result) || isResponseComplete(current.type, response)
   const progressValue = isIntro ? index : result ? index + 1 : index
+  // The correct answer / explanation appear once the student has failed twice
+  // on this appearance (or, of course, when the answer is correct).
+  const revealAnswer = Boolean(result && (result.is_correct || wrongCount >= 1))
+  const showAnswerBox = Boolean(
+    result && !result.is_correct && wrongCount >= 1 && result.correct_answer?.display,
+  )
 
   return (
     <div className="runner">
@@ -202,7 +243,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
           <button
             type="button"
             className="runner__quit"
-            aria-label="Выйти / 退出"
+            aria-label={locale === 'en' ? 'Exit' : 'Выйти'}
             onClick={() => setConfirmQuit(true)}
           >
             ✕
@@ -210,9 +251,13 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
           <span>
             {Math.min(index + 1, total)} / {total}
           </span>
-          <span title="Опыт / 经验值">⚡ {xp} XP</span>
+          <span title={locale === 'en' ? 'Experience' : 'Опыт'}>⚡ {xp} XP</span>
         </div>
-        <ProgressBar value={progressValue} max={total} label="Прогресс занятия / 练习进度" />
+        <ProgressBar
+          value={progressValue}
+          max={total}
+          label={locale === 'en' ? 'Lesson progress' : 'Прогресс занятия'}
+        />
       </div>
 
       <div className="ex">
@@ -220,6 +265,22 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
           <span>◆</span>
           {label ? <Bi ru={label.ru} en={label.en} zh={label.zh} inline /> : null}
         </div>
+
+        {isRedo ? (
+          <div className="retry-banner">
+            <span aria-hidden="true">🔁</span>
+            <div>
+              <div>
+                {locale === 'en'
+                  ? "Let's take another look at the questions you got wrong."
+                  : 'Давайте ещё раз посмотрим на вопросы, в которых вы ошиблись.'}
+              </div>
+              <div className="bi__zh" lang="zh">
+                让我们再看一下之前做错的题目吧
+              </div>
+            </div>
+          </div>
+        ) : null}
 
         <div className="ex__prompt">
           {localizedField(current.prompt, locale)}
@@ -266,19 +327,18 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
             <div className="feedback__title">
               <span>{result.is_correct ? '✓' : '✗'}</span>
               <Bi
-                ru={result.is_correct ? 'Правильный ответ' : 'Попробуйте ещё раз'}
-                en={result.is_correct ? 'Correct answer' : 'Try again'}
-                zh={result.is_correct ? '回答正确' : '请再试一次'}
+                ru={revealAnswer ? 'Правильный ответ' : 'Попробуйте ещё раз'}
+                en={revealAnswer ? 'Correct answer' : 'Try again'}
+                zh={result.is_correct ? '回答正确' : revealAnswer ? '正确答案' : '请再试一次'}
                 inline
               />
             </div>
-            {!result.is_correct && result.correct_answer?.display ? (
+            {showAnswerBox ? (
               <div className="feedback__answer">
                 <Bi ru="Верно" zh="正确答案" inline />: <strong>{result.correct_answer.display}</strong>
               </div>
             ) : null}
-            {result.correct_answer?.display_en && locale === 'en' && !result.is_correct ? null : null}
-            {result.explanation?.ru || result.explanation?.en || result.explanation?.zh ? (
+            {revealAnswer && (result.explanation?.ru || result.explanation?.en || result.explanation?.zh) ? (
               <div className="feedback__body">
                 {localizedField(result.explanation, locale)}
                 {result.explanation?.zh ? (
@@ -319,6 +379,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
       <Modal
         open={confirmQuit}
         titleRu="Выйти из занятия?"
+        titleEn="Leave the lesson?"
         titleZh="确定退出吗？"
         onClose={() => setConfirmQuit(false)}
         footer={
@@ -351,19 +412,43 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
   )
 }
 
-/** Reusable text-to-speech button for listening tasks. */
+/** Reusable text-to-speech button for listening tasks. Press again to stop. */
 export function AudioButton({ text, lang = 'zh-CN' }) {
+  const locale = useLocale()
   const [playing, setPlaying] = useState(false)
+  const playingRef = useRef(false)
+
+  useEffect(
+    () => () => {
+      if (playingRef.current) stopSpeaking()
+    },
+    [],
+  )
+
+  async function onClick() {
+    if (playingRef.current) {
+      playingRef.current = false
+      setPlaying(false)
+      stopSpeaking()
+      return
+    }
+    playingRef.current = true
+    setPlaying(true)
+    try {
+      await speak(text, { lang })
+    } finally {
+      playingRef.current = false
+      setPlaying(false)
+    }
+  }
+
   return (
     <button
       type="button"
       className={`audio-btn ${playing ? 'audio-btn--playing' : ''}`}
-      onClick={async () => {
-        setPlaying(true)
-        await speak(text, { lang })
-        setPlaying(false)
-      }}
-      aria-label="Прослушать / 听"
+      onClick={onClick}
+      aria-pressed={playing}
+      aria-label={locale === 'en' ? 'Play' : 'Прослушать'}
     >
       🔊 <Bi ru="Прослушать" zh="听音" inline />
     </button>

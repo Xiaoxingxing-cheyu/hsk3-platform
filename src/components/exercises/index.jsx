@@ -22,6 +22,7 @@ import {
   isSpeechSynthesisSupported,
   speak,
   startRecognition,
+  stopSpeaking,
 } from '../../features/speech/speech.js'
 
 const LETTERS = 'ABCDEFGH'
@@ -98,30 +99,61 @@ export function IntroCard({ exercise }) {
   const locale = useLocale()
   const p = exercise.prompt || {}
   const [playingAll, setPlayingAll] = useState(false)
+  const playingAllRef = useRef(false)
+  const runRef = useRef(0)
 
   const dialogue = p.dialogue
 
-  // Read the whole dialogue aloud, line by line.
+  // Stop speech when the card changes or leaves the screen. NOTE: two
+  // consecutive intro cards are the same component type, so React keeps this
+  // component mounted and only changes `exercise.id` — the id dependency is
+  // what makes the "Continue stops audio" rule work for consecutive cards.
+  useEffect(() => {
+    runRef.current += 1
+    playingAllRef.current = false
+    setPlayingAll(false)
+    stopSpeaking()
+    return () => {
+      runRef.current += 1
+      playingAllRef.current = false
+      stopSpeaking()
+    }
+  }, [exercise.id])
+
+  // Read the whole dialogue aloud, line by line. Pressing again stops it.
   async function playDialogue() {
     const turns = dialogue?.turns || []
-    if (!turns.length || playingAll) return
+    if (!turns.length) return
+    if (playingAllRef.current) {
+      playingAllRef.current = false
+      runRef.current += 1
+      setPlayingAll(false)
+      stopSpeaking()
+      return
+    }
+    const run = runRef.current + 1
+    runRef.current = run
+    playingAllRef.current = true
     setPlayingAll(true)
     try {
       for (let i = 0; i < turns.length; i += 1) {
+        if (runRef.current !== run) break
         await speak(turns[i].hanzi, { lang: 'zh-CN' })
+        if (runRef.current !== run) break
         if (i < turns.length - 1) await new Promise((resolve) => setTimeout(resolve, 200))
       }
     } finally {
-      setPlayingAll(false)
+      if (runRef.current === run) {
+        playingAllRef.current = false
+        setPlayingAll(false)
+      }
     }
   }
 
   const meaningRows = []
   if (p.meanings) {
-    const order = locale === 'en' ? ['en', 'ru'] : ['ru', 'en']
-    for (const lang of order) {
-      if (p.meanings[lang]) meaningRows.push({ lang, text: p.meanings[lang] })
-    }
+    const text = p.meanings[locale] ?? p.meanings.ru ?? p.meanings.en
+    if (text) meaningRows.push({ lang: locale === 'en' ? 'en' : 'ru', text })
   }
 
   return (
@@ -131,7 +163,7 @@ export function IntroCard({ exercise }) {
           <span className="hanzi-display__char hanzi">{p.hanzi}</span>
           <span className="row" style={{ gap: 8, alignItems: 'center' }}>
             {p.pinyin ? <span className="hanzi-display__pinyin">{p.pinyin}</span> : null}
-            <SpeakButton text={p.hanzi} size="sm" label="Прослушать слово / 听读音" />
+            <SpeakButton text={p.hanzi} size="sm" />
           </span>
           {p.tone ? (
             <span className="hanzi-display__tone">
@@ -158,18 +190,16 @@ export function IntroCard({ exercise }) {
       {Array.isArray(p.words) && p.words.length > 0 ? (
         <div className="grid grid--3" style={{ marginBottom: 20 }}>
           {p.words.map((w) => {
-            const primary = w[locale] ?? w.ru
-            const secondary = w[locale === 'en' ? 'ru' : 'en']
+            const primary = w[locale] ?? w.ru ?? w.en
             return (
               <div key={w.hanzi} className="word-card" style={{ marginBottom: 0 }}>
                 <span className="word-card__hanzi hanzi">{w.hanzi}</span>
                 <span className="row" style={{ gap: 6, alignItems: 'center' }}>
                   <span className="word-card__pinyin pinyin">{w.pinyin}</span>
-                  <SpeakButton text={w.hanzi} size="sm" label="Прослушать слово / 听读音" />
+                  <SpeakButton text={w.hanzi} size="sm" />
                 </span>
                 <span className="word-card__meanings">
                   <span>{primary}</span>
-                  {secondary ? <span className="muted">· {secondary}</span> : null}
                 </span>
               </div>
             )
@@ -189,9 +219,14 @@ export function IntroCard({ exercise }) {
               type="button"
               className={`audio-btn audio-btn--sm ${playingAll ? 'audio-btn--playing' : ''}`}
               onClick={playDialogue}
-              disabled={playingAll}
+              aria-pressed={playingAll}
             >
-              🔊 <Bi ru="Прослушать диалог" zh="听对话" inline />
+              🔊{' '}
+              {playingAll ? (
+                <Bi ru="Остановить" zh="停止" inline />
+              ) : (
+                <Bi ru="Прослушать диалог" zh="听对话" inline />
+              )}
             </button>
           </div>
           {dialogue.context ? (
@@ -215,7 +250,6 @@ export function IntroCard({ exercise }) {
                   text={turn.hanzi}
                   size="sm"
                   className="dialogue__speak"
-                  label="Прослушать реплику / 听这句"
                 />
               </div>
             </div>
@@ -232,7 +266,7 @@ export function IntroCard({ exercise }) {
             <div className="hanzi" style={{ fontSize: '1.35rem', flex: 1 }}>
               {p.example.zh}
             </div>
-            <SpeakButton text={p.example.zh} size="sm" label="Прослушать пример / 听例句" />
+            <SpeakButton text={p.example.zh} size="sm" />
           </div>
           {p.example.pinyin ? <div className="pinyin">{p.example.pinyin}</div> : null}
           <div className="small muted" style={{ marginTop: 4 }}>
@@ -538,7 +572,7 @@ export function OrderExercise({ exercise, response, onChange, disabled, result }
 /* ------------------------------------------------------------------ */
 
 const INPUT_STYLE = {
-  hanzi: { className: 'input input--hanzi', placeholder: '汉字', lang: 'zh' },
+  hanzi: { className: 'input input--hanzi', placeholder: '用输入法输入汉字', lang: 'zh' },
   pinyin: { className: 'input input--pinyin', placeholder: 'pīnyīn', lang: 'en' },
   ru: { className: 'input', placeholder: 'Напишите по-русски', lang: 'ru' },
   en: { className: 'input', placeholder: 'Write in English', lang: 'en' },
@@ -595,18 +629,24 @@ export function SpeechExercise({ exercise, response, onChange, disabled }) {
   const [listening, setListening] = useState(false)
   const [error, setError] = useState(null)
   const [speaking, setSpeaking] = useState(false)
+  const speakingRef = useRef(false)
   const stopRef = useRef(null)
   const supported = isSpeechRecognitionSupported()
   const say = exercise.prompt?.say || ''
 
   useEffect(() => {
-    return () => stopRef.current?.()
+    return () => {
+      // NOTE: startRecognition returns an object { stop }, not a function.
+      stopRef.current?.stop?.()
+      if (speakingRef.current) stopSpeaking()
+    }
   }, [])
 
   function start() {
     if (disabled) return
     setError(null)
     setListening(true)
+    stopRef.current?.stop?.()
     stopRef.current = startRecognition({
       lang: exercise.prompt?.lang || 'zh-CN',
       onResult: (text) => {
@@ -622,9 +662,21 @@ export function SpeechExercise({ exercise, response, onChange, disabled }) {
   }
 
   async function playSample() {
+    if (!say) return
+    if (speakingRef.current) {
+      speakingRef.current = false
+      setSpeaking(false)
+      stopSpeaking()
+      return
+    }
+    speakingRef.current = true
     setSpeaking(true)
-    await speak(say, { lang: exercise.prompt?.lang || 'zh-CN' })
-    setSpeaking(false)
+    try {
+      await speak(say, { lang: exercise.prompt?.lang || 'zh-CN' })
+    } finally {
+      speakingRef.current = false
+      setSpeaking(false)
+    }
   }
 
   return (
@@ -678,7 +730,7 @@ export function SpeechExercise({ exercise, response, onChange, disabled }) {
           className={`mic-btn ${listening ? 'is-listening' : ''}`}
           onClick={start}
           disabled={disabled || listening}
-          aria-label="Начать запись / 开始录音"
+          aria-label={locale === 'en' ? 'Start recording' : 'Начать запись'}
         >
           🎤
         </button>
@@ -725,6 +777,7 @@ export function SpeechExercise({ exercise, response, onChange, disabled }) {
 /* ------------------------------------------------------------------ */
 
 export function ExerciseBody({ exercise, response, onChange, disabled, result }) {
+  const locale = useLocale()
   switch (exercise.type) {
     case 'intro':
       return <IntroCard exercise={exercise} />
@@ -773,7 +826,8 @@ export function ExerciseBody({ exercise, response, onChange, disabled, result })
         <div className="alert alert--warn">
           <span className="alert__icon">⚠️</span>
           <div>
-            Неизвестный тип задания: <code>{exercise.type}</code>
+            {locale === 'en' ? 'Unknown task type: ' : 'Неизвестный тип задания: '}
+            <code>{exercise.type}</code>
             <div className="bi__zh" lang="zh">
               未知题型
             </div>

@@ -8,9 +8,11 @@ import { useToast } from '../../components/common/Toast.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
 import { listStudents, resetStudentDevices, updateStudent } from '../../services/supabase/teacher.js'
 import { formatDate, formatPercent } from '../../lib/format.js'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function StudentsPage() {
   const toast = useToast()
+  const locale = useLocale()
   const { data: students, loading, error, reload } = useAsync(() => listStudents(), [])
   const [editing, setEditing] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -18,7 +20,9 @@ export function StudentsPage() {
   async function handleResetDevices(student) {
     if (
       !window.confirm(
-        `Сбросить все устройства студента ${student.username}? / 确定重置该学生的全部设备绑定吗？`,
+        locale === 'en'
+          ? `Reset all devices of student ${student.username}? / 确定重置该学生的全部设备绑定吗？`
+          : `Сбросить все устройства студента ${student.username}? / 确定重置该学生的全部设备绑定吗？`,
       )
     ) {
       return
@@ -26,7 +30,11 @@ export function StudentsPage() {
     setBusy(true)
     try {
       const res = await resetStudentDevices(student.id)
-      toast.success(`Устройства сброшены (${res.revoked ?? 0}) / 已重置设备`)
+      toast.success(
+        locale === 'en'
+          ? `Devices reset (${res.revoked ?? 0}) / 已重置设备`
+          : `Устройства сброшены (${res.revoked ?? 0}) / 已重置设备`,
+      )
       await reload()
     } catch (err) {
       toast.error(err.message)
@@ -44,7 +52,7 @@ export function StudentsPage() {
         displayName: editing.display_name,
         password: editing.password || undefined,
       })
-      toast.success('Сохранено / 已保存')
+      toast.success(locale === 'en' ? 'Saved / 已保存' : 'Сохранено / 已保存')
       setEditing(null)
       await reload()
     } catch (err) {
@@ -127,20 +135,17 @@ export function StudentsPage() {
                     <div className="row-actions">
                       <Link className="btn btn--quiet btn--sm" to={`/teacher/progress?student=${s.id}`}>
                         <span className="btn__inner">
-                          <span>Прогресс</span>
-                          <span className="bi__zh">进度</span>
+                          <Bi ru="Прогресс" zh="进度" />
                         </span>
                       </Link>
                       <Link className="btn btn--quiet btn--sm" to={`/teacher/grades?student=${s.id}`}>
                         <span className="btn__inner">
-                          <span>Оценки</span>
-                          <span className="bi__zh">成绩</span>
+                          <Bi ru="Оценки" zh="成绩" />
                         </span>
                       </Link>
                       <Link className="btn btn--quiet btn--sm" to={`/teacher/devices?student=${s.id}`}>
                         <span className="btn__inner">
-                          <span>Устройства</span>
-                          <span className="bi__zh">设备</span>
+                          <Bi ru="Устройства" zh="设备" />
                         </span>
                       </Link>
                       <button
@@ -149,8 +154,7 @@ export function StudentsPage() {
                         onClick={() => setEditing({ ...s, password: '' })}
                       >
                         <span className="btn__inner">
-                          <span>Изменить</span>
-                          <span className="bi__zh">编辑</span>
+                          <Bi ru="Изменить" zh="编辑" />
                         </span>
                       </button>
                       <button
@@ -160,8 +164,7 @@ export function StudentsPage() {
                         onClick={() => handleResetDevices(s)}
                       >
                         <span className="btn__inner">
-                          <span>Сброс устройств</span>
-                          <span className="bi__zh">重置设备</span>
+                          <Bi ru="Сброс устройств" zh="重置设备" />
                         </span>
                       </button>
                     </div>
@@ -176,6 +179,7 @@ export function StudentsPage() {
       <Modal
         open={Boolean(editing)}
         titleRu="Изменить студента"
+        titleEn="Edit student"
         titleZh="编辑学生"
         onClose={() => setEditing(null)}
         footer={
@@ -217,7 +221,9 @@ export function StudentsPage() {
                 autoComplete="new-password"
                 value={editing.password || ''}
                 onChange={(e) => setEditing({ ...editing, password: e.target.value })}
-                placeholder="минимум 6 символов / 至少 6 位"
+                placeholder={
+                  locale === 'en' ? 'At least 6 characters / 至少 6 位' : 'минимум 6 символов / 至少 6 位'
+                }
               />
             </div>
             <p className="xs muted">

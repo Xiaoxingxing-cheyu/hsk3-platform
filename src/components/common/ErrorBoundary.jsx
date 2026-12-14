@@ -1,5 +1,6 @@
 /** Catches render errors so a single broken page does not blank the app. */
 import { Component } from 'react'
+import { detectRoute } from '../../i18n/index.jsx'
 
 export class ErrorBoundary extends Component {
   constructor(props) {
@@ -18,6 +19,7 @@ export class ErrorBoundary extends Component {
 
   render() {
     if (this.state.error) {
+      const { locale } = detectRoute(window.location.pathname)
       return (
         <div className="public-shell">
           <div className="public-main">
@@ -25,7 +27,7 @@ export class ErrorBoundary extends Component {
               <div className="alert alert--error">
                 <span className="alert__icon">⚠️</span>
                 <div>
-                  <strong>Что-то пошло не так</strong>
+                  <strong>{locale === 'en' ? 'Something went wrong' : 'Что-то пошло не так'}</strong>
                   <div className="bi__zh" lang="zh">
                     页面出现错误
                   </div>
@@ -43,7 +45,7 @@ export class ErrorBoundary extends Component {
                 }}
               >
                 <span className="btn__inner">
-                  <span>Перезагрузить</span>
+                  <span>{locale === 'en' ? 'Reload' : 'Перезагрузить'}</span>
                   <span className="bi__zh" lang="zh">
                     重新加载
                   </span>

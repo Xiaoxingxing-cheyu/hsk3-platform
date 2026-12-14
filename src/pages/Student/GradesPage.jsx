@@ -42,8 +42,7 @@ export function GradesPage() {
         <EmptyState emoji="📊" ru="Пока нет результатов" zh="暂无成绩记录">
           <Link className="btn btn--ghost btn--sm" to="/student/courses">
             <span className="btn__inner">
-              <span>Начать обучение</span>
-              <span className="bi__zh">开始学习</span>
+              <Bi ru="Начать обучение" zh="开始学习" />
             </span>
           </Link>
         </EmptyState>

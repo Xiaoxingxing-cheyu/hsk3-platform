@@ -6,12 +6,14 @@ import { ErrorState, LoadingScreen } from '../../components/common/States.jsx'
 import { useToast } from '../../components/common/Toast.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
 import { createStudent, listAllCourses } from '../../services/supabase/teacher.js'
+import { useLocale } from '../../i18n/index.jsx'
 
 const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,31}$/
 
 export function CreateStudentPage() {
   const toast = useToast()
   const navigate = useNavigate()
+  const locale = useLocale()
   const { data: courses, loading, error } = useAsync(() => listAllCourses(), [])
 
   const [username, setUsername] = useState('')
@@ -34,16 +36,26 @@ export function CreateStudentPage() {
 
     if (!USERNAME_RE.test(name)) {
       setFormError(
-        'Логин: 3–32 символа, строчные латинские буквы, цифры, точка, дефис. / 用户名需 3–32 位小写字母、数字、点或连字符。',
+        locale === 'en'
+          ? 'Username: 3–32 characters, lowercase Latin letters, digits, dot or hyphen. / 用户名需 3–32 位小写字母、数字、点或连字符。'
+          : 'Логин: 3–32 символа, строчные латинские буквы, цифры, точка, дефис. / 用户名需 3–32 位小写字母、数字、点或连字符。',
       )
       return
     }
     if (password.length < 6) {
-      setFormError('Пароль минимум 6 символов. / 密码至少 6 位。')
+      setFormError(
+        locale === 'en'
+          ? 'Password must be at least 6 characters. / 密码至少 6 位。'
+          : 'Пароль минимум 6 символов. / 密码至少 6 位。',
+      )
       return
     }
     if (password !== confirm) {
-      setFormError('Пароли не совпадают. / 两次输入的密码不一致。')
+      setFormError(
+        locale === 'en'
+          ? 'Passwords do not match. / 两次输入的密码不一致。'
+          : 'Пароли не совпадают. / 两次输入的密码不一致。',
+      )
       return
     }
 
@@ -61,7 +73,7 @@ export function CreateStudentPage() {
       setPassword('')
       setConfirm('')
       setSelected([])
-      toast.success('Студент создан / 学生账号已创建')
+      toast.success(locale === 'en' ? 'Student created / 学生账号已创建' : 'Студент создан / 学生账号已创建')
     } catch (err) {
       setFormError(err.message)
     } finally {
@@ -95,7 +107,10 @@ export function CreateStudentPage() {
           <span className="alert__icon">✅</span>
           <div className="small">
             <div>
-              <strong>Аккаунт создан.</strong> Передайте студенту логин и пароль:
+              <strong>{locale === 'en' ? 'Account created.' : 'Аккаунт создан.'}</strong>{' '}
+              {locale === 'en'
+                ? 'Give the student their username and password:'
+                : 'Передайте студенту логин и пароль:'}
             </div>
             <div style={{ marginTop: 6 }}>
               <Bi ru="Логин" zh="用户名" inline />: <code>{created.username}</code>
@@ -146,7 +161,7 @@ export function CreateStudentPage() {
             className="input"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            placeholder="Иван Иванов"
+            placeholder={locale === 'en' ? 'Ivan Ivanov' : 'Иван Иванов'}
           />
         </div>
 
@@ -162,7 +177,9 @@ export function CreateStudentPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
-              placeholder="минимум 6 символов / 至少 6 位"
+              placeholder={
+                locale === 'en' ? 'At least 6 characters / 至少 6 位' : 'минимум 6 символов / 至少 6 位'
+              }
             />
           </div>
           <div className="field">
@@ -182,10 +199,7 @@ export function CreateStudentPage() {
 
         <div className="field">
           <span className="field__label">
-            <span>Назначить курсы</span>
-            <span className="bi__zh" lang="zh">
-              分配课程
-            </span>
+            <Bi ru="Назначить курсы" zh="分配课程" />
           </span>
           {courses.length === 0 ? (
             <p className="xs muted">
@@ -202,7 +216,7 @@ export function CreateStudentPage() {
                   />
                   <span>
                     <strong>
-                      HSK {c.level} · {c.title_ru}
+                      HSK {c.level} · {locale === 'en' ? (c.title_en ?? c.title_ru) : c.title_ru}
                     </strong>
                     <span className="bi__zh" lang="zh">
                       {c.title_zh}

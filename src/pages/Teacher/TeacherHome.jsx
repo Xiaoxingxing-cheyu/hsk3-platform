@@ -54,10 +54,7 @@ export function TeacherHome() {
         </div>
         <Link className="btn btn--warn btn--lg" to="/teacher/students/new">
           <span className="btn__inner">
-            <span>Создать студента</span>
-            <span className="bi__zh" lang="zh">
-              创建学生账号
-            </span>
+            <Bi ru="Создать студента" zh="创建学生账号" />
           </span>
         </Link>
       </section>
@@ -87,8 +84,7 @@ export function TeacherHome() {
           </p>
           <Link className="btn btn--sm" to="/teacher/students/new">
             <span className="btn__inner">
-              <span>Создать студента</span>
-              <span className="bi__zh">创建学生</span>
+              <Bi ru="Создать студента" zh="创建学生" />
             </span>
           </Link>
         </EmptyState>
@@ -129,14 +125,12 @@ export function TeacherHome() {
                     <div className="row-actions">
                       <Link className="btn btn--quiet btn--sm" to={`/teacher/progress?student=${s.id}`}>
                         <span className="btn__inner">
-                          <span>Прогресс</span>
-                          <span className="bi__zh">进度</span>
+                          <Bi ru="Прогресс" zh="进度" />
                         </span>
                       </Link>
                       <Link className="btn btn--quiet btn--sm" to={`/teacher/assignments?student=${s.id}`}>
                         <span className="btn__inner">
-                          <span>Курсы</span>
-                          <span className="bi__zh">分配</span>
+                          <Bi ru="Курсы" zh="分配" />
                         </span>
                       </Link>
                     </div>

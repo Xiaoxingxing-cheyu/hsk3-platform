@@ -6,9 +6,11 @@ import { EmptyState, ErrorState, LoadingScreen, ProgressBar, Stat } from '../../
 import { useAsync } from '../../features/common/useAsync.js'
 import { listStudentEvents, listStudentProgress, listStudents } from '../../services/supabase/teacher.js'
 import { formatDate, formatPercent, MODULE_LABELS } from '../../lib/format.js'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function ProgressPage() {
   const [params, setParams] = useSearchParams()
+  const locale = useLocale()
 
   const studentsQuery = useAsync(() => listStudents(), [])
   const students = studentsQuery.data || []
@@ -110,11 +112,19 @@ export function ProgressPage() {
                 {detail.data.progress.map((p) => (
                   <tr key={p.id}>
                     <td>
-                      <div style={{ fontWeight: 700 }}>{p.lesson?.title_ru}</div>
-                      <div className="xs muted">{p.lesson?.course?.title_ru}</div>
+                      <div style={{ fontWeight: 700 }}>
+                        {locale === 'en' ? (p.lesson?.title_en ?? p.lesson?.title_ru) : p.lesson?.title_ru}
+                      </div>
+                      <div className="xs muted">
+                        {locale === 'en'
+                          ? (p.lesson?.course?.title_en ?? p.lesson?.course?.title_ru)
+                          : p.lesson?.course?.title_ru}
+                      </div>
                     </td>
                     <td>
-                      <span className="badge badge--muted">{MODULE_LABELS[p.module]?.zh || p.module}</span>
+                      <span className="badge badge--muted">
+                        {MODULE_LABELS[p.module]?.[locale] ?? p.module}
+                      </span>
                     </td>
                     <td>
                       <span
@@ -126,7 +136,17 @@ export function ProgressPage() {
                               : 'badge--muted'
                         }`}
                       >
-                        {p.status === 'completed' ? '已完成' : p.status === 'in_progress' ? '进行中' : '未开始'}
+                        {p.status === 'completed'
+                          ? locale === 'en'
+                            ? 'Completed'
+                            : '已完成'
+                          : p.status === 'in_progress'
+                            ? locale === 'en'
+                              ? 'In progress'
+                              : '进行中'
+                            : locale === 'en'
+                              ? 'Not started'
+                              : '未开始'}
                       </span>
                     </td>
                     <td style={{ minWidth: 120 }}>

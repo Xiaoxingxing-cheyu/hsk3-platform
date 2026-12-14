@@ -14,8 +14,7 @@ export function NotFound() {
           </p>
           <Link className="btn" to="/" style={{ marginTop: 16 }}>
             <span className="btn__inner">
-              <span>На главную</span>
-              <span className="bi__zh">返回首页</span>
+              <Bi ru="На главную" zh="返回首页" />
             </span>
           </Link>
         </div>

@@ -13,9 +13,11 @@ import {
 } from '../../services/supabase/teacher.js'
 import { describeCorrect, describeSubmitted } from '../../lib/answers.js'
 import { formatDate, formatPercent, MODULE_LABELS } from '../../lib/format.js'
+import { localizedField, useLocale } from '../../i18n/index.jsx'
 
 export function TeacherGradesPage() {
   const [params, setParams] = useSearchParams()
+  const locale = useLocale()
   const [detailId, setDetailId] = useState(null)
 
   const studentsQuery = useAsync(() => listStudents(), [])
@@ -116,11 +118,19 @@ export function TeacherGradesPage() {
                   <tr key={a.id}>
                     <td className="small nowrap">{formatDate(a.completed_at)}</td>
                     <td>
-                      <div style={{ fontWeight: 700 }}>{a.lesson?.course?.title_ru}</div>
-                      <div className="xs muted">{a.lesson?.title_ru}</div>
+                      <div style={{ fontWeight: 700 }}>
+                        {locale === 'en'
+                          ? (a.lesson?.course?.title_en ?? a.lesson?.course?.title_ru)
+                          : a.lesson?.course?.title_ru}
+                      </div>
+                      <div className="xs muted">
+                        {locale === 'en' ? (a.lesson?.title_en ?? a.lesson?.title_ru) : a.lesson?.title_ru}
+                      </div>
                     </td>
                     <td>
-                      <span className="badge badge--muted">{MODULE_LABELS[a.module]?.zh || a.module}</span>
+                      <span className="badge badge--muted">
+                        {MODULE_LABELS[a.module]?.[locale] ?? a.module}
+                      </span>
                     </td>
                     <td className="nowrap">
                       {a.correct_count}/{a.total_questions}
@@ -137,8 +147,7 @@ export function TeacherGradesPage() {
                         onClick={() => setDetailId(a.id)}
                       >
                         <span className="btn__inner">
-                          <span>Ответы</span>
-                          <span className="bi__zh">明细</span>
+                          <Bi ru="Ответы" zh="明细" />
                         </span>
                       </button>
                     </td>
@@ -153,13 +162,13 @@ export function TeacherGradesPage() {
       <Modal
         open={Boolean(detailId)}
         titleRu="Ответы студента"
+        titleEn="Student answers"
         titleZh="答题记录"
         onClose={() => setDetailId(null)}
         footer={
           <button type="button" className="btn btn--ghost btn--sm" onClick={() => setDetailId(null)}>
             <span className="btn__inner">
-              <span>Закрыть</span>
-              <span className="bi__zh">关闭</span>
+              <Bi ru="Закрыть" zh="关闭" />
             </span>
           </button>
         }
@@ -172,7 +181,10 @@ export function TeacherGradesPage() {
           <div>
             <div className="row row--between" style={{ marginBottom: 12 }}>
               <strong className="small">
-                {detailQuery.data.lesson?.title_ru} · {MODULE_LABELS[detailQuery.data.module]?.zh}
+                {locale === 'en'
+                  ? (detailQuery.data.lesson?.title_en ?? detailQuery.data.lesson?.title_ru)
+                  : detailQuery.data.lesson?.title_ru}{' '}
+                · {MODULE_LABELS[detailQuery.data.module]?.[locale] ?? detailQuery.data.module}
               </strong>
               <span className="badge">{formatPercent(detailQuery.data.score_pct)}</span>
             </div>
@@ -181,7 +193,7 @@ export function TeacherGradesPage() {
                 <div key={a.id} className="card" style={{ padding: 12, boxShadow: 'none' }}>
                   <div className="row row--between">
                     <span className="small">
-                      {i + 1}. {a.exercise?.prompt?.ru}
+                      {i + 1}. {localizedField(a.exercise?.prompt, locale)}
                     </span>
                     <span className={a.is_correct ? 'badge' : 'badge badge--red'}>
                       {a.is_correct ? '✓' : '✗'}

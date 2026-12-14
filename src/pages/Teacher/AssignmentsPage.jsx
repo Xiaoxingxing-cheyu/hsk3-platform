@@ -8,9 +8,11 @@ import { useToast } from '../../components/common/Toast.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
 import { listAllCourses, listAssignments, listStudents, setStudentCourses } from '../../services/supabase/teacher.js'
 import { pluralRu , pluralEn} from '../../lib/format.js'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function AssignmentsPage() {
   const toast = useToast()
+  const locale = useLocale()
   const [params, setParams] = useSearchParams()
 
   const { data, loading, error, reload } = useAsync(async () => {
@@ -49,7 +51,7 @@ export function AssignmentsPage() {
     setBusy(true)
     try {
       await setStudentCourses(studentId, checked)
-      toast.success('Курсы обновлены / 课程已更新')
+      toast.success(locale === 'en' ? 'Courses updated / 课程已更新' : 'Курсы обновлены / 课程已更新')
       await reload()
     } catch (err) {
       toast.error(err.message)
@@ -99,7 +101,7 @@ export function AssignmentsPage() {
                     <input type="checkbox" checked={checked.includes(c.id)} onChange={() => toggle(c.id)} />
                     <span>
                       <strong>
-                        HSK {c.level} · {c.title_ru}
+                        HSK {c.level} · {locale === 'en' ? (c.title_en ?? c.title_ru) : c.title_ru}
                       </strong>
                       <span className="bi__zh" lang="zh">
                         {c.title_zh}

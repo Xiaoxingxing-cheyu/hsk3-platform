@@ -1,8 +1,10 @@
 /** End-of-session summary shared by preview, review and exam. */
 import { Bi, BtnLabel } from '../common/Bi.jsx'
 import { Stat } from '../common/States.jsx'
+import { localizedField, useLocale } from '../../i18n/index.jsx'
 
 export function ResultScreen({ summary, module, answers = [], onExit, onRepeat }) {
+  const locale = useLocale()
   const score = Math.round(Number(summary?.score_pct ?? 0))
   const correct = summary?.correct_count ?? 0
   const total = summary?.total_questions ?? 0
@@ -45,7 +47,7 @@ export function ResultScreen({ summary, module, answers = [], onExit, onRepeat }
               >
                 <span className="review-row__idx">{i + 1}</span>
                 <span style={{ flex: 1 }}>
-                  <span>{a.prompt?.ru || '—'}</span>
+                  <span>{localizedField(a.prompt, locale) || '—'}</span>
                   {a.prompt?.zh ? (
                     <span className="bi__zh" lang="zh">
                       {a.prompt.zh}

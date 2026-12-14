@@ -31,8 +31,7 @@ export function CourseDetailPage() {
         </p>
         <Link className="btn btn--ghost btn--sm" to="/student/courses">
           <span className="btn__inner">
-            <span>К моим курсам</span>
-            <span className="bi__zh">返回我的课程</span>
+            <Bi ru="К моим курсам" zh="返回我的课程" />
           </span>
         </Link>
       </EmptyState>

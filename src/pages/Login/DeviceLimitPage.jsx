@@ -2,10 +2,12 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../features/auth/AuthProvider.jsx'
 import { Bi, BtnLabel } from '../../components/common/Bi.jsx'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function DeviceLimitPage({ blocked }) {
   const { signOut, status } = useAuth()
   const navigate = useNavigate()
+  const locale = useLocale()
   const limit = blocked?.limit ?? 2
 
   async function logout() {
@@ -35,12 +37,18 @@ export function DeviceLimitPage({ blocked }) {
             <span className="alert__icon">🔒</span>
             <div className="small">
               <div>
-                <strong>Что делать?</strong>
+                <strong>{locale === 'en' ? 'What to do?' : 'Что делать?'}</strong>
               </div>
               <div>
-                1. Попросите преподавателя сбросить привязку устройств в разделе «Устройства».
+                {locale === 'en'
+                  ? '1. Ask your teacher to reset the device binding in the "Devices" section.'
+                  : '1. Попросите преподавателя сбросить привязку устройств в разделе «Устройства».'}
               </div>
-              <div>2. Или выйдите из аккаунта на одном из ранее привязанных устройств.</div>
+              <div>
+                {locale === 'en'
+                  ? '2. Or sign out on one of the devices that is already bound.'
+                  : '2. Или выйдите из аккаунта на одном из ранее привязанных устройств.'}
+              </div>
               <div className="bi__zh" lang="zh">
                 1. 请让教师在“设备管理”中重置设备绑定。2. 或在已绑定的设备上退出登录。
               </div>
@@ -52,8 +60,12 @@ export function DeviceLimitPage({ blocked }) {
             <div className="small">
               <div>
                 {blocked?.reason === 'revoked'
-                  ? 'Это устройство было отозвано преподавателем.'
-                  : 'Лимит защищает аккаунт. Третье устройство не может «вытеснить» предыдущие.'}
+                  ? locale === 'en'
+                    ? 'This device was revoked by your teacher.'
+                    : 'Это устройство было отозвано преподавателем.'
+                  : locale === 'en'
+                    ? 'The limit protects the account. A third device cannot replace the earlier ones.'
+                    : 'Лимит защищает аккаунт. Третье устройство не может «вытеснить» предыдущие.'}
               </div>
               <div className="bi__zh" lang="zh">
                 {blocked?.reason === 'revoked'

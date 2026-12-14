@@ -8,10 +8,12 @@ import { listMyDevices } from '../../services/supabase/devices.js'
 import { getMySummary } from '../../services/supabase/progress.js'
 import { getDeviceId } from '../../features/devices/deviceId.js'
 import { formatDate, formatDateShort } from '../../lib/format.js'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function ProfilePage() {
   const { profile, signOut } = useAuth()
   const navigate = useNavigate()
+  const locale = useLocale()
   const currentDeviceId = getDeviceId()
 
   const { data, loading, error, reload } = useAsync(async () => {
@@ -49,7 +51,11 @@ export function ProfilePage() {
             </div>
             <div className="small muted">
               <Bi ru="Роль" zh="角色" inline />:{' '}
-              {profile?.role === 'teacher' ? 'Преподаватель / 教师' : 'Студент / 学生'}
+              {profile?.role === 'teacher' ? (
+                <Bi ru="Преподаватель" zh="教师" inline />
+              ) : (
+                <Bi ru="Студент" zh="学生" inline />
+              )}
             </div>
           </div>
         </div>
@@ -89,7 +95,9 @@ export function ProfilePage() {
                     {active ? '✓' : '✕'}
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ fontWeight: 700 }}>{d.label || 'Устройство'}</span>
+                    <span style={{ fontWeight: 700 }}>
+                      {d.label || (locale === 'en' ? 'Device' : 'Устройство')}
+                    </span>
                     {isCurrent ? (
                       <span className="badge badge--blue" style={{ marginLeft: 8 }}>
                         <Bi ru="это устройство" zh="当前设备" inline />
@@ -111,8 +119,9 @@ export function ProfilePage() {
             <span className="alert__icon">ℹ️</span>
             <div className="small">
               <div>
-                Аккаунт допускает не более 2 устройств. При выходе устройство освобождает слот. Если слоты
-                заняты потерянными устройствами, попросите преподавателя сбросить привязку.
+                {locale === 'en'
+                  ? 'An account can have at most 2 devices. Signing out frees a slot. If old devices are occupying the slots, ask your teacher to reset them.'
+                  : 'Аккаунт допускает не более 2 устройств. При выходе устройство освобождает слот. Если слоты заняты потерянными устройствами, попросите преподавателя сбросить привязку.'}
               </div>
               <div className="bi__zh" lang="zh">
                 每个账号最多 2 台设备。退出登录会释放名额；如果名额被旧设备占用，请联系教师重置。

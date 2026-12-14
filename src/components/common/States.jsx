@@ -2,7 +2,7 @@
  * Small presentational building blocks shared by every page.
  * All user-facing copy is bilingual: Russian first, Chinese second.
  */
-import { Bi } from './Bi.jsx'
+import { Bi, BtnLabel } from './Bi.jsx'
 
 export function Spinner({ label }) {
   return (
@@ -41,12 +41,7 @@ export function ErrorState({ message, onRetry, ru, zh }) {
       </div>
       {onRetry ? (
         <button type="button" className="btn btn--ghost btn--sm" onClick={onRetry}>
-          <span className="btn__inner">
-            <span>Повторить</span>
-            <span className="bi__zh" lang="zh">
-              重试
-            </span>
-          </span>
+          <BtnLabel ru="Повторить" en="Retry" zh="重试" />
         </button>
       ) : null}
     </div>

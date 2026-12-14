@@ -6,10 +6,12 @@ import { Bi, BtnLabel, FieldLabel } from '../../components/common/Bi.jsx'
 import { APP_NAME_RU, APP_NAME_ZH, env } from '../../config/env.js'
 import { LoginErrorPage } from './LoginErrorPage.jsx'
 import { DeviceLimitPage } from './DeviceLimitPage.jsx'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function LoginPage() {
   const { status, signIn, blocked, error: bootError } = useAuth()
   const navigate = useNavigate()
+  const locale = useLocale()
 
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
@@ -25,7 +27,11 @@ export function LoginPage() {
     e.preventDefault()
     setError(null)
     if (!identifier.trim() || !password) {
-      setError('Введите логин и пароль. / 请输入用户名和密码。')
+      setError(
+        locale === 'en'
+          ? 'Enter your username and password. / 请输入用户名和密码。'
+          : 'Введите логин и пароль. / 请输入用户名和密码。',
+      )
       return
     }
     setBusy(true)
@@ -106,7 +112,7 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label="Показать пароль / 显示密码"
+                  aria-label={locale === 'en' ? 'Show password' : 'Показать пароль'}
                   style={{
                     position: 'absolute',
                     right: 8,
@@ -135,10 +141,10 @@ export function LoginPage() {
           <div className="alert alert--info" style={{ marginTop: 20, marginBottom: 0 }}>
             <span className="alert__icon">ℹ️</span>
             <div className="small">
-              <div>Самостоятельная регистрация отключена. Аккаунт создаёт преподаватель.</div>
-              <div className="bi__zh" lang="zh">
-                平台不开放自助注册，账号由教师创建。
-              </div>
+              <Bi
+                ru="Самостоятельная регистрация отключена. Аккаунт создаёт преподаватель."
+                zh="平台不开放自助注册，账号由教师创建。"
+              />
             </div>
           </div>
 

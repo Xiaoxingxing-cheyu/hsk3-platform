@@ -8,9 +8,11 @@ import { useToast } from '../../components/common/Toast.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
 import { listStudentDevices, listStudents, resetStudentDevices } from '../../services/supabase/teacher.js'
 import { formatDate } from '../../lib/format.js'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function DevicesPage() {
   const toast = useToast()
+  const locale = useLocale()
   const [params, setParams] = useSearchParams()
   const [busy, setBusy] = useState(false)
 
@@ -38,7 +40,9 @@ export function DevicesPage() {
     if (!student) return
     if (
       !window.confirm(
-        `Отвязать все устройства студента ${student.username}? / 确定重置该学生的全部设备吗？`,
+        locale === 'en'
+          ? `Unbind all devices of student ${student.username}? / 确定重置该学生的全部设备吗？`
+          : `Отвязать все устройства студента ${student.username}? / 确定重置该学生的全部设备吗？`,
       )
     ) {
       return
@@ -46,7 +50,11 @@ export function DevicesPage() {
     setBusy(true)
     try {
       const res = await resetStudentDevices(student.id)
-      toast.success(`Сброшено устройств: ${res.revoked ?? 0} / 已重置`)
+      toast.success(
+        locale === 'en'
+          ? `Devices reset: ${res.revoked ?? 0} / 已重置`
+          : `Сброшено устройств: ${res.revoked ?? 0} / 已重置`,
+      )
       await devicesQuery.reload()
     } catch (err) {
       toast.error(err.message)
@@ -103,7 +111,9 @@ export function DevicesPage() {
                     {isActive ? '✓' : '✕'}
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ fontWeight: 700 }}>{d.label || 'Устройство'}</span>
+                    <span style={{ fontWeight: 700 }}>
+                      <Bi ru={d.label || 'Устройство'} zh="设备" inline />
+                    </span>
                     <span className="xs muted" style={{ display: 'block' }}>
                       <Bi ru="первый вход" zh="首次登录" inline />: {formatDate(d.first_seen_at)} ·{' '}
                       <Bi ru="последний" zh="最近" inline />: {formatDate(d.last_seen_at)}

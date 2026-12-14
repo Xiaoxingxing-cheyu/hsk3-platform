@@ -47,6 +47,9 @@ const RUNTIME_KEYS = new Set([
   'Назначения',
   'Оценки',
   'Устройства',
+  // Defaults rendered through Bi at runtime (not literal ru="..." props).
+  'Ошибка',
+  'Загрузка…',
 ])
 
 const missing = [...used.keys()].filter((s) => !(s in EN))

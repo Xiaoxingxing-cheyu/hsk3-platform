@@ -260,6 +260,28 @@
   margin-top: 2px;
 }
 
+/* Banner shown when a task the student got wrong comes back at the end. */
+.retry-banner {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-start;
+  margin-bottom: var(--sp-4);
+  padding: 12px 14px;
+  border: 1px solid #fde68a;
+  border-radius: var(--r-md);
+  background: #fffbeb;
+  color: #7c5a10;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.retry-banner .bi__zh {
+  margin-top: 2px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
 .ex__hint {
   color: var(--c-muted);
   font-size: var(--fs-sm);

@@ -1,8 +1,10 @@
 /** Shown when authentication fails before a session exists. */
 import { Link } from 'react-router-dom'
 import { Bi, BtnLabel } from '../../components/common/Bi.jsx'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function LoginErrorPage({ message }) {
+  const locale = useLocale()
   return (
     <div className="public-shell">
       <div className="public-main">
@@ -16,7 +18,10 @@ export function LoginErrorPage({ message }) {
           <div className="alert alert--error">
             <span className="alert__icon">⚠️</span>
             <div className="small">
-              <div>{message || 'Неизвестная ошибка. / 未知错误。'}</div>
+              <div>
+                {message ||
+                  (locale === 'en' ? 'Unknown error. / 未知错误。' : 'Неизвестная ошибка. / 未知错误。')}
+              </div>
             </div>
           </div>
           <div className="row" style={{ justifyContent: 'center' }}>

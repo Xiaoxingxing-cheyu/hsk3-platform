@@ -80,7 +80,10 @@ export function AuthProvider({ children }) {
           profile: null,
           device: null,
           blocked: null,
-          error: 'Профиль не найден. Обратитесь к преподавателю. / 未找到用户资料，请联系教师。',
+          error:
+            locale === 'en'
+              ? 'Profile not found. Please contact your teacher. / 未找到用户资料，请联系教师。'
+              : 'Профиль не найден. Обратитесь к преподавателю. / 未找到用户资料，请联系教师。',
         })
         return
       }
@@ -109,7 +112,7 @@ export function AuthProvider({ children }) {
         error: null,
       })
     },
-    [ensureDevice, loadProfile],
+    [ensureDevice, loadProfile, locale],
   )
 
   // ---- initial boot ------------------------------------------------------
@@ -140,7 +143,11 @@ export function AuthProvider({ children }) {
         setState({
           ...INITIAL,
           status: 'error',
-          error: err?.message || 'Не удалось загрузить сессию / 无法加载会话',
+          error:
+            err?.message ||
+            (locale === 'en'
+              ? 'Could not load the session / 无法加载会话'
+              : 'Не удалось загрузить сессию / 无法加载会话'),
         })
       }
     })()
@@ -155,7 +162,7 @@ export function AuthProvider({ children }) {
       cancelled = true
       sub?.subscription?.unsubscribe()
     }
-  }, [bootstrap])
+  }, [bootstrap, locale])
 
   const signIn = useCallback(
     async (identifier, password) => {
@@ -167,16 +174,20 @@ export function AuthProvider({ children }) {
       if (error) {
         // Normalise the most common Supabase auth errors to Russian+Chinese.
         const message = /invalid login credentials/i.test(error.message)
-          ? 'Неверный логин или пароль. / 用户名或密码错误。'
+          ? locale === 'en'
+            ? 'Incorrect username or password. / 用户名或密码错误。'
+            : 'Неверный логин или пароль. / 用户名或密码错误。'
           : /email not confirmed/i.test(error.message)
-            ? 'Почта не подтверждена. / 邮箱未确认。'
+            ? locale === 'en'
+              ? 'Email not confirmed. / 邮箱未确认。'
+              : 'Почта не подтверждена. / 邮箱未确认。'
             : error.message
         throw new Error(message)
       }
 
       await bootstrap(data.session)
     },
-    [bootstrap],
+    [bootstrap, locale],
   )
 
   const signOut = useCallback(async () => {

@@ -4,8 +4,10 @@ import { EmptyState, ErrorState, LoadingScreen } from '../../components/common/S
 import { useAsync } from '../../features/common/useAsync.js'
 import { listAllCourses } from '../../services/supabase/teacher.js'
 import { pluralRu , pluralEn} from '../../lib/format.js'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function TeacherCoursesPage() {
+  const locale = useLocale()
   const { data: courses, loading, error, reload } = useAsync(() => listAllCourses(), [])
 
   if (loading) return <LoadingScreen ru="Загружаем курсы…" zh="正在加载课程…" />
@@ -47,9 +49,13 @@ export function TeacherCoursesPage() {
                 </span>
               </div>
               <div className="card__title">
-                <Bi ru={c.title_ru} zh={c.title_zh} />
+                <Bi ru={c.title_ru} en={c.title_en} zh={c.title_zh} />
               </div>
-              {c.subtitle_ru ? <p className="card__muted">{c.subtitle_ru}</p> : null}
+              {(locale === 'en' ? c.subtitle_en : c.subtitle_ru ?? c.subtitle_en) ? (
+                <p className="card__muted">
+                  {locale === 'en' ? (c.subtitle_en ?? c.subtitle_ru) : c.subtitle_ru}
+                </p>
+              ) : null}
               <div className="row" style={{ marginTop: 12, gap: 6 }}>
                 <span className="badge badge--muted">{c.code}</span>
                 <span className="badge badge--muted">
@@ -68,13 +74,22 @@ export function TeacherCoursesPage() {
         </h3>
         <ol className="small muted" style={{ paddingLeft: 20, listStyle: 'decimal' }}>
           <li>
-            Отредактируйте JSON в <code>supabase/seed/lessons/*.json</code>.
+            {locale === 'en' ? 'Edit the JSON in ' : 'Отредактируйте JSON в '}
+            <code>supabase/seed/lessons/*.json</code>.
           </li>
           <li>
-            Выполните <code>npm run seed</code> — данные обновятся идемпотентно.
+            {locale === 'en' ? 'Run ' : 'Выполните '}
+            <code>npm run seed</code>
+            {locale === 'en'
+              ? ' — the data is updated idempotently.'
+              : ' — данные обновятся идемпотентно.'}
           </li>
           <li>
-            Правильные ответы попадают в защищённую таблицу <code>exercise_keys</code> и недоступны студентам.
+            {locale === 'en'
+              ? 'Correct answers go into the protected table '
+              : 'Правильные ответы попадают в защищённую таблицу '}
+            <code>exercise_keys</code>
+            {locale === 'en' ? ' and are not available to students.' : ' и недоступны студентам.'}
           </li>
         </ol>
         <p className="xs muted" style={{ marginTop: 8 }}>
