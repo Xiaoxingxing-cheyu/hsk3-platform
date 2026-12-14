@@ -159,6 +159,58 @@
   font-size: 0.74em;
 }
 
+/* ---------- Dialogue (textbook conversation) ---------- */
+.dialogue {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.dialogue__title {
+  font-weight: 800;
+  font-size: var(--fs-lg);
+}
+
+.dialogue__context {
+  margin-top: -6px;
+}
+
+.dialogue__turn {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.dialogue__who {
+  flex: 0 0 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+  padding-top: 2px;
+}
+
+.dialogue__who .hanzi {
+  font-size: 0.95rem;
+  color: var(--c-ink);
+}
+
+.dialogue__bubble {
+  flex: 1;
+  min-width: 0;
+  background: #f7fdf9;
+  border: 1px solid var(--c-green-100);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+
+.dialogue__turn:nth-of-type(even) .dialogue__bubble {
+  background: #f4f8ff;
+  border-color: #dbeafe;
+}
+
 /* ---------- Cards ---------- */
 .card {
   background: var(--c-card);
