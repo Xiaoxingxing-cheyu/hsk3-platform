@@ -414,17 +414,31 @@ npm run test:db       38/38
 npm run content:check 54 задания, ошибок нет
 npm run i18n:check    188/188
 npm run test:browser  RU 22/22, EN 23/23   (новый урок, локально)
+npm run test:e2e      24/24   (живой проект: 20 заданий 100%, EN/RU переводы, explanation_en)
 npm run verify        13/13
 ```
 
-### Осталось два действия
+### Осталось одно действие
 
-1. **Деплой `submit-exam`** — Supabase PAT истёк (создан 8 декабря на 7 дней).
-   Нужно создать новый: Dashboard → Account → Access Tokens → Generate new token
-   → вписать в `.env.local` в `SUPABASE_ACCESS_TOKEN=`.
-   Затем: `npx supabase functions deploy submit-exam --project-ref qruuxrasxwdbzbzqmlhn --yes`
-   и `npm run test:e2e` (сейчас 19 проверок).
-2. `git push` → Netlify пересоберёт фронтенд (контент в БД уже новый).
+**`git push`** → Netlify пересоберёт фронтенд (контент в БД уже новый,
+`submit-exam` уже задеплоен с поддержкой EN).
+
+После push стоит прогнать:
+
+```powershell
+$env:SMOKE_BASE_URL="https://hsk3-platform.netlify.app/en"; npm run test:browser
+$env:SMOKE_BASE_URL="https://hsk3-platform.netlify.app/ru"; npm run test:browser
+```
+
+### Что нового в уроке 1
+
+- 3 диалога (课文 1–3) с pinyin и переводом (блок `prompt.dialogue`);
+- 12 новых слов + имя собственное 王老师;
+- грамматика: вежливое 您, суффикс множественного 们, 你们 / 你 / 您;
+- скороговорка на четыре тона (mā má mǎ mà);
+- 54 задания: предпросмотр 28 (20 оцениваемых + 8 карточек), повторение 16, экзамен 10.
+- Переводы: английский взят из учебника, русский — мой перевод с английского
+  (владелец проверяет выборочно).
 
 ### Демо-доступ
 

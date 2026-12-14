@@ -268,6 +268,85 @@ async function main() {
       JSON.stringify(progress.data),
     )
 
+    // ---- review: translation grading per track -----------------------
+    const { data: reviewRows } = await student
+      .from('exercises')
+      .select('id, type, ordinal, prompt')
+      .eq('lesson_id', lessonId)
+      .eq('module', 'review')
+      .eq('is_active', true)
+      .order('ordinal')
+
+    const nativeExercise = (reviewRows ?? []).find(
+      (e) => e.type === 'input' && e.prompt?.input_mode === 'native',
+    )
+    check('в повторении есть перевод на родной язык', Boolean(nativeExercise), nativeExercise?.prompt?.ru ?? '')
+
+    if (nativeExercise) {
+      const { data: nativeKey } = await admin
+        .from('exercise_keys')
+        .select('answer, explanation_en, explanation_ru')
+        .eq('exercise_id', nativeExercise.id)
+        .maybeSingle()
+
+      const reviewStart = await student.functions.invoke('submit-exam', {
+        body: { action: 'start', lesson_id: lessonId, module: 'review' },
+      })
+      const reviewAttemptId = reviewStart.data?.attempt?.id
+
+      const enText = nativeKey?.answer?.accepted_en?.[0]
+      const enGrade = await student.functions.invoke('submit-exam', {
+        body: {
+          action: 'grade',
+          attempt_id: reviewAttemptId,
+          lesson_id: lessonId,
+          module: 'review',
+          exercise_id: nativeExercise.id,
+          response: { text: enText },
+          locale: 'en',
+        },
+      })
+      check(
+        'EN-трек: перевод на английский засчитан',
+        !enGrade.error && enGrade.data?.is_correct === true,
+        enGrade.error?.message ?? `answer="${enText}"`,
+      )
+      check(
+        'EN-трек: объяснение пришло на английском',
+        Boolean(enGrade.data?.explanation?.en),
+        enGrade.data?.explanation?.en?.slice(0, 60) ?? '',
+      )
+      check(
+        'EN-трек: display собран из английского варианта',
+        Boolean(enGrade.data?.correct_answer?.display) &&
+          !/[\u0400-\u04FF]/.test(enGrade.data?.correct_answer?.display ?? ''),
+        enGrade.data?.correct_answer?.display ?? '',
+      )
+
+      const ruText = nativeKey?.answer?.accepted_ru?.[0]
+      const ruGrade = await student.functions.invoke('submit-exam', {
+        body: {
+          action: 'grade',
+          attempt_id: reviewAttemptId,
+          lesson_id: lessonId,
+          module: 'review',
+          exercise_id: nativeExercise.id,
+          response: { text: ruText },
+          locale: 'ru',
+        },
+      })
+      check(
+        'RU-трек: перевод на русский засчитан',
+        !ruGrade.error && ruGrade.data?.is_correct === true,
+        ruGrade.error?.message ?? `answer="${ruText}"`,
+      )
+
+      // Close the review attempt so no dangling in-progress rows remain.
+      await student.functions.invoke('submit-exam', {
+        body: { action: 'finalize', attempt_id: reviewAttemptId, lesson_id: lessonId, module: 'review' },
+      })
+    }
+
     // ---- teacher sees the result ------------------------------------
     const teacherAttempts = await teacher
       .from('exercise_attempts')
