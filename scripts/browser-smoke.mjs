@@ -206,16 +206,20 @@ async function main() {
     // ---- 6. answer a task with server grading ----------------------
     // A lesson starts with several teaching cards (intro). Skip them until a
     // gradable task (one with answer options) is on screen.
+    let sawSpeakButton = false
     for (let i = 0; i < 10; i++) {
       const primary = page.locator('.runner__actions button')
       const label = (await primary.innerText()).replace(/\s+/g, ' ')
       if (/Понятно|Got it/.test(label)) {
+        await page.waitForTimeout(300)
+        if ((await page.locator('.speak-btn').count()) > 0) sawSpeakButton = true
         await primary.click()
         await page.waitForTimeout(500)
       } else {
         break
       }
     }
+    check('кнопки озвучки есть на учебных карточках', sawSpeakButton)
 
     // The first gradable task is a choice -> pick the first option, then check.
     const options = page.locator('.option')
