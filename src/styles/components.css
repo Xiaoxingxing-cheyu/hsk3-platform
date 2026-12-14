@@ -160,6 +160,55 @@
 }
 
 /* ---------- Dialogue (textbook conversation) ---------- */
+/* Small round listen button used on word cards, dialogue bubbles, examples */
+.speak-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--c-line-strong);
+  background: #fff;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--transition), transform var(--transition), border-color var(--transition);
+  flex: none;
+}
+
+.speak-btn:hover {
+  background: var(--c-green-50);
+  border-color: var(--c-green-400);
+}
+
+.speak-btn:active {
+  transform: scale(0.94);
+}
+
+.speak-btn--sm {
+  width: 28px;
+  height: 28px;
+  font-size: 0.8rem;
+}
+
+.speak-btn.is-playing {
+  background: var(--c-green-100);
+  border-color: var(--c-green-500);
+}
+
+.audio-btn--sm {
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: var(--fs-sm);
+}
+
+.dialogue__speak {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
 .dialogue {
   display: flex;
   flex-direction: column;

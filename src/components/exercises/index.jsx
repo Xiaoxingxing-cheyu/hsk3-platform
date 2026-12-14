@@ -15,6 +15,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Bi } from '../common/Bi.jsx'
+import { SpeakButton } from '../common/SpeakButton.jsx'
 import { localizedField, useLocale } from '../../i18n/index.jsx'
 import {
   isSpeechRecognitionSupported,
@@ -96,6 +97,24 @@ export function optionLabel(opt, locale = 'ru') {
 export function IntroCard({ exercise }) {
   const locale = useLocale()
   const p = exercise.prompt || {}
+  const [playingAll, setPlayingAll] = useState(false)
+
+  const dialogue = p.dialogue
+
+  // Read the whole dialogue aloud, line by line.
+  async function playDialogue() {
+    const turns = dialogue?.turns || []
+    if (!turns.length || playingAll) return
+    setPlayingAll(true)
+    try {
+      for (let i = 0; i < turns.length; i += 1) {
+        await speak(turns[i].hanzi, { lang: 'zh-CN' })
+        if (i < turns.length - 1) await new Promise((resolve) => setTimeout(resolve, 200))
+      }
+    } finally {
+      setPlayingAll(false)
+    }
+  }
 
   const meaningRows = []
   if (p.meanings) {
@@ -105,14 +124,15 @@ export function IntroCard({ exercise }) {
     }
   }
 
-  const dialogue = p.dialogue
-
   return (
     <div>
       {p.hanzi ? (
         <div className="hanzi-display">
           <span className="hanzi-display__char hanzi">{p.hanzi}</span>
-          {p.pinyin ? <span className="hanzi-display__pinyin">{p.pinyin}</span> : null}
+          <span className="row" style={{ gap: 8, alignItems: 'center' }}>
+            {p.pinyin ? <span className="hanzi-display__pinyin">{p.pinyin}</span> : null}
+            <SpeakButton text={p.hanzi} size="sm" label="Прослушать слово / 听读音" />
+          </span>
           {p.tone ? (
             <span className="hanzi-display__tone">
               {TONE_MARKS[p.tone] || ''} {TONE_NAMES[p.tone]?.[locale] || `тон ${p.tone}`}
@@ -143,7 +163,10 @@ export function IntroCard({ exercise }) {
             return (
               <div key={w.hanzi} className="word-card" style={{ marginBottom: 0 }}>
                 <span className="word-card__hanzi hanzi">{w.hanzi}</span>
-                <span className="word-card__pinyin pinyin">{w.pinyin}</span>
+                <span className="row" style={{ gap: 6, alignItems: 'center' }}>
+                  <span className="word-card__pinyin pinyin">{w.pinyin}</span>
+                  <SpeakButton text={w.hanzi} size="sm" label="Прослушать слово / 听读音" />
+                </span>
                 <span className="word-card__meanings">
                   <span>{primary}</span>
                   {secondary ? <span className="muted">· {secondary}</span> : null}
@@ -156,9 +179,21 @@ export function IntroCard({ exercise }) {
 
       {dialogue && Array.isArray(dialogue.turns) && dialogue.turns.length > 0 ? (
         <div className="dialogue">
-          {dialogue.title ? (
-            <div className="dialogue__title">{localizedField(dialogue.title, locale)}</div>
-          ) : null}
+          <div className="row row--between" style={{ alignItems: 'center' }}>
+            {dialogue.title ? (
+              <div className="dialogue__title">{localizedField(dialogue.title, locale)}</div>
+            ) : (
+              <span />
+            )}
+            <button
+              type="button"
+              className={`audio-btn audio-btn--sm ${playingAll ? 'audio-btn--playing' : ''}`}
+              onClick={playDialogue}
+              disabled={playingAll}
+            >
+              🔊 <Bi ru="Прослушать диалог" zh="听对话" inline />
+            </button>
+          </div>
           {dialogue.context ? (
             <p className="small muted dialogue__context">{localizedField(dialogue.context, locale)}</p>
           ) : null}
@@ -168,7 +203,7 @@ export function IntroCard({ exercise }) {
                 <span className="hanzi">{turn.speaker}</span>
                 {turn.speaker_pinyin ? <span className="pinyin small">{turn.speaker_pinyin}</span> : null}
               </div>
-              <div className="dialogue__bubble">
+              <div className="dialogue__bubble" style={{ position: 'relative', paddingRight: 44 }}>
                 <div className="hanzi" style={{ fontSize: '1.2rem' }}>
                   {turn.hanzi}
                 </div>
@@ -176,6 +211,12 @@ export function IntroCard({ exercise }) {
                 {turn[locale] || turn.ru ? (
                   <div className="small muted">{turn[locale] ?? turn.ru}</div>
                 ) : null}
+                <SpeakButton
+                  text={turn.hanzi}
+                  size="sm"
+                  className="dialogue__speak"
+                  label="Прослушать реплику / 听这句"
+                />
               </div>
             </div>
           ))}
@@ -187,8 +228,11 @@ export function IntroCard({ exercise }) {
           <div className="xs muted" style={{ marginBottom: 6 }}>
             <Bi ru="Пример" zh="例句" inline />
           </div>
-          <div className="hanzi" style={{ fontSize: '1.35rem' }}>
-            {p.example.zh}
+          <div className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
+            <div className="hanzi" style={{ fontSize: '1.35rem', flex: 1 }}>
+              {p.example.zh}
+            </div>
+            <SpeakButton text={p.example.zh} size="sm" label="Прослушать пример / 听例句" />
           </div>
           {p.example.pinyin ? <div className="pinyin">{p.example.pinyin}</div> : null}
           <div className="small muted" style={{ marginTop: 4 }}>
