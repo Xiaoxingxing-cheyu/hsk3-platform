@@ -6,10 +6,12 @@ import { EmptyState, ErrorState, LoadingScreen, ProgressBar, Stat } from '../../
 import { useAsync } from '../../features/common/useAsync.js'
 import { getMySummary, listMyProgress } from '../../services/supabase/progress.js'
 import { listMyCourses } from '../../services/supabase/courses.js'
-import { formatPercent, pluralRu , pluralEn} from '../../lib/format.js'
+import { formatPercent, pluralRu, pluralEn } from '../../lib/format.js'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function StudentHome() {
   const { profile } = useAuth()
+  const locale = useLocale()
   const { data, loading, error, reload } = useAsync(async () => {
     const [summary, courses, progress] = await Promise.all([
       getMySummary(),
@@ -141,9 +143,9 @@ export function StudentHome() {
                 </span>
               </div>
               <div className="card__title">
-                <Bi ru={c.title_ru} zh={c.title_zh} />
+                <Bi ru={c.title_ru} en={c.title_en} zh={c.title_zh} />
               </div>
-              {c.subtitle_ru ? <p className="card__muted">{c.subtitle_ru}</p> : null}
+              {c.subtitle_ru || c.subtitle_en ? <p className="card__muted">{locale === 'en' ? (c.subtitle_en ?? c.subtitle_ru) : c.subtitle_ru}</p> : null}
               <div style={{ marginTop: 16 }}>
                 <ProgressBar value={c.pct} max={100} thin />
                 <div className="xs muted" style={{ marginTop: 6 }}>

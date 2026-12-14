@@ -90,11 +90,14 @@ async function upsertCourse(course) {
   const payload = {
     code: course.code,
     level: course.level ?? 1,
-    title_ru: course.title_ru,
+    title_ru: course.title_ru ?? course.title_en,
+    title_en: course.title_en ?? null,
     title_zh: course.title_zh,
     subtitle_ru: course.subtitle_ru ?? null,
+    subtitle_en: course.subtitle_en ?? null,
     subtitle_zh: course.subtitle_zh ?? null,
     description_ru: course.description_ru ?? null,
+    description_en: course.description_en ?? null,
     description_zh: course.description_zh ?? null,
     textbook: course.textbook ?? null,
     is_published: course.is_published !== false,
@@ -114,10 +117,12 @@ async function upsertLesson(courseId, lesson) {
   const payload = {
     course_id: courseId,
     ordinal: lesson.ordinal,
-    title_ru: lesson.title_ru,
+    title_ru: lesson.title_ru ?? lesson.title_en,
+    title_en: lesson.title_en ?? null,
     title_zh: lesson.title_zh,
     focus_hanzi: lesson.focus_hanzi ?? null,
     summary_ru: lesson.summary_ru ?? null,
+    summary_en: lesson.summary_en ?? null,
     summary_zh: lesson.summary_zh ?? null,
     is_published: lesson.is_published !== false,
   }
@@ -178,6 +183,7 @@ async function upsertExercises(lessonId, module, list) {
         answer: ex.answer ?? {},
         explanation_ru: ex.explanation?.ru ?? null,
         explanation_zh: ex.explanation?.zh ?? null,
+        explanation_en: ex.explanation?.en ?? null,
       }
     })
     .filter(Boolean)

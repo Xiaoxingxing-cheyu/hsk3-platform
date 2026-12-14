@@ -44,6 +44,8 @@ export default {
   'Вход для преподавателя': 'Teacher sign-in',
   Выйти: 'Sign out',
   'Выйти из аккаунта': 'Sign out',
+  'Голосовое распознавание недоступно в этом браузере. Введите предложение вручную — ответ будет проверен.':
+    'Speech recognition is not available in this browser. Type the sentence — your answer will still be checked.',
   'Готовим задания…': 'Preparing tasks…',
   Готово: 'Done',
   'Данные аккаунта выдаёт преподаватель.': 'Your account details are provided by your teacher.',

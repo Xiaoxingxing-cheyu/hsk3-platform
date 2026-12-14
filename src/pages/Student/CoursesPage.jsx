@@ -5,9 +5,11 @@ import { EmptyState, ErrorState, LoadingScreen, ProgressBar } from '../../compon
 import { useAsync } from '../../features/common/useAsync.js'
 import { listMyCourses } from '../../services/supabase/courses.js'
 import { listMyProgress } from '../../services/supabase/progress.js'
-import { formatDateShort, pluralRu , pluralEn} from '../../lib/format.js'
+import { formatDateShort, pluralRu, pluralEn } from '../../lib/format.js'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function CoursesPage() {
+  const locale = useLocale()
   const { data, loading, error, reload } = useAsync(async () => {
     const [courses, progress] = await Promise.all([listMyCourses(), listMyProgress()])
     return { courses, progress }
@@ -57,11 +59,11 @@ export function CoursesPage() {
                   </span>
                 </div>
                 <div className="card__title">
-                  <Bi ru={c.title_ru} zh={c.title_zh} />
+                  <Bi ru={c.title_ru} en={c.title_en} zh={c.title_zh} />
                 </div>
-                {c.subtitle_ru || c.subtitle_zh ? (
+                {c.subtitle_ru || c.subtitle_en || c.subtitle_zh ? (
                   <p className="card__muted">
-                    {c.subtitle_ru}
+                    {locale === 'en' ? (c.subtitle_en ?? c.subtitle_ru) : c.subtitle_ru}
                     {c.subtitle_zh ? (
                       <>
                         <br />

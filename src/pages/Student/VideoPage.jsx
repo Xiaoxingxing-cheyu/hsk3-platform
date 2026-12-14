@@ -57,7 +57,7 @@ export function VideoPage() {
           <Bi ru={copy.title} en={copy.title} zh="课程视频" />
         </h1>
         <p>
-          <Bi ru={lesson.title_ru} zh={lesson.title_zh} />
+          <Bi ru={lesson.title_ru} en={lesson.title_en} zh={lesson.title_zh} />
         </p>
       </div>
 

@@ -25,8 +25,8 @@ export async function listMyCourses() {
     .select(
       `assigned_at,
        course:courses (
-         id, code, level, title_ru, title_zh, subtitle_ru, subtitle_zh,
-         description_ru, description_zh, textbook,
+         id, code, level, title_ru, title_en, title_zh, subtitle_ru, subtitle_en, subtitle_zh,
+         description_ru, description_en, description_zh, textbook,
          lessons (id, ordinal)
        )`,
     )
@@ -48,9 +48,9 @@ export async function getCourse(courseId) {
   const { data, error } = await supabase
     .from('courses')
     .select(
-      `id, code, level, title_ru, title_zh, subtitle_ru, subtitle_zh,
-       description_ru, description_zh, textbook,
-       lessons (id, course_id, ordinal, title_ru, title_zh, focus_hanzi, summary_ru, summary_zh)`,
+      `id, code, level, title_ru, title_en, title_zh, subtitle_ru, subtitle_en, subtitle_zh,
+       description_ru, description_en, description_zh, textbook,
+       lessons (id, course_id, ordinal, title_ru, title_en, title_zh, focus_hanzi, summary_ru, summary_en, summary_zh)`,
     )
     .eq('id', courseId)
     .maybeSingle()
@@ -69,8 +69,8 @@ export async function getLesson(lessonId) {
   const { data, error } = await supabase
     .from('lessons')
     .select(
-      `id, course_id, ordinal, title_ru, title_zh, focus_hanzi, summary_ru, summary_zh,
-       course:courses (id, code, level, title_ru, title_zh),
+      `id, course_id, ordinal, title_ru, title_en, title_zh, focus_hanzi, summary_ru, summary_en, summary_zh,
+       course:courses (id, code, level, title_ru, title_en, title_zh),
        contents:lesson_contents (video, version, updated_at)`,
     )
     .eq('id', lessonId)

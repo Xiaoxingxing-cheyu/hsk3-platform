@@ -5,10 +5,12 @@ import { EmptyState, ErrorState, LoadingScreen, ProgressBar } from '../../compon
 import { useAsync } from '../../features/common/useAsync.js'
 import { getCourse } from '../../services/supabase/courses.js'
 import { listMyProgress } from '../../services/supabase/progress.js'
-import { MODULE_LABELS, pluralRu , pluralEn} from '../../lib/format.js'
+import { MODULE_LABELS, pluralRu, pluralEn } from '../../lib/format.js'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function CourseDetailPage() {
   const { courseId } = useParams()
+  const locale = useLocale()
   const { data, loading, error, reload } = useAsync(async () => {
     const [course, progress] = await Promise.all([getCourse(courseId), listMyProgress(courseId)])
     return { course, progress }
@@ -61,11 +63,11 @@ export function CourseDetailPage() {
           <Bi ru={`HSK ${course.level}`} zh={`HSK ${course.level}级`} inline />
         </span>
         <h1 style={{ marginTop: 8 }}>
-          <Bi ru={course.title_ru} zh={course.title_zh} />
+          <Bi ru={course.title_ru} en={course.title_en} zh={course.title_zh} />
         </h1>
-        {course.subtitle_ru || course.subtitle_zh ? (
+        {course.subtitle_ru || course.subtitle_en || course.subtitle_zh ? (
           <p>
-            {course.subtitle_ru}
+            {locale === 'en' ? (course.subtitle_en ?? course.subtitle_ru) : course.subtitle_ru}
             {course.subtitle_zh ? (
               <>
                 <br />
@@ -113,7 +115,7 @@ export function CourseDetailPage() {
               <Link key={lesson.id} to={`/student/lessons/${lesson.id}`} className="review-row">
                 <span className="review-row__idx">{lesson.ordinal}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontWeight: 700 }}>{lesson.title_ru}</span>
+                  <span style={{ display: 'block', fontWeight: 700 }}>{locale === 'en' ? (lesson.title_en ?? lesson.title_ru) : lesson.title_ru}</span>
                   <span className="bi__zh" lang="zh">
                     {lesson.title_zh}
                   </span>

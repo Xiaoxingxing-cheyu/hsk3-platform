@@ -15,10 +15,12 @@ import { ExerciseBody, emptyResponse, exerciseLabel, isResponseComplete } from '
 import { callFunction } from '../../services/supabase/functions.js'
 import { speak } from '../../features/speech/speech.js'
 import { ResultScreen } from './ResultScreen.jsx'
+import { localizedField, useLocale } from '../../i18n/index.jsx'
 
 export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, onRepeat, backTo }) {
   const toast = useToast()
   const navigate = useNavigate()
+  const locale = useLocale()
 
   const [attemptId, setAttemptId] = useState(null)
   const [index, setIndex] = useState(0)
@@ -79,6 +81,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
         module,
         exercise_id: current.id,
         response,
+        locale,
       })
       const payload = data.data ?? data
       setResult(payload)
@@ -215,11 +218,11 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
       <div className="ex">
         <div className="ex__type">
           <span>◆</span>
-          {label ? <Bi ru={label.ru} zh={label.zh} inline /> : null}
+          {label ? <Bi ru={label.ru} en={label.en} zh={label.zh} inline /> : null}
         </div>
 
         <div className="ex__prompt">
-          {current.prompt?.ru}
+          {localizedField(current.prompt, locale)}
           {current.prompt?.zh ? (
             <span className="zh" lang="zh">
               {current.prompt.zh}
@@ -227,10 +230,14 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
           ) : null}
         </div>
 
-        {current.prompt?.hint_ru || current.prompt?.hint_zh ? (
+        {current.prompt?.hint || current.prompt?.hint_ru || current.prompt?.hint_en ? (
           <p className="ex__hint">
-            {current.prompt.hint_ru}
-            {current.prompt.hint_zh ? (
+            {current.prompt?.hint
+              ? localizedField(current.prompt.hint, locale)
+              : locale === 'en'
+                ? current.prompt?.hint_en ?? current.prompt?.hint_ru
+                : current.prompt?.hint_ru}
+            {current.prompt?.hint_zh ? (
               <>
                 <br />
                 <span lang="zh">{current.prompt.hint_zh}</span>
@@ -270,10 +277,11 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
                 <Bi ru="Верно" zh="正确答案" inline />: <strong>{result.correct_answer.display}</strong>
               </div>
             ) : null}
-            {result.explanation?.ru || result.explanation?.zh ? (
+            {result.correct_answer?.display_en && locale === 'en' && !result.is_correct ? null : null}
+            {result.explanation?.ru || result.explanation?.en || result.explanation?.zh ? (
               <div className="feedback__body">
-                {result.explanation.ru}
-                {result.explanation.zh ? (
+                {localizedField(result.explanation, locale)}
+                {result.explanation?.zh ? (
                   <div className="bi__zh" lang="zh">
                     {result.explanation.zh}
                   </div>

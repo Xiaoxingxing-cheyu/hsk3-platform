@@ -50,6 +50,24 @@ export function useT() {
   return (ru, explicit) => translate(ru, locale, explicit)
 }
 
+/**
+ * Pick a value from a localized object ({ ru, en, zh }) for the current track.
+ * Plain strings are returned unchanged, so old content keeps working.
+ */
+export function localizedField(value, locale = 'ru') {
+  if (value === null || value === undefined) return ''
+  if (typeof value === 'string') return value
+  return value[locale] ?? value.ru ?? value.en ?? value.zh ?? ''
+}
+
+/** Same picker for content loaded from the database (e.g. title_ru / title_en). */
+export function localizedRow(row, base, locale = 'ru') {
+  if (!row) return ''
+  // Russian track keeps using the primary column (title_ru), English uses title_en.
+  if (locale === 'en') return row[`${base}_en`] ?? row[`${base}_ru`] ?? row[base] ?? ''
+  return row[`${base}_ru`] ?? row[`${base}_en`] ?? row[base] ?? ''
+}
+
 /** Pick a value per track: pick({ ru: '...', en: '...' }). */
 export function usePick() {
   const locale = useLocale()

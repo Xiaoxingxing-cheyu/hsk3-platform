@@ -204,11 +204,20 @@ async function main() {
     await shot(page, '07-preview-intro')
 
     // ---- 6. answer a task with server grading ----------------------
-    // First card is an intro: just continue.
-    await page.locator('.runner__actions button').click()
-    await page.waitForTimeout(600)
+    // A lesson starts with several teaching cards (intro). Skip them until a
+    // gradable task (one with answer options) is on screen.
+    for (let i = 0; i < 10; i++) {
+      const primary = page.locator('.runner__actions button')
+      const label = (await primary.innerText()).replace(/\s+/g, ' ')
+      if (/Понятно|Got it/.test(label)) {
+        await primary.click()
+        await page.waitForTimeout(500)
+      } else {
+        break
+      }
+    }
 
-    // Next: a choice task -> pick the first option, then check.
+    // The first gradable task is a choice -> pick the first option, then check.
     const options = page.locator('.option')
     await options.first().waitFor({ timeout: 15000 })
     await options.first().click()

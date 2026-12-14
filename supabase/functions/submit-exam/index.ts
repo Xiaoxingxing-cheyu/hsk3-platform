@@ -128,7 +128,7 @@ Deno.serve(async (req) => {
 
       const { data: key, error: keyError } = await admin
         .from('exercise_keys')
-        .select('answer, explanation_ru, explanation_zh')
+        .select('answer, explanation_ru, explanation_zh, explanation_en')
         .eq('exercise_id', exerciseId)
         .maybeSingle()
 
@@ -140,7 +140,11 @@ Deno.serve(async (req) => {
         return fail(req, 'ANSWER_KEY_MISSING', 'Нет ключа ответа / 缺少答案配置', 500)
       }
 
-      const graded = gradeAnswer(exercise as ExerciseRow, key, body.response ?? {})
+      // Which learner track asked for this grade (affects option labels and
+      // accepted translations, never the correctness of a shared answer key).
+      const locale = body.locale === 'en' ? 'en' : 'ru'
+
+      const graded = gradeAnswer(exercise as ExerciseRow, key, body.response ?? {}, locale)
 
       const { error: upsertError } = await admin.from('exercise_answers').upsert(
         {

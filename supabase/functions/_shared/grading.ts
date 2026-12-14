@@ -29,13 +29,16 @@ export interface AnswerKeyRow {
   answer: Record<string, any>
   explanation_ru?: string | null
   explanation_zh?: string | null
+  explanation_en?: string | null
 }
+
+export type TrackLocale = 'ru' | 'en'
 
 export interface GradeResult {
   isCorrect: boolean
   pointsAwarded: number
   correctAnswer: Record<string, any>
-  explanation: { ru: string | null; zh: string | null }
+  explanation: { ru: string | null; zh: string | null; en: string | null }
 }
 
 const TONE_MARKS: Record<string, string> = {
@@ -97,10 +100,30 @@ export function similarity(a: string, b: string): number {
   return 1 - levenshtein(a, b) / max
 }
 
-function optionText(exercise: ExerciseRow, optionId: string): string {
+function optionText(exercise: ExerciseRow, optionId: string, locale: TrackLocale = 'ru'): string {
   const opt = (exercise.options ?? []).find((o) => o && o.id === optionId)
   if (!opt) return String(optionId ?? '')
-  return opt.pinyin && opt.text !== opt.pinyin ? `${opt.text} (${opt.pinyin})` : String(opt.text ?? '')
+  const primary = locale === 'en' ? opt.text_en ?? opt.text_ru : opt.text_ru ?? opt.text_en
+  const text = String(primary ?? opt.text ?? '')
+  return opt.pinyin && text !== opt.pinyin ? `${text} (${opt.pinyin})` : text
+}
+
+/**
+ * Accepted answers for a typed task.
+ * `native` means "in the learner's language": accepted_ru on the Russian track,
+ * accepted_en on the English track. hanzi / pinyin / zh share one list.
+ */
+function acceptedFor(answer: Record<string, any>, mode: string, locale: TrackLocale): string[] {
+  if (mode === 'native') {
+    const localized = locale === 'en' ? answer.accepted_en : answer.accepted_ru
+    if (Array.isArray(localized)) return localized.map(String)
+    return Array.isArray(answer.accepted) ? answer.accepted.map(String) : []
+  }
+  if (mode === 'ru' || mode === 'en') {
+    const localized = answer[`accepted_${mode}`]
+    if (Array.isArray(localized)) return localized.map(String)
+  }
+  return Array.isArray(answer.accepted) ? answer.accepted.map(String) : []
 }
 
 /** Compare a pinyin answer against a list of accepted forms. */
@@ -129,11 +152,17 @@ function matchesText(input: string, accepted: string[]): boolean {
  * Grade one answer.
  * `intro` cards are teaching material: they always "pass" and award 0 points.
  */
-export function gradeAnswer(exercise: ExerciseRow, key: AnswerKeyRow, response: any): GradeResult {
+export function gradeAnswer(
+  exercise: ExerciseRow,
+  key: AnswerKeyRow,
+  response: any,
+  locale: TrackLocale = 'ru',
+): GradeResult {
   const answer = key?.answer ?? {}
   const explanation = {
     ru: key?.explanation_ru ?? null,
     zh: key?.explanation_zh ?? null,
+    en: key?.explanation_en ?? null,
   }
   const points = Number(exercise.points ?? 0)
 
@@ -158,7 +187,9 @@ export function gradeAnswer(exercise: ExerciseRow, key: AnswerKeyRow, response: 
       const chosen = String(response?.option_id ?? '')
       return result(chosen !== '' && chosen === correctId, {
         correct_option_id: correctId,
-        display: optionText(exercise, correctId),
+        display: optionText(exercise, correctId, locale),
+        display_ru: optionText(exercise, correctId, 'ru'),
+        display_en: optionText(exercise, correctId, 'en'),
       })
     }
 
@@ -182,14 +213,17 @@ export function gradeAnswer(exercise: ExerciseRow, key: AnswerKeyRow, response: 
       const keys = Object.keys(map)
       const isCorrect =
         keys.length > 0 && keys.every((left) => submitted[left] === map[left]) && pairs.length === keys.length
-      const display = keys
-        .map((left) => {
-          const leftText = optionText(exercise, left)
-          const rightText = optionText(exercise, map[left])
-          return `${leftText} → ${rightText}`
-        })
-        .join('; ')
-      return result(isCorrect, { map, display })
+      const buildDisplay = (loc: TrackLocale) =>
+        keys
+          .map((left) => `${optionText(exercise, left, loc)} → ${optionText(exercise, map[left], loc)}`)
+          .join('; ')
+      const display = buildDisplay(locale)
+      return result(isCorrect, {
+        map,
+        display,
+        display_ru: buildDisplay('ru'),
+        display_en: buildDisplay('en'),
+      })
     }
 
     case 'order': {
@@ -199,13 +233,18 @@ export function gradeAnswer(exercise: ExerciseRow, key: AnswerKeyRow, response: 
         expected.length > 0 &&
         expected.length === submitted.length &&
         expected.every((token, i) => token === submitted[i])
-      const display = expected.map((id) => optionText(exercise, id)).join('')
-      return result(isCorrect, { order: expected, display })
+      const display = expected.map((id) => optionText(exercise, id, locale)).join('')
+      return result(isCorrect, {
+        order: expected,
+        display,
+        display_ru: expected.map((id) => optionText(exercise, id, 'ru')).join(''),
+        display_en: expected.map((id) => optionText(exercise, id, 'en')).join(''),
+      })
     }
 
     case 'input': {
-      const accepted: string[] = Array.isArray(answer.accepted) ? answer.accepted.map(String) : []
       const mode = String(exercise.prompt?.input_mode ?? 'hanzi')
+      const accepted = acceptedFor(answer, mode, locale)
       const text = String(response?.text ?? '')
       const isCorrect = mode === 'pinyin' ? matchesPinyin(text, accepted) : matchesText(text, accepted)
       return result(isCorrect, { accepted, display: accepted[0] ?? '' })

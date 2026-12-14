@@ -5,8 +5,10 @@ import { EmptyState, ErrorState, LoadingScreen, Stat } from '../../components/co
 import { useAsync } from '../../features/common/useAsync.js'
 import { listMyAttempts } from '../../services/supabase/progress.js'
 import { formatDate, formatPercent, MODULE_LABELS } from '../../lib/format.js'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function GradesPage() {
+  const locale = useLocale()
   const { data: attempts, loading, error, reload } = useAsync(() => listMyAttempts({ limit: 100 }), [])
 
   if (loading) return <LoadingScreen ru="Загружаем результаты…" zh="正在加载成绩…" />
@@ -76,8 +78,12 @@ export function GradesPage() {
                 <tr key={a.id}>
                   <td className="nowrap small">{formatDate(a.completed_at || a.started_at)}</td>
                   <td>
-                    <div style={{ fontWeight: 700 }}>{a.lesson?.course?.title_ru || '—'}</div>
-                    <div className="xs muted">{a.lesson?.title_ru}</div>
+                    <div style={{ fontWeight: 700 }}>
+                      {(locale === 'en' ? (a.lesson?.course?.title_en ?? a.lesson?.course?.title_ru) : a.lesson?.course?.title_ru) || '—'}
+                    </div>
+                    <div className="xs muted">
+                      {locale === 'en' ? (a.lesson?.title_en ?? a.lesson?.title_ru) : a.lesson?.title_ru}
+                    </div>
                     <div className="xs muted" lang="zh">
                       {a.lesson?.title_zh}
                     </div>

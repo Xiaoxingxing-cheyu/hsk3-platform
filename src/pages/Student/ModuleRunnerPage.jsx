@@ -9,10 +9,12 @@ import { EmptyState, ErrorState, LoadingScreen } from '../../components/common/S
 import { ExerciseRunner } from '../../components/lesson/ExerciseRunner.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
 import { getLesson, listExercises } from '../../services/supabase/courses.js'
+import { useLocale } from '../../i18n/index.jsx'
 import { MODULE_LABELS } from '../../lib/format.js'
 
 export function ModuleRunnerPage({ module }) {
   const { lessonId } = useParams()
+  const locale = useLocale()
   const navigate = useNavigate()
   const [runKey, setRunKey] = useState(0)
 
@@ -58,7 +60,7 @@ export function ModuleRunnerPage({ module }) {
           </button>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 800, fontSize: 'var(--fs-sm)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {data?.lesson?.title_ru || 'Урок'}
+              {(locale === 'en' ? (data?.lesson?.title_en ?? data?.lesson?.title_ru) : data?.lesson?.title_ru) || 'Урок'}
             </div>
             <div className="bi__zh" lang="zh">
               {data?.lesson?.title_zh || ''}

@@ -98,16 +98,16 @@ export function LessonPage() {
           <Bi ru={`Урок ${lesson.ordinal}`} en={`Lesson ${lesson.ordinal}`} zh={`第 ${lesson.ordinal} 课`} inline />
         </span>
         <h1 style={{ marginTop: 8 }}>
-          <Bi ru={lesson.title_ru} zh={lesson.title_zh} />
+          <Bi ru={lesson.title_ru} en={lesson.title_en} zh={lesson.title_zh} />
         </h1>
         {lesson.focus_hanzi ? (
           <p className="hanzi" style={{ fontSize: '1.6rem', color: 'var(--c-primary-dark)' }}>
             {lesson.focus_hanzi}
           </p>
         ) : null}
-        {lesson.summary_ru || lesson.summary_zh ? (
+        {lesson.summary_ru || lesson.summary_en || lesson.summary_zh ? (
           <p>
-            {lesson.summary_ru}
+            {locale === 'en' ? (lesson.summary_en ?? lesson.summary_ru) : lesson.summary_ru}
             {lesson.summary_zh ? (
               <>
                 <br />

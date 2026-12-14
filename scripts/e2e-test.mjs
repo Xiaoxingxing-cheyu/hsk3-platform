@@ -61,8 +61,16 @@ function correctResponse(exercise, key) {
       return { option_id: a.correct_option_id }
     case 'tone':
       return { tone: a.tone }
-    case 'input':
-      return { text: (a.accepted ?? [''])[0] }
+    case 'input': {
+      // Typed answers: pinyin / hanzi use `accepted`; translations into the
+      // learner's language use accepted_ru / accepted_en.
+      const list = Array.isArray(a.accepted) && a.accepted.length
+        ? a.accepted
+        : Array.isArray(a.accepted_ru) && a.accepted_ru.length
+          ? a.accepted_ru
+          : a.accepted_en ?? []
+      return { text: list[0] ?? '' }
+    }
     case 'order':
       return { order: a.order }
     case 'match':
@@ -89,11 +97,11 @@ async function main() {
   const { data: course } = await admin
     .from('courses')
     .select('id, code, title_ru, lessons(id, ordinal)')
-    .eq('code', 'hsk1-core-2026')
+    .eq('code', process.env.E2E_COURSE_CODE || 'new-hsk1')
     .maybeSingle()
 
   if (!course) {
-    console.error('✗ Курс hsk1-core-2026 не найден — выполните npm run seed')
+    console.error('✗ Курс new-hsk1 не найден — выполните npm run seed')
     process.exit(1)
   }
   const lessonId = course.lessons.sort((a, b) => a.ordinal - b.ordinal)[0].id

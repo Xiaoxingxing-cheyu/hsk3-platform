@@ -246,3 +246,65 @@ describe('intro cards', () => {
     expect(result.pointsAwarded).toBe(0)
   })
 })
+
+describe('dual-track (ru / en) grading', () => {
+  const choice = ex('choice', {
+    prompt: { option_format: 'text' },
+    options: [
+      { id: 'a', text_ru: 'учитель', text_en: 'teacher' },
+      { id: 'b', text_ru: 'ученик', text_en: 'student' },
+    ],
+  })
+
+  it('localised option text is used for the correct-answer display', () => {
+    const k = key({ correct_option_id: 'a' })
+    expect(gradeAnswer(choice, k, { option_id: 'a' }, 'ru').correctAnswer.display).toBe('учитель')
+    expect(gradeAnswer(choice, k, { option_id: 'a' }, 'en').correctAnswer.display).toBe('teacher')
+  })
+
+  it('falls back to text_ru when text_en is missing', () => {
+    const exRuOnly = ex('choice', { options: [{ id: 'a', text_ru: 'только русский' }] })
+    const result = gradeAnswer(exRuOnly, key({ correct_option_id: 'a' }), { option_id: 'a' }, 'en')
+    expect(result.correctAnswer.display).toBe('только русский')
+  })
+
+  it('translation input accepts answers in the learner language', () => {
+    const translate = ex('input', { prompt: { input_mode: 'native' } })
+    const k = key({ accepted_ru: ['спасибо'], accepted_en: ['thank you'] })
+    expect(gradeAnswer(translate, k, { text: 'thank you' }, 'en').isCorrect).toBe(true)
+    expect(gradeAnswer(translate, k, { text: 'Спасибо!' }, 'ru').isCorrect).toBe(true)
+    expect(gradeAnswer(translate, k, { text: 'спасибо' }, 'en').isCorrect).toBe(false)
+    expect(gradeAnswer(translate, k, { text: 'thank you' }, 'ru').isCorrect).toBe(false)
+  })
+
+  it('hanzi input does not depend on the track', () => {
+    const typed = ex('input', { prompt: { input_mode: 'hanzi' } })
+    const k = key({ accepted: ['好'] })
+    expect(gradeAnswer(typed, k, { text: '好' }, 'ru').isCorrect).toBe(true)
+    expect(gradeAnswer(typed, k, { text: '好' }, 'en').isCorrect).toBe(true)
+  })
+
+  it('returns all three explanations', () => {
+    const k = {
+      answer: { correct_option_id: 'a' },
+      explanation_ru: 'RU',
+      explanation_zh: 'ZH',
+      explanation_en: 'EN',
+    }
+    const result = gradeAnswer(choice, k, { option_id: 'a' }, 'en')
+    expect(result.explanation).toEqual({ ru: 'RU', zh: 'ZH', en: 'EN' })
+  })
+
+  it('matching display is localised', () => {
+    const match = ex('match', {
+      options: [
+        { id: 'L1', side: 'left', text: '老师' },
+        { id: 'R1', side: 'right', text_ru: 'учитель', text_en: 'teacher' },
+      ],
+    })
+    const k = key({ map: { L1: 'R1' } })
+    const result = gradeAnswer(match, k, { pairs: [{ left: 'L1', right: 'R1' }] }, 'en')
+    expect(result.isCorrect).toBe(true)
+    expect(result.correctAnswer.display).toBe('老师 → teacher')
+  })
+})

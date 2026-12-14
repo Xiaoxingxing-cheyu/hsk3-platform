@@ -377,6 +377,62 @@ npm run i18n:check    186/186
 
 ---
 
+## 14. Первый урок нового учебника импортирован — 2026-12-14/15
+
+Учебник: **New HSK Course 1 (新HSK教程 1)**, урок 1 «AI小语，你好！».
+
+### Что сделано
+
+| Что | Значение |
+| --- | --- |
+| Содержание | `supabase/seed/lessons/new-hsk1-lesson-01.json` — 1 курс, 1 урок |
+| Заданий | **54**: предпросмотр 28, повторение 16, экзамен 10 |
+| Двуязычие контента | `prompt.ru` + `prompt.en` + `prompt.zh`; варианты с `text_ru`/`text_en`; переводы с `accepted_ru`/`accepted_en` (для `input_mode: native`) |
+| Диалоги | новый блок `prompt.dialogue` (реплики с pinyin и переводом) в карточке `intro` |
+| БД | миграция `0006_content_i18n.sql` — `title_en`/`subtitle_en`/`description_en`, `summary_en` |
+| Старое содержание | удалено (`content:purge`), старое `hsk1-lesson-01-xue.json` удалено из репозитория |
+| Функция `submit-exam` | ждёт деплоя (см. ниже): объяснения `explanation_en`, локаль в оценке |
+
+### Изменения кода
+
+- `grading.ts` / `submit-exam`: `gradeAnswer(..., locale)`; принимает `accepted_ru`/`accepted_en`
+  для `native`-переводов; отдаёт `explanation_en`; `display` собирается на языке трека.
+- `exercises/index.jsx`: `optionLabel()` для вариантов, трёхъязычные подсказки,
+  приветствие/реплики диалогов, тон-названия на EN.
+- Страницы ученика читают `title_en`/`summary_en`/`subtitle_en`.
+- `validate-content.mjs`: требует `prompt.en`, проверяет `accepted_ru/en` у `native`.
+- `e2e-test.mjs`: ищет курс `new-hsk1`; понимает локализованные ответы.
+- `browser-smoke.mjs`: пропускает серию вводных карточек перед первым заданием.
+- Добавлены 6 тестов градиента для двух треков (всего 41).
+
+### Проверки на момент паузы
+
+```
+npm run build         OK
+npm test              41/41
+npm run test:db       38/38
+npm run content:check 54 задания, ошибок нет
+npm run i18n:check    188/188
+npm run test:browser  RU 22/22, EN 23/23   (новый урок, локально)
+npm run verify        13/13
+```
+
+### Осталось два действия
+
+1. **Деплой `submit-exam`** — Supabase PAT истёк (создан 8 декабря на 7 дней).
+   Нужно создать новый: Dashboard → Account → Access Tokens → Generate new token
+   → вписать в `.env.local` в `SUPABASE_ACCESS_TOKEN=`.
+   Затем: `npx supabase functions deploy submit-exam --project-ref qruuxrasxwdbzbzqmlhn --yes`
+   и `npm run test:e2e` (сейчас 19 проверок).
+2. `git push` → Netlify пересоберёт фронтенд (контент в БД уже новый).
+
+### Демо-доступ
+
+Курс `new-hsk1` назначен студенту `ivanov01` (его пароль знает владелец).
+Преподаватель: `teacher` / `HSK3teacher2026x7Kq`.
+
+---
+
 ## 13. Решение 2026-12-13: четыре модуля отложены
 
 Обсуждали «диалог», «письмо», «культура», «аудирование». **Решено не делать сейчас** —

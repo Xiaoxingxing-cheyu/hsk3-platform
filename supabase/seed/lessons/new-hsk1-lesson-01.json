@@ -1,0 +1,1372 @@
+{
+  "schema_version": 1,
+  "course": {
+    "code": "new-hsk1",
+    "level": 1,
+    "title_en": "New HSK Course 1",
+    "title_ru": "Новый курс HSK 1",
+    "title_zh": "新HSK教程 1",
+    "subtitle_en": "Lesson 1 · Hello, AI Xiaoyu!",
+    "subtitle_ru": "Урок 1 · Привет, Ай Сяоюй!",
+    "subtitle_zh": "第一课 · AI小语，你好！",
+    "description_en": "Introductory course of New HSK 1. Lesson 1 covers greetings, thanks and farewells.",
+    "description_ru": "Вводный курс по новому HSK 1. Первый урок — приветствия, благодарность и прощание.",
+    "description_zh": "新HSK教程 1 入门课程。第一课学习问候、致谢和告别。",
+    "textbook": "New HSK Course 1 (新HSK教程 1)"
+  },
+  "lessons": [
+    {
+      "ordinal": 1,
+      "title_en": "Lesson 1. Hello, AI Xiaoyu!",
+      "title_ru": "Урок 1. Привет, Ай Сяоюй!",
+      "title_zh": "第一课：AI小语，你好！",
+      "focus_hanzi": "你好",
+      "summary_en": "Greetings, thanks and farewells. The polite pronoun 您 and the plural suffix 们.",
+      "summary_ru": "Приветствия, благодарность и прощание. Вежливое местоимение 您 и суффикс множественного числа 们.",
+      "summary_zh": "问候、感谢与告别；敬称「您」和复数后缀「们」。",
+      "video": {
+        "status": "provided_by_teacher",
+        "note_en": "The video for this lesson is provided by your teacher.",
+        "note_ru": "Видео к этому уроку предоставляет преподаватель."
+      },
+      "modules": {
+        "preview": [
+          {
+            "type": "intro",
+            "points": 0,
+            "prompt": {
+              "ru": "Цели урока",
+              "en": "Lesson objectives",
+              "zh": "本课目标",
+              "note": {
+                "ru": "Научиться здороваться, благодарить и прощаться; вежливо обращаться к старшим (您) и говорить о нескольких людях (们).",
+                "en": "Learn to greet, thank and say goodbye; address elders politely (您) and talk about more than one person (们).",
+                "zh": "学会问候、致谢和告别；会用「您」礼貌称呼，会用「们」表示复数。"
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": {}
+          },
+          {
+            "type": "intro",
+            "points": 0,
+            "prompt": {
+              "ru": "Прочитайте диалог",
+              "en": "Read the dialogue",
+              "zh": "朗读对话",
+              "dialogue": {
+                "title": {
+                  "ru": "课文 1 · В кабинете",
+                  "en": "Text 1 · In the office",
+                  "zh": "课文 1 · 在办公室"
+                },
+                "context": {
+                  "ru": "Первый день занятий, кабинет. Ван Ифэй здоровается с ИИ-помощником Сяоюй.",
+                  "en": "The first day of school, in the office. Wang Yifei greets the AI assistant Xiaoyu.",
+                  "zh": "开学第一天，在办公室里，王一飞和AI助教小语打招呼。"
+                },
+                "turns": [
+                  {
+                    "speaker": "王一飞",
+                    "speaker_pinyin": "Wáng Yīfēi",
+                    "hanzi": "AI小语，你好！",
+                    "pinyin": "AI Xiǎoyǔ, nǐ hǎo!",
+                    "ru": "Привет, ИИ Сяоюй!",
+                    "en": "Hello, AI Xiaoyu!"
+                  },
+                  {
+                    "speaker": "小语",
+                    "speaker_pinyin": "Xiǎoyǔ",
+                    "hanzi": "王老师，你好！",
+                    "pinyin": "Wáng lǎoshī, nǐ hǎo!",
+                    "ru": "Здравствуйте, учитель Ван!",
+                    "en": "Hello, Ms. Wang!"
+                  }
+                ]
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": {}
+          },
+          {
+            "type": "intro",
+            "points": 0,
+            "prompt": {
+              "skill": "vocabulary",
+              "ru": "Новое слово",
+              "en": "New word",
+              "zh": "生词",
+              "hanzi": "你好",
+              "pinyin": "nǐ hǎo",
+              "meanings": {
+                "ru": "привет; здравствуйте",
+                "en": "hello"
+              },
+              "note": {
+                "ru": "Два третьих тона подряд: первый читается вторым — ní hǎo. Это универсальное приветствие.",
+                "en": "Two third tones in a row: the first is pronounced in the second tone — ní hǎo. This greeting works at any time of day.",
+                "zh": "两个第三声相连，前一个读成第二声：ní hǎo。任何时候都可以用。"
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": {}
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "pinyin",
+              "ru": "Выберите правильный пиньинь для 你好",
+              "en": "Choose the correct pinyin for 你好",
+              "zh": "选择「你好」的正确拼音",
+              "option_format": "pinyin"
+            },
+            "options": [
+              { "id": "a", "text": "nǐ hǎo" },
+              { "id": "b", "text": "nín hǎo" },
+              { "id": "c", "text": "nǐ hào" },
+              { "id": "d", "text": "mǐ hǎo" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "你好 — nǐ hǎo: два третьих тона; первый произносится вторым тоном.",
+              "en": "你好 is nǐ hǎo — two third tones; the first is pronounced in the second tone.",
+              "zh": "「你好」读 nǐ hǎo，两个第三声相连，前一个变第二声。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "meaning",
+              "ru": "Что означает 你好?",
+              "en": "What does 你好 mean?",
+              "zh": "「你好」是什么意思？",
+              "option_format": "text"
+            },
+            "options": [
+              { "id": "a", "text_ru": "привет; здравствуйте", "text_en": "hello" },
+              { "id": "b", "text_ru": "до свидания", "text_en": "goodbye" },
+              { "id": "c", "text_ru": "спасибо", "text_en": "thank you" },
+              { "id": "d", "text_ru": "учитель", "text_en": "teacher" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "你好 — универсальное приветствие.",
+              "en": "你好 is a general greeting.",
+              "zh": "「你好」是最常用的问候语。"
+            }
+          },
+          {
+            "type": "tone",
+            "points": 10,
+            "prompt": {
+              "skill": "tone",
+              "ru": "Какой тон у слога hǎo (好)?",
+              "en": "Which tone is hǎo (好)?",
+              "zh": "「好」的 hǎo 是第几声？"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "tone": 3 },
+            "explanation": {
+              "ru": "hǎo — третий тон, знак ˇ.",
+              "en": "hǎo is the third tone, marked ˇ.",
+              "zh": "hǎo 是第三声，声调符号是 ˇ。"
+            }
+          },
+          {
+            "type": "intro",
+            "points": 0,
+            "prompt": {
+              "ru": "Прочитайте диалог",
+              "en": "Read the dialogue",
+              "zh": "朗读对话",
+              "dialogue": {
+                "title": {
+                  "ru": "课文 2 · В классе",
+                  "en": "Text 2 · In the classroom",
+                  "zh": "课文 2 · 在教室"
+                },
+                "context": {
+                  "ru": "Первый день занятий, класс. Ученики учатся приветствовать друг друга.",
+                  "en": "The first day of school, in class. The students are learning greetings.",
+                  "zh": "开学第一天，课堂上，学生们学习打招呼用语。"
+                },
+                "turns": [
+                  {
+                    "speaker": "学生们",
+                    "speaker_pinyin": "xuéshengmen",
+                    "hanzi": "大家好！",
+                    "pinyin": "Dàjiā hǎo!",
+                    "ru": "Всем привет!",
+                    "en": "Hello, everyone!"
+                  },
+                  {
+                    "speaker": "学生们",
+                    "speaker_pinyin": "xuéshengmen",
+                    "hanzi": "老师，您好！",
+                    "pinyin": "Lǎoshī, nín hǎo!",
+                    "ru": "Здравствуйте, учитель!",
+                    "en": "Hello, teacher!"
+                  },
+                  {
+                    "speaker": "小语",
+                    "speaker_pinyin": "Xiǎoyǔ",
+                    "hanzi": "你们好！",
+                    "pinyin": "Nǐmen hǎo!",
+                    "ru": "Здравствуйте! (ко всем)",
+                    "en": "Hello, everyone!"
+                  },
+                  {
+                    "speaker": "学生们",
+                    "speaker_pinyin": "xuéshengmen",
+                    "hanzi": "你好，小语！",
+                    "pinyin": "Nǐ hǎo, Xiǎoyǔ!",
+                    "ru": "Привет, Сяоюй!",
+                    "en": "Hello, Xiaoyu!"
+                  }
+                ]
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": {}
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "meaning",
+              "ru": "Что означает 大家?",
+              "en": "What does 大家 mean?",
+              "zh": "「大家」是什么意思？",
+              "option_format": "text"
+            },
+            "options": [
+              { "id": "a", "text_ru": "все", "text_en": "everyone, everybody" },
+              { "id": "b", "text_ru": "учитель", "text_en": "teacher" },
+              { "id": "c", "text_ru": "ученик", "text_en": "student" },
+              { "id": "d", "text_ru": "одноклассник", "text_en": "classmate" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "大家 — «все, все вместе». 大家好! — «Всем привет!»",
+              "en": "大家 means 'everyone'. 大家好! — 'Hello, everyone!'",
+              "zh": "「大家」指所有人。「大家好！」是向所有人问好。"
+            }
+          },
+          {
+            "type": "intro",
+            "points": 0,
+            "prompt": {
+              "skill": "vocabulary",
+              "ru": "Новые слова",
+              "en": "New words",
+              "zh": "生词",
+              "words": [
+                { "hanzi": "大家", "pinyin": "dàjiā", "ru": "все", "en": "everybody" },
+                { "hanzi": "学生", "pinyin": "xuésheng", "ru": "ученик, студент", "en": "student" },
+                { "hanzi": "们", "pinyin": "men", "ru": "суффикс множественного числа", "en": "plural suffix" },
+                { "hanzi": "老师", "pinyin": "lǎoshī", "ru": "учитель, преподаватель", "en": "teacher" },
+                { "hanzi": "您", "pinyin": "nín", "ru": "вы (вежливо)", "en": "you (polite)" },
+                { "hanzi": "你们", "pinyin": "nǐmen", "ru": "вы (множественное число)", "en": "you (plural)" }
+              ],
+              "note": {
+                "ru": "们 ставится после местоимения или названия людей и показывает множественное число: 你们, 学生们, 同学们.",
+                "en": "们 comes after a pronoun or a noun for people to show more than one: 你们, 学生们, 同学们.",
+                "zh": "「们」放在人称代词或指人的名词后，表示复数：你们、学生们、同学们。"
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": {}
+          },
+          {
+            "type": "tone",
+            "points": 10,
+            "prompt": {
+              "skill": "tone",
+              "ru": "Какой тон у слога nín (您)?",
+              "en": "Which tone is nín (您)?",
+              "zh": "「您」的 nín 是第几声？"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "tone": 2 },
+            "explanation": {
+              "ru": "nín — второй тон, знак ˊ. Вежливая форма местоимения 你.",
+              "en": "nín is the second tone, marked ˊ. It is the polite form of 你.",
+              "zh": "nín 是第二声，声调符号是 ˊ。是「你」的敬称。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "grammar",
+              "ru": "К кому уместно обратиться «您»?",
+              "en": "Who should you address with 您?",
+              "zh": "什么时候用「您」？",
+              "option_format": "text"
+            },
+            "options": [
+              { "id": "a", "text_ru": "к старшим и уважаемым людям", "text_en": "to elders and people you respect" },
+              { "id": "b", "text_ru": "к младшим братьям и сёстрам", "text_en": "to younger brothers and sisters" },
+              { "id": "c", "text_ru": "к домашним животным", "text_en": "to pets" },
+              { "id": "d", "text_ru": "к самому себе", "text_en": "to yourself" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "您 — вежливое «вы»: так обращаются к старшим, учителям и уважаемым людям.",
+              "en": "您 is the polite 'you', used for elders, teachers and people you respect.",
+              "zh": "「您」是敬称，用于长辈、老师和值得尊敬的人。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "grammar",
+              "ru": "Что означает 你们?",
+              "en": "What does 你们 mean?",
+              "zh": "「你们」是什么意思？",
+              "option_format": "text"
+            },
+            "options": [
+              { "id": "a", "text_ru": "вы (множественное число)", "text_en": "you (plural)" },
+              { "id": "b", "text_ru": "ты", "text_en": "you (singular)" },
+              { "id": "c", "text_ru": "они", "text_en": "they" },
+              { "id": "d", "text_ru": "мы", "text_en": "we" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "你们 = 你 + 们: «вы» (несколько человек).",
+              "en": "你们 = 你 + 们: 'you' for several people.",
+              "zh": "「你们」=「你」+「们」，表示多个人。"
+            }
+          },
+          {
+            "type": "match",
+            "points": 20,
+            "prompt": {
+              "skill": "vocabulary",
+              "ru": "Соедините слова со значениями",
+              "en": "Match the words with their meanings",
+              "zh": "把词语与释义配对"
+            },
+            "options": [
+              { "id": "L1", "side": "left", "text": "老师", "pinyin": "lǎoshī" },
+              { "id": "L2", "side": "left", "text": "学生", "pinyin": "xuésheng" },
+              { "id": "L3", "side": "left", "text": "同学", "pinyin": "tóngxué" },
+              { "id": "R1", "side": "right", "text_ru": "ученик, студент", "text_en": "student" },
+              { "id": "R2", "side": "right", "text_ru": "учитель", "text_en": "teacher" },
+              { "id": "R3", "side": "right", "text_ru": "одноклассник", "text_en": "classmate" }
+            ],
+            "media": {},
+            "answer": { "map": { "L1": "R2", "L2": "R1", "L3": "R3" } },
+            "explanation": {
+              "ru": "老师 — учитель, 学生 — ученик, 同学 — одноклассник.",
+              "en": "老师 — teacher, 学生 — student, 同学 — classmate.",
+              "zh": "老师—老师，学生—学生，同学—同学。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 15,
+            "prompt": {
+              "skill": "writing",
+              "ru": "Напишите иероглиф 好",
+              "en": "Write the character 好",
+              "zh": "写出汉字「好」",
+              "input_mode": "hanzi",
+              "input_hint": { "ru": "Один иероглиф", "en": "One character", "zh": "一个汉字" }
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["好"] },
+            "explanation": {
+              "ru": "好 — 6 черт: слева 女, справа 子.",
+              "en": "好 has 6 strokes: 女 on the left, 子 on the right.",
+              "zh": "「好」共 6 画：左边「女」，右边「子」。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 15,
+            "prompt": {
+              "skill": "pinyin",
+              "ru": "Запишите пиньинь слова 老师",
+              "en": "Write the pinyin for 老师",
+              "zh": "写出「老师」的拼音",
+              "input_mode": "pinyin",
+              "input_hint": {
+                "ru": "Можно с тонами или цифрами: lǎoshī / lao3shi1",
+                "en": "Tones or numbers are accepted: lǎoshī / lao3shi1",
+                "zh": "可以写声调，也可以写数字：lǎoshī / lao3shi1"
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["lǎoshī", "lao3shi1"] },
+            "explanation": {
+              "ru": "老师 — lǎoshī: третий и первый тоны.",
+              "en": "老师 is lǎoshī: third tone + first tone.",
+              "zh": "「老师」读 lǎoshī，第三声 + 第一声。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "listening",
+              "ru": "Прослушайте и выберите слово",
+              "en": "Listen and choose the word",
+              "zh": "听录音，选择词语",
+              "option_format": "hanzi"
+            },
+            "options": [
+              { "id": "a", "text": "大家", "pinyin": "dàjiā" },
+              { "id": "b", "text": "学生", "pinyin": "xuésheng" },
+              { "id": "c", "text": "老师", "pinyin": "lǎoshī" },
+              { "id": "d", "text": "同学", "pinyin": "tóngxué" }
+            ],
+            "media": { "audio_text": "大家", "audio_lang": "zh-CN" },
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "Звучит dàjiā — 大家, «все».",
+              "en": "You hear dàjiā — 大家, 'everyone'.",
+              "zh": "听到的是 dàjiā，即「大家」。"
+            }
+          },
+          {
+            "type": "order",
+            "points": 15,
+            "prompt": {
+              "skill": "grammar",
+              "ru": "Составьте предложение «Всем привет!»",
+              "en": "Make the sentence: Hello, everyone!",
+              "zh": "连词成句：大家好！",
+              "hint": {
+                "ru": "Сначала назовите тех, к кому обращаетесь.",
+                "en": "Start with the people you are greeting.",
+                "zh": "先说问候的对象。"
+              }
+            },
+            "options": [
+              { "id": "a", "text": "好" },
+              { "id": "b", "text": "大家" },
+              { "id": "c", "text": "！" }
+            ],
+            "media": {},
+            "answer": { "order": ["b", "a", "c"] },
+            "explanation": {
+              "ru": "大家 + 好 + ！ — «Всем привет!»",
+              "en": "大家 + 好 + ！ — 'Hello, everyone!'",
+              "zh": "大家 + 好 + ！"
+            }
+          },
+          {
+            "type": "intro",
+            "points": 0,
+            "prompt": {
+              "ru": "Прочитайте диалог",
+              "en": "Read the dialogue",
+              "zh": "朗读对话",
+              "dialogue": {
+                "title": {
+                  "ru": "课文 3 · Благодарность и прощание",
+                  "en": "Text 3 · Thanks and goodbye",
+                  "zh": "课文 3 · 致谢与告别"
+                },
+                "context": {
+                  "ru": "Первый день занятий, класс. Ученики учатся благодарить и прощаться.",
+                  "en": "The first day of school, in class. The students are learning to thank and say goodbye.",
+                  "zh": "开学第一天，课堂上，学生们学习致谢语、告别语。"
+                },
+                "turns": [
+                  {
+                    "speaker": "学生们",
+                    "speaker_pinyin": "xuéshengmen",
+                    "hanzi": "谢谢！",
+                    "pinyin": "Xièxie!",
+                    "ru": "Спасибо!",
+                    "en": "Thank you!"
+                  },
+                  {
+                    "speaker": "小语",
+                    "speaker_pinyin": "Xiǎoyǔ",
+                    "hanzi": "不客气！",
+                    "pinyin": "Bú kèqi!",
+                    "ru": "Не за что!",
+                    "en": "You're welcome!"
+                  },
+                  {
+                    "speaker": "小语",
+                    "speaker_pinyin": "Xiǎoyǔ",
+                    "hanzi": "同学们，再见！",
+                    "pinyin": "Tóngxuémen, zàijiàn!",
+                    "ru": "До свидания, одноклассники!",
+                    "en": "Goodbye, class!"
+                  },
+                  {
+                    "speaker": "王一飞",
+                    "speaker_pinyin": "Wáng Yīfēi",
+                    "hanzi": "老师，再见！",
+                    "pinyin": "Lǎoshī, zàijiàn!",
+                    "ru": "До свидания, учитель!",
+                    "en": "Goodbye, teacher!"
+                  }
+                ]
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": {}
+          },
+          {
+            "type": "intro",
+            "points": 0,
+            "prompt": {
+              "skill": "vocabulary",
+              "ru": "Новые слова",
+              "en": "New words",
+              "zh": "生词",
+              "words": [
+                { "hanzi": "谢谢", "pinyin": "xièxie", "ru": "спасибо", "en": "thank you" },
+                { "hanzi": "不客气", "pinyin": "bú kèqi", "ru": "не за что", "en": "you're welcome" },
+                { "hanzi": "同学", "pinyin": "tóngxué", "ru": "одноклассник", "en": "classmate" },
+                { "hanzi": "同学们", "pinyin": "tóngxuémen", "ru": "одноклассники", "en": "classmates" },
+                { "hanzi": "再见", "pinyin": "zàijiàn", "ru": "до свидания", "en": "goodbye" }
+              ]
+            },
+            "options": [],
+            "media": {},
+            "answer": {}
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "vocabulary",
+              "ru": "Что ответить на «谢谢»?",
+              "en": "What do you reply to 谢谢?",
+              "zh": "别人说「谢谢」，你回答什么？",
+              "option_format": "hanzi"
+            },
+            "options": [
+              { "id": "a", "text": "不客气", "pinyin": "bú kèqi" },
+              { "id": "b", "text": "你好", "pinyin": "nǐ hǎo" },
+              { "id": "c", "text": "再见", "pinyin": "zàijiàn" },
+              { "id": "d", "text": "谢谢", "pinyin": "xièxie" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "不客气! — «Не за что!» Это вежливый ответ на 谢谢.",
+              "en": "不客气! — 'You're welcome!' It is the polite reply to 谢谢.",
+              "zh": "「不客气！」是对「谢谢」的礼貌回答。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "meaning",
+              "ru": "Что означает 再见?",
+              "en": "What does 再见 mean?",
+              "zh": "「再见」是什么意思？",
+              "option_format": "text"
+            },
+            "options": [
+              { "id": "a", "text_ru": "до свидания", "text_en": "goodbye" },
+              { "id": "b", "text_ru": "привет", "text_en": "hello" },
+              { "id": "c", "text_ru": "спасибо", "text_en": "thank you" },
+              { "id": "d", "text_ru": "не за что", "text_en": "you're welcome" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "再见 — «до свидания».",
+              "en": "再见 means 'goodbye'.",
+              "zh": "「再见」是告别用语。"
+            }
+          },
+          {
+            "type": "match",
+            "points": 20,
+            "prompt": {
+              "skill": "vocabulary",
+              "ru": "Соедините слова со значениями",
+              "en": "Match the words with their meanings",
+              "zh": "把词语与释义配对"
+            },
+            "options": [
+              { "id": "L1", "side": "left", "text": "谢谢", "pinyin": "xièxie" },
+              { "id": "L2", "side": "left", "text": "不客气", "pinyin": "bú kèqi" },
+              { "id": "L3", "side": "left", "text": "再见", "pinyin": "zàijiàn" },
+              { "id": "R1", "side": "right", "text_ru": "до свидания", "text_en": "goodbye" },
+              { "id": "R2", "side": "right", "text_ru": "спасибо", "text_en": "thank you" },
+              { "id": "R3", "side": "right", "text_ru": "не за что", "text_en": "you're welcome" }
+            ],
+            "media": {},
+            "answer": { "map": { "L1": "R2", "L2": "R3", "L3": "R1" } },
+            "explanation": {
+              "ru": "谢谢 — спасибо, 不客气 — не за что, 再见 — до свидания.",
+              "en": "谢谢 — thank you, 不客气 — you're welcome, 再见 — goodbye.",
+              "zh": "谢谢—感谢，不客气—不客气，再见—告别。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 15,
+            "prompt": {
+              "skill": "writing",
+              "ru": "Напишите иероглиф 谢",
+              "en": "Write the character 谢",
+              "zh": "写出汉字「谢」",
+              "input_mode": "hanzi",
+              "input_hint": { "ru": "Один иероглиф", "en": "One character", "zh": "一个汉字" }
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["谢"] },
+            "explanation": {
+              "ru": "谢 — 12 черт, слева 讠.",
+              "en": "谢 has 12 strokes; 讠 is on the left.",
+              "zh": "「谢」共 12 画，左边是「讠」。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "pinyin",
+              "ru": "Выберите правильный пиньинь для 谢谢",
+              "en": "Choose the correct pinyin for 谢谢",
+              "zh": "选择「谢谢」的正确拼音",
+              "option_format": "pinyin"
+            },
+            "options": [
+              { "id": "a", "text": "xièxie" },
+              { "id": "b", "text": "xièxiè" },
+              { "id": "c", "text": "xiēxie" },
+              { "id": "d", "text": "xiěxie" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "谢谢 — xièxie: второй слог нейтральный, без знака тона.",
+              "en": "谢谢 is xièxie: the second syllable is neutral, with no tone mark.",
+              "zh": "「谢谢」读 xièxie，第二个音节是轻声。"
+            }
+          },
+          {
+            "type": "intro",
+            "points": 0,
+            "prompt": {
+              "skill": "tone",
+              "ru": "Скороговорка на четыре тона",
+              "en": "A tongue twister for the four tones",
+              "zh": "四声绕口令",
+              "example": {
+                "zh": "妈种麻，我放马。马吃麻，妈骂马。",
+                "pinyin": "Mā zhòng má, wǒ fàng mǎ. Mǎ chī má, mā mà mǎ.",
+                "ru": "Мама сажает лён, я пасу лошадь. Лошадь ест лён, мама ругает лошадь.",
+                "en": "Mom plants flax, I tend the horse. The horse eats the flax, mom scolds the horse."
+              },
+              "note": {
+                "ru": "Один слог ma в четырёх тонах: mā (мама), má (лён), mǎ (лошадь), mà (ругать). Прочитайте вслух по строкам.",
+                "en": "One syllable ma in four tones: mā (mom), má (flax), mǎ (horse), mà (scold). Read it aloud line by line.",
+                "zh": "同一个音节 ma 的四个声调：mā 妈、má 麻、mǎ 马、mà 骂。请逐行朗读。"
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": {}
+          },
+          {
+            "type": "speech",
+            "points": 20,
+            "prompt": {
+              "skill": "speaking",
+              "ru": "Произнесите предложение вслух",
+              "en": "Say the sentence aloud",
+              "zh": "朗读下面的句子",
+              "say": "老师，您好！",
+              "pinyin": "Lǎoshī, nín hǎo!",
+              "translation": { "ru": "Здравствуйте, учитель!", "en": "Hello, teacher!" },
+              "lang": "zh-CN"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "target": "老师，您好！", "min_similarity": 0.8 },
+            "explanation": {
+              "ru": "Платформа сравнивает распознанный текст с фразой, а не оценивает произношение.",
+              "en": "The platform compares the recognised text with the phrase; it does not score pronunciation.",
+              "zh": "平台只比较识别出的文字，不做发音评分。"
+            }
+          },
+          {
+            "type": "order",
+            "points": 15,
+            "prompt": {
+              "skill": "grammar",
+              "ru": "Составьте предложение «До свидания, одноклассники!»",
+              "en": "Make the sentence: Goodbye, class!",
+              "zh": "连词成句：同学们，再见！",
+              "hint": {
+                "ru": "Сначала назовите тех, с кем прощаетесь.",
+                "en": "Start with the people you are saying goodbye to.",
+                "zh": "先说告别对象。"
+              }
+            },
+            "options": [
+              { "id": "a", "text": "再见" },
+              { "id": "b", "text": "同学们" },
+              { "id": "c", "text": "，" },
+              { "id": "d", "text": "！" }
+            ],
+            "media": {},
+            "answer": { "order": ["b", "c", "a", "d"] },
+            "explanation": {
+              "ru": "同学们 + ， + 再见 + ！",
+              "en": "同学们 + ， + 再见 + ！",
+              "zh": "同学们 + ， + 再见 + ！"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "listening",
+              "ru": "Прослушайте и выберите слово",
+              "en": "Listen and choose the word",
+              "zh": "听录音，选择词语",
+              "option_format": "hanzi"
+            },
+            "options": [
+              { "id": "a", "text": "你好", "pinyin": "nǐ hǎo" },
+              { "id": "b", "text": "再见", "pinyin": "zàijiàn" },
+              { "id": "c", "text": "谢谢", "pinyin": "xièxie" },
+              { "id": "d", "text": "不客气", "pinyin": "bú kèqi" }
+            ],
+            "media": { "audio_text": "再见", "audio_lang": "zh-CN" },
+            "answer": { "correct_option_id": "b" },
+            "explanation": {
+              "ru": "Звучит zàijiàn — 再见.",
+              "en": "You hear zàijiàn — 再见.",
+              "zh": "听到的是 zàijiàn，即「再见」。"
+            }
+          }
+        ],
+        "review": [
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "review",
+              "ru": "Что означает 老师?",
+              "en": "What does 老师 mean?",
+              "zh": "「老师」是什么意思？",
+              "option_format": "text"
+            },
+            "options": [
+              { "id": "a", "text_ru": "учитель, преподаватель", "text_en": "teacher" },
+              { "id": "b", "text_ru": "ученик, студент", "text_en": "student" },
+              { "id": "c", "text_ru": "одноклассник", "text_en": "classmate" },
+              { "id": "d", "text_ru": "все", "text_en": "everyone" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "老师 — учитель. 学生 — ученик.",
+              "en": "老师 — teacher. 学生 — student.",
+              "zh": "「老师」是老师，「学生」是学生。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 15,
+            "prompt": {
+              "skill": "pinyin",
+              "ru": "Запишите пиньинь слова 谢谢",
+              "en": "Write the pinyin for 谢谢",
+              "zh": "写出「谢谢」的拼音",
+              "input_mode": "pinyin",
+              "input_hint": {
+                "ru": "Второй слог нейтральный: xièxie / xie4xie",
+                "en": "The second syllable is neutral: xièxie / xie4xie",
+                "zh": "第二个音节是轻声：xièxie / xie4xie"
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["xièxie", "xie4xie"] },
+            "explanation": {
+              "ru": "谢谢 — xièxie.",
+              "en": "谢谢 is xièxie.",
+              "zh": "「谢谢」读 xièxie。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 15,
+            "prompt": {
+              "skill": "writing",
+              "ru": "Вставьте пропущенное: 老师，您___！",
+              "en": "Fill in the blank: 老师，您___！",
+              "zh": "填空：老师，您___！",
+              "input_mode": "hanzi",
+              "input_hint": { "ru": "Один иероглиф", "en": "One character", "zh": "一个汉字" }
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["好"] },
+            "explanation": {
+              "ru": "老师，您好！ — «Здравствуйте, учитель!»",
+              "en": "老师，您好！ — 'Hello, teacher!'",
+              "zh": "老师，您好！"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "listening",
+              "ru": "Прослушайте и выберите слово",
+              "en": "Listen and choose the word",
+              "zh": "听录音，选择词语",
+              "option_format": "hanzi"
+            },
+            "options": [
+              { "id": "a", "text": "你好", "pinyin": "nǐ hǎo" },
+              { "id": "b", "text": "谢谢", "pinyin": "xièxie" },
+              { "id": "c", "text": "再见", "pinyin": "zàijiàn" },
+              { "id": "d", "text": "老师", "pinyin": "lǎoshī" }
+            ],
+            "media": { "audio_text": "再见", "audio_lang": "zh-CN" },
+            "answer": { "correct_option_id": "c" },
+            "explanation": {
+              "ru": "Звучит zàijiàn — 再见.",
+              "en": "You hear zàijiàn — 再见.",
+              "zh": "听到的是 zàijiàn，即「再见」。"
+            }
+          },
+          {
+            "type": "order",
+            "points": 15,
+            "prompt": {
+              "skill": "grammar",
+              "ru": "Составьте предложение «Здравствуйте, учитель!»",
+              "en": "Make the sentence: Hello, teacher!",
+              "zh": "连词成句：老师，您好！"
+            },
+            "options": [
+              { "id": "a", "text": "老师" },
+              { "id": "b", "text": "，" },
+              { "id": "c", "text": "您" },
+              { "id": "d", "text": "好" },
+              { "id": "e", "text": "！" }
+            ],
+            "media": {},
+            "answer": { "order": ["a", "b", "c", "d", "e"] },
+            "explanation": {
+              "ru": "老师 + ， + 您 + 好 + ！",
+              "en": "老师 + ， + 您 + 好 + ！",
+              "zh": "老师 + ， + 您 + 好 + ！"
+            }
+          },
+          {
+            "type": "input",
+            "points": 15,
+            "prompt": {
+              "skill": "writing",
+              "ru": "Напишите слово «одноклассник»",
+              "en": "Write the word for 'classmate'",
+              "zh": "写出「同学」两个汉字",
+              "input_mode": "hanzi",
+              "input_hint": { "ru": "Два иероглифа", "en": "Two characters", "zh": "两个汉字" }
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["同学"] },
+            "explanation": {
+              "ru": "同学 — tóngxué, «одноклассник».",
+              "en": "同学 — tóngxué, 'classmate'.",
+              "zh": "「同学」读 tóngxué。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 20,
+            "prompt": {
+              "skill": "translation",
+              "ru": "Переведите на русский: 谢谢！",
+              "en": "Translate into English: 谢谢！",
+              "zh": "翻译成你的语言：谢谢！",
+              "input_mode": "native",
+              "input_hint": {
+                "ru": "Напишите по-русски",
+                "en": "Write in English",
+                "zh": "用你的语言书写"
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": {
+              "accepted_ru": ["спасибо", "большое спасибо", "благодарю"],
+              "accepted_en": ["thank you", "thanks", "thank you very much"]
+            },
+            "explanation": {
+              "ru": "谢谢！ — «Спасибо!»",
+              "en": "谢谢！ — 'Thank you!'",
+              "zh": "「谢谢！」表示感谢。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 20,
+            "prompt": {
+              "skill": "translation",
+              "ru": "Переведите на китайский: «Спасибо!»",
+              "en": "Translate into Chinese: «Thank you!»",
+              "zh": "翻译成中文：谢谢！",
+              "input_mode": "zh",
+              "input_hint": {
+                "ru": "Можно с 你 или 您",
+                "en": "With 你 or 您 is fine",
+                "zh": "用「你」或「您」都可以"
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["谢谢", "谢谢你", "谢谢您"] },
+            "explanation": {
+              "ru": "谢谢 / 谢谢你 / 谢谢您.",
+              "en": "谢谢 / 谢谢你 / 谢谢您.",
+              "zh": "可以说「谢谢」「谢谢你」或「谢谢您」。"
+            }
+          },
+          {
+            "type": "speech",
+            "points": 20,
+            "prompt": {
+              "skill": "speaking",
+              "ru": "Произнесите предложение вслух",
+              "en": "Say the sentence aloud",
+              "zh": "朗读下面的句子",
+              "say": "老师，您好！",
+              "pinyin": "Lǎoshī, nín hǎo!",
+              "translation": { "ru": "Здравствуйте, учитель!", "en": "Hello, teacher!" },
+              "lang": "zh-CN"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "target": "老师，您好！", "min_similarity": 0.8 },
+            "explanation": {
+              "ru": "Платформа сравнивает распознанный текст с фразой, а не оценивает произношение.",
+              "en": "The platform compares the recognised text with the phrase; it does not score pronunciation.",
+              "zh": "平台只比较识别出的文字，不做发音评分。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "review",
+              "ru": "Что означает 不客气?",
+              "en": "What does 不客气 mean?",
+              "zh": "「不客气」是什么意思？",
+              "option_format": "text"
+            },
+            "options": [
+              { "id": "a", "text_ru": "не за что, пожалуйста", "text_en": "you're welcome" },
+              { "id": "b", "text_ru": "спасибо", "text_en": "thank you" },
+              { "id": "c", "text_ru": "до свидания", "text_en": "goodbye" },
+              { "id": "d", "text_ru": "привет", "text_en": "hello" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "不客气! — «Не за что!»",
+              "en": "不客气! — 'You're welcome!'",
+              "zh": "「不客气！」是回答感谢的话。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "grammar",
+              "ru": "Выберите слово «вы (множественное число)»",
+              "en": "Choose the word for 'you (plural)'",
+              "zh": "选择表示「你们」的词",
+              "option_format": "hanzi"
+            },
+            "options": [
+              { "id": "a", "text": "你", "pinyin": "nǐ" },
+              { "id": "b", "text": "您", "pinyin": "nín" },
+              { "id": "c", "text": "你们", "pinyin": "nǐmen" },
+              { "id": "d", "text": "同学们", "pinyin": "tóngxuémen" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "c" },
+            "explanation": {
+              "ru": "你 — ты, 您 — вежливое вы, 你们 — вы (мн. ч.).",
+              "en": "你 — you (singular), 您 — polite you, 你们 — you (plural).",
+              "zh": "「你」是单数，「您」是敬称，「你们」是复数。"
+            }
+          },
+          {
+            "type": "match",
+            "points": 20,
+            "prompt": {
+              "skill": "review",
+              "ru": "Соедините слово и перевод",
+              "en": "Match the words and their meanings",
+              "zh": "把词语与翻译配对"
+            },
+            "options": [
+              { "id": "L1", "side": "left", "text": "你好", "pinyin": "nǐ hǎo" },
+              { "id": "L2", "side": "left", "text": "老师", "pinyin": "lǎoshī" },
+              { "id": "L3", "side": "left", "text": "学生", "pinyin": "xuésheng" },
+              { "id": "L4", "side": "left", "text": "再见", "pinyin": "zàijiàn" },
+              { "id": "R1", "side": "right", "text_ru": "до свидания", "text_en": "goodbye" },
+              { "id": "R2", "side": "right", "text_ru": "привет", "text_en": "hello" },
+              { "id": "R3", "side": "right", "text_ru": "ученик", "text_en": "student" },
+              { "id": "R4", "side": "right", "text_ru": "учитель", "text_en": "teacher" }
+            ],
+            "media": {},
+            "answer": { "map": { "L1": "R2", "L2": "R4", "L3": "R3", "L4": "R1" } },
+            "explanation": {
+              "ru": "你好 — привет, 老师 — учитель, 学生 — ученик, 再见 — до свидания.",
+              "en": "你好 — hello, 老师 — teacher, 学生 — student, 再见 — goodbye.",
+              "zh": "你好—问候，老师—老师，学生—学生，再见—告别。"
+            }
+          },
+          {
+            "type": "order",
+            "points": 15,
+            "prompt": {
+              "skill": "grammar",
+              "ru": "Составьте предложение «До свидания, одноклассники!»",
+              "en": "Make the sentence: Goodbye, class!",
+              "zh": "连词成句：同学们，再见！"
+            },
+            "options": [
+              { "id": "a", "text": "同学们" },
+              { "id": "b", "text": "，" },
+              { "id": "c", "text": "再见" },
+              { "id": "d", "text": "！" }
+            ],
+            "media": {},
+            "answer": { "order": ["a", "b", "c", "d"] },
+            "explanation": {
+              "ru": "同学们 + ， + 再见 + ！",
+              "en": "同学们 + ， + 再见 + ！",
+              "zh": "同学们 + ， + 再见 + ！"
+            }
+          },
+          {
+            "type": "input",
+            "points": 15,
+            "prompt": {
+              "skill": "pinyin",
+              "ru": "Запишите пиньинь слова 学生",
+              "en": "Write the pinyin for 学生",
+              "zh": "写出「学生」的拼音",
+              "input_mode": "pinyin",
+              "input_hint": {
+                "ru": "Второй слог — нейтральный: xuésheng / xue2sheng",
+                "en": "The second syllable is neutral: xuésheng / xue2sheng",
+                "zh": "第二个音节是轻声：xuésheng / xue2sheng"
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["xuésheng", "xue2sheng"] },
+            "explanation": {
+              "ru": "学生 — xuésheng.",
+              "en": "学生 is xuésheng.",
+              "zh": "「学生」读 xuésheng。"
+            }
+          },
+          {
+            "type": "tone",
+            "points": 10,
+            "prompt": {
+              "skill": "tone",
+              "ru": "Какой тон у слога xiè (谢)?",
+              "en": "Which tone is xiè (谢)?",
+              "zh": "「谢」的 xiè 是第几声？"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "tone": 4 },
+            "explanation": {
+              "ru": "xiè — четвёртый тон, знак ˋ.",
+              "en": "xiè is the fourth tone, marked ˋ.",
+              "zh": "xiè 是第四声，声调符号是 ˋ。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "listening",
+              "ru": "Прослушайте и выберите слово",
+              "en": "Listen and choose the word",
+              "zh": "听录音，选择词语",
+              "option_format": "hanzi"
+            },
+            "options": [
+              { "id": "a", "text": "大家", "pinyin": "dàjiā" },
+              { "id": "b", "text": "同学", "pinyin": "tóngxué" },
+              { "id": "c", "text": "老师", "pinyin": "lǎoshī" },
+              { "id": "d", "text": "学生", "pinyin": "xuésheng" }
+            ],
+            "media": { "audio_text": "大家", "audio_lang": "zh-CN" },
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "Звучит dàjiā — 大家.",
+              "en": "You hear dàjiā — 大家.",
+              "zh": "听到的是 dàjiā，即「大家」。"
+            }
+          }
+        ],
+        "exam": [
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "review",
+              "ru": "Выберите правильный пиньинь для 你好",
+              "en": "Choose the correct pinyin for 你好",
+              "zh": "选择「你好」的正确拼音",
+              "option_format": "pinyin"
+            },
+            "options": [
+              { "id": "a", "text": "ní hǎo" },
+              { "id": "b", "text": "nǐ hǎo" },
+              { "id": "c", "text": "nǐ hào" },
+              { "id": "d", "text": "nín hǎo" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "b" },
+            "explanation": {
+              "ru": "你好 — nǐ hǎo.",
+              "en": "你好 is nǐ hǎo.",
+              "zh": "「你好」读 nǐ hǎo。"
+            }
+          },
+          {
+            "type": "tone",
+            "points": 10,
+            "prompt": {
+              "skill": "tone",
+              "ru": "Какой тон у слога nín (您)?",
+              "en": "Which tone is nín (您)?",
+              "zh": "「您」的 nín 是第几声？"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "tone": 2 },
+            "explanation": {
+              "ru": "nín — второй тон.",
+              "en": "nín is the second tone.",
+              "zh": "nín 是第二声。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 15,
+            "prompt": {
+              "skill": "writing",
+              "ru": "Напишите иероглиф 好",
+              "en": "Write the character 好",
+              "zh": "写出汉字「好」",
+              "input_mode": "hanzi"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["好"] },
+            "explanation": {
+              "ru": "好 — 6 черт.",
+              "en": "好 has 6 strokes.",
+              "zh": "「好」共 6 画。"
+            }
+          },
+          {
+            "type": "order",
+            "points": 15,
+            "prompt": {
+              "skill": "grammar",
+              "ru": "Составьте предложение «Здравствуйте, учитель!»",
+              "en": "Make the sentence: Hello, teacher!",
+              "zh": "连词成句：老师，您好！"
+            },
+            "options": [
+              { "id": "a", "text": "好" },
+              { "id": "b", "text": "，" },
+              { "id": "c", "text": "老师" },
+              { "id": "d", "text": "您" },
+              { "id": "e", "text": "！" }
+            ],
+            "media": {},
+            "answer": { "order": ["c", "b", "d", "a", "e"] },
+            "explanation": {
+              "ru": "老师 + ， + 您 + 好 + ！",
+              "en": "老师 + ， + 您 + 好 + ！",
+              "zh": "老师 + ， + 您 + 好 + ！"
+            }
+          },
+          {
+            "type": "input",
+            "points": 20,
+            "prompt": {
+              "skill": "translation",
+              "ru": "Переведите на китайский: «До свидания!»",
+              "en": "Translate into Chinese: «Goodbye!»",
+              "zh": "翻译成中文：再见！",
+              "input_mode": "zh"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "accepted": ["再见", "再见了"] },
+            "explanation": {
+              "ru": "再见! — «До свидания!»",
+              "en": "再见! — 'Goodbye!'",
+              "zh": "「再见！」是告别用语。"
+            }
+          },
+          {
+            "type": "input",
+            "points": 20,
+            "prompt": {
+              "skill": "translation",
+              "ru": "Переведите на русский: 不客气！",
+              "en": "Translate into English: 不客气！",
+              "zh": "翻译成你的语言：不客气！",
+              "input_mode": "native"
+            },
+            "options": [],
+            "media": {},
+            "answer": {
+              "accepted_ru": ["не за что", "пожалуйста", "не стоит"],
+              "accepted_en": ["you're welcome", "you are welcome", "not at all"]
+            },
+            "explanation": {
+              "ru": "不客气! — «Не за что!»",
+              "en": "不客气! — 'You're welcome!'",
+              "zh": "「不客气！」是回答感谢的话。"
+            }
+          },
+          {
+            "type": "speech",
+            "points": 20,
+            "prompt": {
+              "skill": "speaking",
+              "ru": "Произнесите предложение вслух",
+              "en": "Say the sentence aloud",
+              "zh": "朗读下面的句子",
+              "say": "老师，再见！",
+              "pinyin": "Lǎoshī, zàijiàn!",
+              "translation": { "ru": "До свидания, учитель!", "en": "Goodbye, teacher!" },
+              "lang": "zh-CN"
+            },
+            "options": [],
+            "media": {},
+            "answer": { "target": "老师，再见！", "min_similarity": 0.8 },
+            "explanation": {
+              "ru": "Платформа сравнивает распознанный текст с фразой, а не оценивает произношение.",
+              "en": "The platform compares the recognised text with the phrase; it does not score pronunciation.",
+              "zh": "平台只比较识别出的文字，不做发音评分。"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "listening",
+              "ru": "Прослушайте и выберите фразу",
+              "en": "Listen and choose the phrase",
+              "zh": "听录音，选择句子",
+              "option_format": "hanzi"
+            },
+            "options": [
+              { "id": "a", "text": "大家好！", "pinyin": "Dàjiā hǎo!" },
+              { "id": "b", "text": "老师好！", "pinyin": "Lǎoshī hǎo!" },
+              { "id": "c", "text": "你们好！", "pinyin": "Nǐmen hǎo!" },
+              { "id": "d", "text": "同学们好！", "pinyin": "Tóngxuémen hǎo!" }
+            ],
+            "media": { "audio_text": "大家好", "audio_lang": "zh-CN" },
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "Звучит «Dàjiā hǎo!» — 大家好！",
+              "en": "You hear 'Dàjiā hǎo!' — 大家好！",
+              "zh": "听到的是「大家好！」"
+            }
+          },
+          {
+            "type": "choice",
+            "points": 10,
+            "prompt": {
+              "skill": "review",
+              "ru": "Что означает 你们?",
+              "en": "What does 你们 mean?",
+              "zh": "「你们」是什么意思？",
+              "option_format": "text"
+            },
+            "options": [
+              { "id": "a", "text_ru": "вы (множественное число)", "text_en": "you (plural)" },
+              { "id": "b", "text_ru": "ты", "text_en": "you (singular)" },
+              { "id": "c", "text_ru": "они", "text_en": "they" },
+              { "id": "d", "text_ru": "мы", "text_en": "we" }
+            ],
+            "media": {},
+            "answer": { "correct_option_id": "a" },
+            "explanation": {
+              "ru": "你们 — «вы» (множественное число).",
+              "en": "你们 means 'you' (plural).",
+              "zh": "「你们」表示复数。"
+            }
+          },
+          {
+            "type": "match",
+            "points": 15,
+            "prompt": {
+              "skill": "review",
+              "ru": "Соедините слово и перевод",
+              "en": "Match the words and their meanings",
+              "zh": "把词语与翻译配对"
+            },
+            "options": [
+              { "id": "L1", "side": "left", "text": "你好", "pinyin": "nǐ hǎo" },
+              { "id": "L2", "side": "left", "text": "老师", "pinyin": "lǎoshī" },
+              { "id": "L3", "side": "left", "text": "谢谢", "pinyin": "xièxie" },
+              { "id": "R1", "side": "right", "text_ru": "учитель", "text_en": "teacher" },
+              { "id": "R2", "side": "right", "text_ru": "спасибо", "text_en": "thank you" },
+              { "id": "R3", "side": "right", "text_ru": "привет", "text_en": "hello" }
+            ],
+            "media": {},
+            "answer": { "map": { "L1": "R3", "L2": "R1", "L3": "R2" } },
+            "explanation": {
+              "ru": "你好 — привет, 老师 — учитель, 谢谢 — спасибо.",
+              "en": "你好 — hello, 老师 — teacher, 谢谢 — thank you.",
+              "zh": "你好—问候，老师—老师，谢谢—感谢。"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

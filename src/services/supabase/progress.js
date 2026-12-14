@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Progress and result queries (students see their own, teachers see their
  * students' - both enforced by RLS).
  */
@@ -20,7 +20,7 @@ export async function listMyProgress(courseId = null) {
     .select(
       `id, lesson_id, module, status, completion_pct, xp_earned, best_score,
        attempts_count, started_at, completed_at,
-       lesson:lessons (id, course_id, ordinal, title_ru, title_zh)`,
+       lesson:lessons (id, course_id, ordinal, title_ru, title_en, title_zh)`,
     )
     .order('started_at', { ascending: false })
 
@@ -40,8 +40,8 @@ export async function listMyAttempts({ limit = 50 } = {}) {
     .select(
       `id, lesson_id, module, attempt_no, status, total_questions, answered_count,
        correct_count, score_pct, xp_earned, started_at, completed_at,
-       lesson:lessons (id, ordinal, title_ru, title_zh,
-         course:courses (id, code, title_ru, title_zh))`,
+       lesson:lessons (id, ordinal, title_ru, title_en, title_zh,
+         course:courses (id, code, title_ru, title_en, title_zh))`,
     )
     .eq('student_id', (await currentUserId()))
     .order('started_at', { ascending: false })
@@ -59,7 +59,7 @@ export async function getAttempt(attemptId) {
     .select(
       `id, student_id, lesson_id, module, attempt_no, status, total_questions,
        answered_count, correct_count, score_pct, xp_earned, started_at, completed_at,
-       lesson:lessons (id, ordinal, title_ru, title_zh, course:courses (id, code, title_ru, title_zh)),
+       lesson:lessons (id, ordinal, title_ru, title_en, title_zh, course:courses (id, code, title_ru, title_en, title_zh)),
        answers:exercise_answers (
          id, exercise_id, submitted_answer, is_correct, points_awarded, feedback, answered_at,
          exercise:exercises (id, ordinal, type, prompt, options)

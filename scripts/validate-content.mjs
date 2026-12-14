@@ -68,6 +68,7 @@ for (const file of files) {
         const where = `${module}[${index + 1}]`
         if (!KNOWN_TYPES.has(ex.type)) fail(name, `${where}: неизвестный type "${ex.type}"`)
         if (!ex.prompt?.ru) fail(name, `${where}: нет prompt.ru`)
+        if (!ex.prompt?.en) fail(name, `${where}: нет prompt.en (английский трек)`)
         if (ex.type !== 'intro' && !ex.answer) fail(name, `${where}: нет answer (обязателен)`)
 
         if (ex.type === 'choice') {
@@ -92,8 +93,14 @@ for (const file of files) {
           if (order.length !== ids.size) fail(name, `${where}: порядок использует не все слова`)
           for (const token of order) if (!ids.has(token)) fail(name, `${where}: неизвестный токен ${token}`)
         }
-        if (ex.type === 'input' && !(ex.answer?.accepted ?? []).length) {
-          fail(name, `${where}: пустой accepted`)
+        if (ex.type === 'input') {
+          const mode = ex.prompt?.input_mode ?? 'hanzi'
+          if (mode === 'native') {
+            if (!(ex.answer?.accepted_ru ?? []).length) fail(name, `${where}: native input без accepted_ru`)
+            if (!(ex.answer?.accepted_en ?? []).length) fail(name, `${where}: native input без accepted_en`)
+          } else if (!(ex.answer?.accepted ?? []).length) {
+            fail(name, `${where}: пустой accepted`)
+          }
         }
         if (ex.type === 'speech' && !ex.answer?.target) {
           fail(name, `${where}: нет target`)
