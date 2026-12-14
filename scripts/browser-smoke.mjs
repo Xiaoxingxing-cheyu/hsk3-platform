@@ -197,6 +197,20 @@ async function main() {
     await shot(page, '06-lesson')
     check('три модуля показаны', (await page.locator('.module-card').count()) === 3, `${await page.locator('.module-card').count()} карточек`)
 
+    // ---- learning order: review and test are locked before the pre-study ---
+    const gatedCards = page.locator('.module-card.is-gated')
+    check('повторение заблокировано до предпросмотра', (await gatedCards.count()) === 1)
+    check('итоговый тест заблокирован до повторения', (await page.locator('.btn.is-locked').count()) === 1)
+    await gatedCards.first().click()
+    await page.waitForSelector('.toast', { timeout: 5000 })
+    const gateToast = (await page.locator('.toast').first().innerText()).replace(/\s+/g, ' ')
+    check(
+      'подсказка о блокировке показана',
+      /завершите предварительное|complete the pre-study/i.test(gateToast),
+      gateToast.slice(0, 80),
+    )
+    await page.waitForTimeout(1600)
+
     await page.locator('.module-card').first().click()
     await page.waitForLoadState('networkidle')
     await page.waitForSelector('.ex', { timeout: 20000 })

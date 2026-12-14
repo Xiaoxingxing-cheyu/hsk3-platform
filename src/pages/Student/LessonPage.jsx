@@ -1,7 +1,8 @@
-﻿/** Lesson entry point: the three modules (preview / video / review + exam). */
+/** Lesson entry point: the three modules (preview / video / review + exam). */
 import { Link, useParams } from 'react-router-dom'
 import { Bi } from '../../components/common/Bi.jsx'
 import { EmptyState, ErrorState, LoadingScreen } from '../../components/common/States.jsx'
+import { useToast } from '../../components/common/Toast.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
 import { getLesson, listExercises } from '../../services/supabase/courses.js'
 import { listMyProgress } from '../../services/supabase/progress.js'
@@ -51,6 +52,7 @@ const MODULES = [
 export function LessonPage() {
   const { lessonId } = useParams()
   const locale = useLocale()
+  const toast = useToast()
   const desc = (m) => (locale === 'en' ? (m.descEn ?? m.descRu) : m.descRu)
   const { data, loading, error, reload } = useAsync(async () => {
     const lesson = await getLesson(lessonId)
@@ -86,6 +88,25 @@ export function LessonPage() {
     acc[p.module] = p
     return acc
   }, {})
+
+  // Unlock order: pre-study -> review -> lesson test. A module counts as
+  // finished when its progress row has status = completed.
+  const previewDone = byModule.preview?.status === 'completed'
+  const reviewDone = byModule.review?.status === 'completed'
+
+  const previewLockMsg = locale === 'en'
+    ? 'Please complete the pre-study first / 请先完成课前预习'
+    : 'Сначала завершите предварительное изучение / 请先完成课前预习'
+  const reviewLockMsg = locale === 'en'
+    ? 'Please complete the review first / 请先完成课后复习'
+    : 'Сначала завершите повторение / 请先完成课后复习'
+  const examEmpty = counts.exam === 0
+  const examLocked = !reviewDone || examEmpty
+  const examLockMsg = !reviewDone
+    ? reviewLockMsg
+    : locale === 'en'
+      ? 'There are no test tasks yet / 测试暂无题目'
+      : 'В тесте пока нет заданий / 测试暂无题目'
 
   return (
     <div>
@@ -127,13 +148,10 @@ export function LessonPage() {
           const pct = st?.completion_pct ?? 0
           const count = counts[m.key]
           const empty = m.key !== 'video' && count === 0
-          return (
-            <Link
-              key={m.key}
-              to={m.to(lesson.id)}
-              className={`module-card ${empty ? 'is-locked' : ''}`}
-              aria-disabled={empty}
-            >
+          const gated = m.key === 'review' && !previewDone
+
+          const content = (
+            <>
               <span className={`module-card__icon ${m.tone}`} aria-hidden="true">
                 {m.icon}
               </span>
@@ -152,6 +170,8 @@ export function LessonPage() {
                 <span>
                   {empty ? (
                     <Bi ru="Нет заданий" zh="暂无练习" inline />
+                  ) : gated ? (
+                    <Bi ru="Заблокировано" en="Locked" zh="未解锁" inline />
                   ) : done ? (
                     <Bi ru="Завершено" zh="已完成" inline />
                   ) : st ? (
@@ -161,13 +181,40 @@ export function LessonPage() {
                   )}
                 </span>
                 <span>
-                  {m.key === 'video'
+                  {gated
                     ? '—'
-                    : done
-                      ? formatPercent(st?.best_score ?? pct)
-                      : `${pct}%`}
+                    : m.key === 'video'
+                      ? '—'
+                      : done
+                        ? formatPercent(st?.best_score ?? pct)
+                        : `${pct}%`}
                 </span>
               </div>
+            </>
+          )
+
+          if (gated) {
+            return (
+              <button
+                key={m.key}
+                type="button"
+                className={`module-card is-gated ${empty ? 'is-locked' : ''}`}
+                title={previewLockMsg}
+                onClick={() => toast.show(previewLockMsg)}
+              >
+                {content}
+              </button>
+            )
+          }
+
+          return (
+            <Link
+              key={m.key}
+              to={m.to(lesson.id)}
+              className={`module-card ${empty ? 'is-locked' : ''}`}
+              aria-disabled={empty}
+            >
+              {content}
             </Link>
           )
         })}
@@ -187,18 +234,30 @@ export function LessonPage() {
               />
             </p>
           </div>
-          <Link
-            className={`btn btn--secondary btn--sm ${counts.exam === 0 ? 'is-disabled' : ''}`}
-            to={`/student/lessons/${lesson.id}/exam`}
-            aria-disabled={counts.exam === 0}
-          >
-            <span className="btn__inner">
-              <span>Начать тест</span>
-              <span className="bi__zh" lang="zh">
-                开始测试
+          {examLocked ? (
+            <button
+              type="button"
+              className="btn btn--secondary btn--sm is-locked"
+              title={examLockMsg}
+              onClick={() => toast.show(examLockMsg)}
+            >
+              <span className="btn__inner">
+                <span>{locale === 'en' ? 'Start test' : 'Начать тест'}</span>
+                <span className="bi__zh" lang="zh">
+                  开始测试
+                </span>
               </span>
-            </span>
-          </Link>
+            </button>
+          ) : (
+            <Link className="btn btn--secondary btn--sm" to={`/student/lessons/${lesson.id}/exam`}>
+              <span className="btn__inner">
+                <span>{locale === 'en' ? 'Start test' : 'Начать тест'}</span>
+                <span className="bi__zh" lang="zh">
+                  开始测试
+                </span>
+              </span>
+            </Link>
+          )}
         </div>
       </div>
 

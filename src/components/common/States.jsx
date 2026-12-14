@@ -53,13 +53,13 @@ export function ErrorState({ message, onRetry, ru, zh }) {
   )
 }
 
-export function EmptyState({ emoji = '📭', ru, zh, children }) {
+export function EmptyState({ emoji = '📭', ru, zh, en, children }) {
   return (
     <div className="empty">
       <span className="empty__emoji" aria-hidden="true">
         {emoji}
       </span>
-      <Bi ru={ru} zh={zh} />
+      <Bi ru={ru} en={en} zh={zh} />
       {children}
     </div>
   )

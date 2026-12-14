@@ -139,6 +139,38 @@
   pointer-events: none;
 }
 
+/* Gated by learning order (pre-study -> review -> test): greyed out, but
+   still clickable so the student gets an explanation. */
+.module-card.is-gated {
+  opacity: 0.55;
+  filter: grayscale(0.35);
+  cursor: not-allowed;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+}
+
+.module-card.is-gated:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--c-line);
+}
+
+.module-card.is-gated .module-card__status {
+  color: var(--c-muted);
+}
+
+.btn.is-locked {
+  opacity: 0.5;
+  filter: grayscale(0.35);
+  cursor: not-allowed;
+}
+
+.btn.is-locked:hover {
+  transform: none;
+  box-shadow: none;
+}
+
 /* ---------- Lesson runner (preview / review / exam) ---------- */
 .runner {
   max-width: 760px;

@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, LoadingScreen } from '../../components/common/S
 import { ExerciseRunner } from '../../components/lesson/ExerciseRunner.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
 import { getLesson, listExercises } from '../../services/supabase/courses.js'
+import { listMyProgress } from '../../services/supabase/progress.js'
 import { useLocale } from '../../i18n/index.jsx'
 import { MODULE_LABELS } from '../../lib/format.js'
 
@@ -20,13 +21,31 @@ export function ModuleRunnerPage({ module }) {
 
   const { data, loading, error, reload } = useAsync(async () => {
     const lesson = await getLesson(lessonId)
-    if (!lesson) return { lesson: null, exercises: [] }
-    const exercises = await listExercises(lessonId, module)
-    return { lesson, exercises }
+    if (!lesson) return { lesson: null, exercises: [], progress: {} }
+    const [exercises, progressRows] = await Promise.all([
+      listExercises(lessonId, module),
+      listMyProgress(),
+    ])
+    const progress = {}
+    for (const row of progressRows) {
+      if (row.lesson_id === lessonId) progress[row.module] = row
+    }
+    return { lesson, exercises, progress }
   }, [lessonId, module])
 
   const backToLesson = () => navigate(`/student/lessons/${lessonId}`)
   const label = MODULE_LABELS[module] || MODULE_LABELS.preview
+
+  // Deep-link guard: the same order as on the lesson page. Even if the
+  // student types the URL by hand, a locked module does not open.
+  const previewDone = data?.progress?.preview?.status === 'completed'
+  const reviewDone = data?.progress?.review?.status === 'completed'
+  const locked = module === 'review' ? !previewDone : module === 'exam' ? !reviewDone : false
+  const lockRu =
+    module === 'review' ? 'Сначала завершите предварительное изучение' : 'Сначала завершите повторение'
+  const lockEn =
+    module === 'review' ? 'Please complete the pre-study first' : 'Please complete the review first'
+  const lockZh = module === 'review' ? '请先完成课前预习' : '请先完成课后复习'
 
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--c-paper)', display: 'flex', flexDirection: 'column' }}>
@@ -85,6 +104,12 @@ export function ModuleRunnerPage({ module }) {
           </EmptyState>
         ) : data.exercises.length === 0 ? (
           <EmptyState emoji="🧩" ru="В этом модуле пока нет заданий" zh="此模块暂无练习">
+            <button type="button" className="btn btn--ghost btn--sm" onClick={backToLesson}>
+              <BtnLabel ru="К уроку" zh="返回课程" />
+            </button>
+          </EmptyState>
+        ) : locked ? (
+          <EmptyState emoji="🔒" ru={lockRu} en={lockEn} zh={lockZh}>
             <button type="button" className="btn btn--ghost btn--sm" onClick={backToLesson}>
               <BtnLabel ru="К уроку" zh="返回课程" />
             </button>

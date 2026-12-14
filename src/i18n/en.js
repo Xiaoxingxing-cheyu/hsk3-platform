@@ -171,6 +171,7 @@ export default {
   Продолжить: 'Continue',
   'Пройти ещё раз': 'Try again',
   Прослушать: 'Listen',
+  'Заблокировано': 'Locked',
   'Прослушать диалог': 'Listen to the dialogue',
   'Прослушать образец': 'Play the sample',
   Профиль: 'Profile',
