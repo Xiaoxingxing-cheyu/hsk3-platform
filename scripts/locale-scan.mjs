@@ -10,6 +10,8 @@ const password = 'LocaleScan1'
 const BASE = (process.env.E2E_BASE_URL || process.env.SMOKE_BASE_URL || 'http://127.0.0.1:5173').replace(/\/$/, '')
 let sid = null
 let findings = 0
+let teacherId = null
+let teacherDeviceIdsBefore = new Set()
 const englishWords = /\b(Home|Courses|Review|Start|Check|Continue|Correct|Try again|Sign out|Results|Profile|Student|Teacher|Loading|Listen|Stop|Next|Lesson|Pre-study|Video lesson|Attempt|Answer|Score|Enter|Password|Email|Create|Assign|Devices|Progress|Grades|Logout|Login|Welcome|Overview|Settings|Created|Actions|Name|Role|Status|Completed|In progress|Answer|Search|Save|Open|Close)\b/i
 
 function report(row) {
@@ -19,6 +21,11 @@ function report(row) {
 
 try {
   const { data: teacher } = await admin.from('profiles').select('id').eq('username', 'teacher').maybeSingle()
+  teacherId = teacher?.id ?? null
+  if (teacherId) {
+    const { data: before } = await admin.from('device_sessions').select('id').eq('user_id', teacherId)
+    teacherDeviceIdsBefore = new Set((before ?? []).map((row) => row.id))
+  }
   const { data: course } = await admin.from('courses').select('id').eq('code', 'new-hsk1').maybeSingle()
   const { data: lesson } = await admin.from('lessons').select('id').eq('course_id', course.id).eq('ordinal', 1).maybeSingle()
   const created = await admin.auth.admin.createUser({
@@ -115,5 +122,11 @@ try {
     await admin.from('lesson_progress').delete().eq('student_id', sid)
     await admin.from('exercise_attempts').delete().eq('student_id', sid)
     await admin.auth.admin.deleteUser(sid)
+  }
+  // Free the teacher slots used by this scan (the teacher limit is 5).
+  if (teacherId) {
+    const { data: rows } = await admin.from('device_sessions').select('id').eq('user_id', teacherId)
+    const created = (rows ?? []).map((row) => row.id).filter((id) => !teacherDeviceIdsBefore.has(id))
+    if (created.length) await admin.from('device_sessions').delete().in('id', created)
   }
 }
