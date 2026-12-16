@@ -1,4 +1,4 @@
-﻿/** Student dashboard: streak, XP, continue-learning card and assigned courses. */
+/** Student dashboard: streak, XP, continue-learning card and assigned courses. */
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../features/auth/AuthProvider.jsx'
 import { Bi, BtnLabel } from '../../components/common/Bi.jsx'
@@ -25,7 +25,10 @@ export function StudentHome() {
   if (error) return <ErrorState message={error.message} onRetry={reload} />
 
   const { summary, courses, progress } = data
-  const name = profile?.display_name || profile?.username || ''
+  const rawName = profile?.display_name || profile?.username || ''
+  // English track: do not show a Cyrillic display name in the greeting.
+  const name =
+    locale === 'en' && /[А-Яа-яЁё]/.test(rawName) ? profile?.username || rawName : rawName
 
   // Progress per course: completed modules / (lessons * 3 core modules)
   const byLesson = progress.reduce((acc, p) => {

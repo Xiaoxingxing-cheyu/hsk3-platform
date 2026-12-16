@@ -6,9 +6,11 @@ import { EmptyState, ErrorState, LoadingScreen, Stat } from '../../components/co
 import { useAsync } from '../../features/common/useAsync.js'
 import { listAllCourses, listStudents } from '../../services/supabase/teacher.js'
 import { formatDateShort, formatPercent } from '../../lib/format.js'
+import { useLocale } from '../../i18n/index.jsx'
 
 export function TeacherHome() {
   const { profile } = useAuth()
+  const locale = useLocale()
   const { data, loading, error, reload } = useAsync(async () => {
     const [students, courses] = await Promise.all([listStudents(), listAllCourses()])
     return { students, courses }
@@ -22,6 +24,11 @@ export function TeacherHome() {
   const avg =
     scored.length > 0 ? scored.reduce((sum, s) => sum + s.average_score, 0) / scored.length : null
   const active = students.filter((s) => s.attempt_count > 0).length
+  // On the English track fall back to the Latin username when the display name
+  // is written in Cyrillic (e.g. the default "Преподаватель" of the demo teacher).
+  const displayName = profile?.display_name || profile?.username || ''
+  const greetingName =
+    locale === 'en' && /[А-Яа-яЁё]/.test(displayName) ? profile?.username || displayName : displayName
 
   return (
     <div>
@@ -31,8 +38,8 @@ export function TeacherHome() {
             <Bi ru="Кабинет преподавателя" zh="教师工作台" inline />
           </span>
           <h1 style={{ marginTop: 12 }}>
-            <Bi ru={`Здравствуйте, ${profile?.display_name || profile?.username}!`}
-            en={`Hello, ${profile?.display_name || profile?.username}!`} zh={`您好，${profile?.display_name || profile?.username}！`} />
+            <Bi ru={`Здравствуйте, ${greetingName}!`}
+            en={`Hello, ${greetingName}!`} zh={`您好，${greetingName}！`} />
           </h1>
           <p>
             <Bi

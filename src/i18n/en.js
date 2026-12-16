@@ -10,43 +10,28 @@
  * `npm run i18n:check` verifies coverage.
  */
 export default {
+  'Выйти из занятия?': 'Leave the lesson?',
+  'Изменить студента': 'Edit student',
+  'Ответы студента': 'Student answers',
   'Изменить': 'Edit',
   'Сброс устройств': 'Reset devices',
   'Ответы': 'Answers',
   'Закрыть': 'Close',
-  'Модуль B': 'Module B',
   'Устройство': 'Device',
   'Начать обучение': 'Start learning',
   'На главную': 'Home',
-  'Что делать?': 'What to do?',
-  'Это устройство было отозвано преподавателем.': 'This device was revoked by your teacher.',
-  'Лимит защищает аккаунт. Третье устройство не может «вытеснить» предыдущие.':
-    'The limit protects the account. A third device cannot replace the earlier ones.',
   'Выдаётся преподавателем / 由教师提供': 'Provided by your teacher / 由教师提供',
   'Самостоятельная регистрация отключена. Аккаунт создаёт преподаватель.':
     'Self-registration is disabled. Accounts are created by your teacher.',
-  'Отредактируйте JSON в': 'Edit the JSON in',
-  'Выполните': 'Run',
-  'Правильные ответы попадают в защищённую таблицу': 'Correct answers go into the protected table',
-  'Новый курс': 'New course',
   'Строчные латинские буквы и цифры / 小写字母与数字': 'Lowercase Latin letters and digits / 小写字母与数字',
   'Показывается в списках / 显示在列表中': 'Shown in lists / 显示在列表中',
   'Назначить курсы': 'Assign courses',
-  'Пароль минимум 6 символов. / 密码至少 6 位。': 'Password must be at least 6 characters. / 密码至少 6 位。',
-  'Пароли не совпадают. / 两次输入的密码不一致。':
-    'Passwords do not match. / 两次输入的密码不一致。',
-  'Студент создан / 学生账号已创建': 'Student created / 学生账号已创建',
-  'Курсы обновлены / 课程已更新': 'Courses updated / 课程已更新',
-  'Сохранено / 已保存': 'Saved / 已保存',
   'Оставьте пустым, чтобы не менять / 留空表示不修改': 'Leave empty to keep unchanged / 留空表示不修改',
   'Пароль': 'Password',
-  'Повторить пароль': 'Repeat password',
   'Имя (необязательно)': 'Name (optional)',
-  'Минимум 6 символов / 至少 6 位': 'At least 6 characters / 至少 6 位',
   'Устройство': 'Device',
   'Аккаунт создаётся на сервере (Edge Function) с service_role ключом. Пароль не хранится в открытом виде и не записывается в базу платформы.':
     'The account is created on the server (Edge Function) with the service_role key. The password is never stored in plain text.',
-  'Аккаунт создан.': 'Account created.',
   'Аккаунт создаётся на сервере (Edge Function) с service_role ключом. Пароль не хранится в открытом виде и не записывается в базу платформы.':
     'The account is created on the server (Edge Function) with the service_role key. The password is never stored in plain text.',
   Обучение: 'Learning',

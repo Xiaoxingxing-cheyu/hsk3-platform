@@ -372,6 +372,14 @@ async function main() {
     )
   } finally {
     // ---- cleanup -----------------------------------------------------
+    // Free the teacher device slot taken by this run (the teacher limit is 5).
+    try {
+      await teacher.functions.invoke('register-device', {
+        body: { action: 'logout', device_id: teacherDevice, label: 'e2e test', user_agent: 'node-e2e' },
+      })
+    } catch {
+      /* best effort */
+    }
     const del = await admin.auth.admin.deleteUser(studentId)
     console.log(`\n${del.error ? '! не удалось удалить тестового студента' : '· тестовый студент удалён'}`)
   }

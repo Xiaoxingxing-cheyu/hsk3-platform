@@ -50,7 +50,11 @@ export function AppShell() {
   const mobileNav =
     role === 'teacher' ? TEACHER_NAV.filter((item) => TEACHER_MOBILE.includes(item.to)) : STUDENT_NAV
 
-  const displayName = profile?.display_name || profile?.username || '—'
+  const rawDisplayName = profile?.display_name || profile?.username || '—'
+  // English track: prefer the Latin username when the display name is Cyrillic
+  // (e.g. the demo teacher account named "Преподаватель").
+  const displayName =
+    locale === 'en' && /[А-Яа-яЁё]/.test(rawDisplayName) ? profile?.username || rawDisplayName : rawDisplayName
   const roleLabel = role === 'teacher' ? { ru: 'Преподаватель', zh: '教师' } : { ru: 'Студент', zh: '学生' }
 
   async function handleLogout() {

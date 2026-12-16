@@ -31,6 +31,10 @@ for (const file of walk(SRC)) {
   for (const match of code.matchAll(/\bru="([^"]+)"/g)) {
     if (!used.has(match[1])) used.set(match[1], relative(ROOT, file))
   }
+  // … FieldLabel hints and Modal titles, which are translated at runtime too.
+  for (const match of code.matchAll(/\b(?:hint|titleRu)="([^"]+)"/g)) {
+    if (!used.has(match[1])) used.set(match[1], relative(ROOT, file))
+  }
   // … and strings passed straight to translate()/t() (nav labels, roles).
   for (const match of code.matchAll(/\b(?:translate|t)\(\s*'([^']+)'/g)) {
     if (!used.has(match[1])) used.set(match[1], relative(ROOT, file))
@@ -50,6 +54,8 @@ const RUNTIME_KEYS = new Set([
   // Defaults rendered through Bi at runtime (not literal ru="..." props).
   'Ошибка',
   'Загрузка…',
+  // Fallback device label: <Bi ru={d.label || 'Устройство'} …>
+  'Устройство',
 ])
 
 const missing = [...used.keys()].filter((s) => !(s in EN))
