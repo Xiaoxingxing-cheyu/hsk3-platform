@@ -348,6 +348,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
           onChange={setResponse}
           disabled={Boolean(result) || busy}
           result={result}
+          hideSolution={isExam && Boolean(result) && !result.is_correct}
         />
 
         {result ? (

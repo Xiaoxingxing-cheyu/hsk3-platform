@@ -129,6 +129,7 @@ try {
   check('exam wrong: only an error, no Try again', /Incorrect/i.test(wrongTitle) && !/Try again/i.test(wrongTitle), wrongTitle.slice(0, 60))
   check('exam wrong: no correct answer shown', (await page.locator('.feedback__answer').count()) === 0)
   check('exam wrong: no explanation shown', (await page.locator('.feedback__body').count()) === 0)
+  check('exam wrong: correct option is not highlighted', (await page.locator('.option.is-correct').count()) === 0)
 
   await page.locator('.runner__actions button').click() // Continue
   await page.waitForFunction(

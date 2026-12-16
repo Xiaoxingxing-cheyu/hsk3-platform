@@ -296,12 +296,12 @@ export function IntroCard({ exercise }) {
 /* Single choice                                                       */
 /* ------------------------------------------------------------------ */
 
-export function ChoiceExercise({ exercise, response, onChange, disabled, result }) {
+export function ChoiceExercise({ exercise, response, onChange, disabled, result, hideSolution }) {
   const locale = useLocale()
   const options = exercise.options || []
   const fmt = exercise.prompt?.option_format || 'text'
   const selectedId = response?.option_id
-  const correctId = result?.correct_answer?.correct_option_id
+  const correctId = hideSolution ? null : result?.correct_answer?.correct_option_id
 
   return (
     <div className="options">
@@ -354,10 +354,10 @@ const TONES = [
   { tone: 5, mark: '·', ru: 'Нейтральный', en: 'Neutral tone', zh: '轻声' },
 ]
 
-export function ToneExercise({ response, onChange, disabled, result }) {
+export function ToneExercise({ response, onChange, disabled, result, hideSolution }) {
   const locale = useLocale()
   const selected = response?.tone
-  const correct = result?.correct_answer?.tone
+  const correct = hideSolution ? null : result?.correct_answer?.tone
 
   return (
     <div className="tone-grid">
@@ -395,7 +395,7 @@ export function ToneExercise({ response, onChange, disabled, result }) {
 /* Matching                                                            */
 /* ------------------------------------------------------------------ */
 
-export function MatchExercise({ exercise, response, onChange, disabled, result }) {
+export function MatchExercise({ exercise, response, onChange, disabled, result, hideSolution }) {
   const locale = useLocale()
   const options = exercise.options || []
   const left = useMemo(() => options.filter((o) => o.side === 'left'), [options])
@@ -417,7 +417,7 @@ export function MatchExercise({ exercise, response, onChange, disabled, result }
     for (const p of pairs) m[p.right] = p.left
     return m
   }, [pairs])
-  const keyMap = result?.correct_answer?.map || null
+  const keyMap = hideSolution ? null : result?.correct_answer?.map || null
 
   function pair(leftId, rightId) {
     if (!leftId || !rightId || map[leftId] || rightUsed.has(rightId)) return
@@ -559,12 +559,12 @@ export function MatchExercise({ exercise, response, onChange, disabled, result }
 /* Ordering                                                            */
 /* ------------------------------------------------------------------ */
 
-export function OrderExercise({ exercise, response, onChange, disabled, result }) {
+export function OrderExercise({ exercise, response, onChange, disabled, result, hideSolution }) {
   const tokens = exercise.options || []
   const order = response?.order || []
   const byId = useMemo(() => Object.fromEntries(tokens.map((t) => [t.id, t])), [tokens])
   const remaining = tokens.filter((t) => !order.includes(t.id))
-  const correctOrder = result?.correct_answer?.order || null
+  const correctOrder = hideSolution ? null : result?.correct_answer?.order || null
 
   function add(id) {
     if (disabled) return
@@ -827,7 +827,7 @@ export function SpeechExercise({ exercise, response, onChange, disabled }) {
 /* Dispatcher                                                          */
 /* ------------------------------------------------------------------ */
 
-export function ExerciseBody({ exercise, response, onChange, disabled, result }) {
+export function ExerciseBody({ exercise, response, onChange, disabled, result, hideSolution = false }) {
   const locale = useLocale()
   switch (exercise.type) {
     case 'intro':
@@ -840,10 +840,19 @@ export function ExerciseBody({ exercise, response, onChange, disabled, result })
           onChange={onChange}
           disabled={disabled}
           result={result}
+          hideSolution={hideSolution}
         />
       )
     case 'tone':
-      return <ToneExercise response={response} onChange={onChange} disabled={disabled} result={result} />
+      return (
+        <ToneExercise
+          response={response}
+          onChange={onChange}
+          disabled={disabled}
+          result={result}
+          hideSolution={hideSolution}
+        />
+      )
     case 'match':
       return (
         <MatchExercise
@@ -852,6 +861,7 @@ export function ExerciseBody({ exercise, response, onChange, disabled, result })
           onChange={onChange}
           disabled={disabled}
           result={result}
+          hideSolution={hideSolution}
         />
       )
     case 'order':
@@ -862,6 +872,7 @@ export function ExerciseBody({ exercise, response, onChange, disabled, result })
           onChange={onChange}
           disabled={disabled}
           result={result}
+          hideSolution={hideSolution}
         />
       )
     case 'input':
