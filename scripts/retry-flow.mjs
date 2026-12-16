@@ -130,6 +130,7 @@ try {
     ).catch(() => {})
   }
 
+  let testedMatchUnpair = false
   async function answerCorrectly(ex) {
     const key = keyById[ex.id]
     switch (ex.type) {
@@ -150,6 +151,35 @@ try {
           const rightId = key.map[leftId]
           await leftCol.locator('.option').nth(lefts.indexOf(leftId)).click()
           await rightCol.locator('.option').nth(rights.indexOf(rightId)).click()
+        }
+        if (!testedMatchUnpair) {
+          testedMatchUnpair = true
+          const chainCount = () => leftCol.locator('.option').filter({ hasText: '🔗' }).count()
+          const rightIdx0 = rights.indexOf(key.map[lefts[0]])
+          const totalChains = await chainCount()
+          // un-pair from the LEFT side (the paired item must stay clickable)
+          await leftCol.locator('.option').nth(0).click()
+          const afterLeftUnpair = await chainCount()
+          check(
+            'match: paired left item can be unpaired, not only selected',
+            afterLeftUnpair === totalChains - 1,
+            `${totalChains} -> ${afterLeftUnpair}`,
+          )
+          await leftCol.locator('.option').nth(0).click()
+          await rightCol.locator('.option').nth(rightIdx0).click()
+          // un-pair from the RIGHT side
+          const beforeRight = await chainCount()
+          await rightCol.locator('.option').nth(rightIdx0).click()
+          const afterRightUnpair = await chainCount()
+          check(
+            'match: paired right item can be unpaired too',
+            afterRightUnpair === beforeRight - 1,
+            `${beforeRight} -> ${afterRightUnpair}`,
+          )
+          // re-pair starting from the right side (selection on either side)
+          await rightCol.locator('.option').nth(rightIdx0).click()
+          await leftCol.locator('.option').nth(0).click()
+          check('match: re-pair restores the full set', (await chainCount()) === beforeRight)
         }
         break
       }
@@ -304,9 +334,17 @@ try {
   if (await page.locator('.result').count()) {
     const resultText = (await page.locator('.result').innerText()).replace(/\s+/g, ' ')
     log('RESULT:', resultText.slice(0, 500))
-    check('result shows 100%', /100%/.test((await page.locator('.result__score').innerText()).trim()), await page.locator('.result__score').innerText())
+    check(
+      'preview result has no score / XP block',
+      (await page.locator('.result__score').count()) === 0 &&
+        (await page.locator('.result__stats').count()) === 0,
+    )
     check('EN result has no Russian', !/[А-Яа-яЁё]/.test(resultText), resultText.slice(0, 100))
-    check('result lists 20 / 20', /20\s*\/\s*20/.test(resultText))
+    check(
+      'preview result lists all 20 tasks',
+      (await page.locator('.result .review-row').count()) === 20,
+      `${await page.locator('.result .review-row').count()} rows`,
+    )
     await page.screenshot({ path: '.tmp/shots/40-retry-result-en.png', fullPage: true })
   }
 
@@ -318,10 +356,14 @@ try {
     .eq('lesson_id', lesson.id)
     .eq('module', 'preview')
     .maybeSingle()
-  check('progress saved and completed', prog?.status === 'completed' && prog?.completion_pct === 100, JSON.stringify(prog))
+  check(
+    'preview progress completed without XP',
+    prog?.status === 'completed' && prog?.completion_pct === 100 && prog?.xp_earned === 0,
+    JSON.stringify(prog),
+  )
   const { data: attempt } = await admin
     .from('exercise_attempts')
-    .select('status, total_questions, answered_count, correct_count, score_pct')
+    .select('status, total_questions, answered_count, correct_count, score_pct, xp_earned')
     .eq('student_id', sid)
     .eq('lesson_id', lesson.id)
     .eq('module', 'preview')
@@ -329,8 +371,12 @@ try {
     .limit(1)
     .maybeSingle()
   check(
-    'attempt saved: 20/20, not inflated by retries',
-    attempt?.status === 'completed' && attempt?.total_questions === 20 && attempt?.correct_count === 20 && attempt?.answered_count === 20,
+    'preview attempt saved: 20/20, unscored, not inflated by retries',
+    attempt?.status === 'completed' &&
+      attempt?.total_questions === 20 &&
+      attempt?.correct_count === 20 &&
+      attempt?.answered_count === 20 &&
+      attempt?.xp_earned === 0,
     JSON.stringify(attempt),
   )
 

@@ -39,13 +39,20 @@ export function ModuleRunnerPage({ module }) {
   // Deep-link guard: the same order as on the lesson page. Even if the
   // student types the URL by hand, a locked module does not open.
   const previewDone = data?.progress?.preview?.status === 'completed'
-  const reviewDone = data?.progress?.review?.status === 'completed'
-  const locked = module === 'review' ? !previewDone : module === 'exam' ? !reviewDone : false
+  const reviewRow = data?.progress?.review
+  const reviewPassed =
+    reviewRow?.status === 'completed' && Number(reviewRow?.best_score ?? 0) > 80
+  const locked = module === 'review' ? !previewDone : module === 'exam' ? !reviewPassed : false
   const lockRu =
-    module === 'review' ? 'Сначала завершите предварительное изучение' : 'Сначала завершите повторение'
+    module === 'review'
+      ? 'Сначала завершите предварительное изучение'
+      : 'Пожалуйста, поднимите балл за повторение выше 80!'
   const lockEn =
-    module === 'review' ? 'Please complete the pre-study first' : 'Please complete the review first'
-  const lockZh = module === 'review' ? '请先完成课前预习' : '请先完成课后复习'
+    module === 'review'
+      ? 'Please complete the pre-study first'
+      : 'Please raise your Review score above 80!'
+  const lockZh =
+    module === 'review' ? '请先完成课前预习' : '请将课后复习模块的分数提高到80分以上哦！'
 
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--c-paper)', display: 'flex', flexDirection: 'column' }}>

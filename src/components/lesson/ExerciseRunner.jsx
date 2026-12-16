@@ -42,6 +42,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
   const isRedo = Boolean(entry?.redo)
   const total = queue.length
   const isIntro = current?.type === 'intro'
+  const isExam = module === 'exam'
   const answeredCount = answers.length
 
   // Stop any audio when the runner leaves the screen.
@@ -96,20 +97,26 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
       const payload = data.data ?? data
       setResult(payload)
       setXp((v) => v + (payload.points_awarded || 0))
-      setAnswers((prev) => [
-        ...prev.filter((a) => a.exercise_id !== current.id),
-        {
-          exercise_id: current.id,
-          ordinal: current.ordinal,
-          type: current.type,
-          prompt: current.prompt,
-          response,
-          is_correct: Boolean(payload.is_correct),
-          points_awarded: payload.points_awarded || 0,
-          correct_answer: payload.correct_answer,
-          explanation: payload.explanation,
-        },
-      ])
+      setAnswers((prev) => {
+        const previous = prev.find((a) => a.exercise_id === current.id)
+        const everWrong =
+          payload.ever_wrong ?? (Boolean(previous?.ever_wrong) || !payload.is_correct)
+        return [
+          ...prev.filter((a) => a.exercise_id !== current.id),
+          {
+            exercise_id: current.id,
+            ordinal: current.ordinal,
+            type: current.type,
+            prompt: current.prompt,
+            response,
+            is_correct: Boolean(payload.is_correct),
+            ever_wrong: Boolean(everWrong),
+            points_awarded: payload.points_awarded || 0,
+            correct_answer: payload.correct_answer,
+            explanation: payload.explanation,
+          },
+        ]
+      })
     } catch (err) {
       toast.error(err.message)
     } finally {
@@ -149,6 +156,13 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
     stopSpeaking()
 
     if (result.is_correct) {
+      if (index + 1 >= total) return finish()
+      return advanceTo(index + 1, queue)
+    }
+
+    // Exam: no retry, no queue — just move to the next task. The wrong task
+    // yields no points and is not counted in the exam score.
+    if (isExam) {
       if (index + 1 >= total) return finish()
       return advanceTo(index + 1, queue)
     }
@@ -230,11 +244,23 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
   const canSubmit = isIntro || Boolean(result) || isResponseComplete(current.type, response)
   const progressValue = isIntro ? index : result ? index + 1 : index
   // The correct answer / explanation appear once the student has failed twice
-  // on this appearance (or, of course, when the answer is correct).
-  const revealAnswer = Boolean(result && (result.is_correct || wrongCount >= 1))
+  // on this appearance (or when the answer is correct). In the exam a wrong
+  // answer only says "Incorrect": no answer reveal, no explanation, no queue.
+  const revealAnswer = Boolean(result && (result.is_correct || (!isExam && wrongCount >= 1)))
   const showAnswerBox = Boolean(
-    result && !result.is_correct && wrongCount >= 1 && result.correct_answer?.display,
+    result &&
+      !result.is_correct &&
+      !isExam &&
+      wrongCount >= 1 &&
+      result.correct_answer?.display,
   )
+  const feedbackTitle = result?.is_correct
+    ? { ru: 'Правильный ответ', en: 'Correct answer', zh: '回答正确' }
+    : isExam
+      ? { ru: 'Неправильно', en: 'Incorrect', zh: '回答错误' }
+      : wrongCount >= 1
+        ? { ru: 'Правильный ответ', en: 'Correct answer', zh: '正确答案' }
+        : { ru: 'Попробуйте ещё раз', en: 'Try again', zh: '请再试一次' }
 
   return (
     <div className="runner">
@@ -251,7 +277,9 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
           <span>
             {Math.min(index + 1, total)} / {total}
           </span>
-          <span title={locale === 'en' ? 'Experience' : 'Опыт'}>⚡ {xp} XP</span>
+          {module !== 'preview' ? (
+            <span title={locale === 'en' ? 'Experience' : 'Опыт'}>⚡ {xp} XP</span>
+          ) : null}
         </div>
         <ProgressBar
           value={progressValue}
@@ -327,9 +355,9 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
             <div className="feedback__title">
               <span>{result.is_correct ? '✓' : '✗'}</span>
               <Bi
-                ru={revealAnswer ? 'Правильный ответ' : 'Попробуйте ещё раз'}
-                en={revealAnswer ? 'Correct answer' : 'Try again'}
-                zh={result.is_correct ? '回答正确' : revealAnswer ? '正确答案' : '请再试一次'}
+                ru={feedbackTitle.ru}
+                en={feedbackTitle.en}
+                zh={feedbackTitle.zh}
                 inline
               />
             </div>
@@ -348,7 +376,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
                 ) : null}
               </div>
             ) : null}
-            {result.is_correct ? (
+            {result.is_correct && result.points_awarded > 0 ? (
               <div className="xs muted">+{result.points_awarded} XP</div>
             ) : null}
           </div>

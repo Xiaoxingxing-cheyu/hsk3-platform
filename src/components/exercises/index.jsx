@@ -401,7 +401,9 @@ export function MatchExercise({ exercise, response, onChange, disabled, result }
   const left = useMemo(() => options.filter((o) => o.side === 'left'), [options])
   const right = useMemo(() => options.filter((o) => o.side === 'right'), [options])
 
-  const [activeLeft, setActiveLeft] = useState(null)
+  // A selection can start on either side. Clicking a selected item again
+  // deselects it; clicking a paired item (either side) unpairs it.
+  const [active, setActive] = useState(null)
   const pairs = response?.pairs || []
   const map = useMemo(() => {
     const m = {}
@@ -410,22 +412,54 @@ export function MatchExercise({ exercise, response, onChange, disabled, result }
   }, [pairs])
 
   const rightUsed = new Set(pairs.map((p) => p.right))
+  const rightOwner = useMemo(() => {
+    const m = {}
+    for (const p of pairs) m[p.right] = p.left
+    return m
+  }, [pairs])
   const keyMap = result?.correct_answer?.map || null
 
-  function pickLeft(id) {
-    if (disabled || map[id]) return
-    setActiveLeft((prev) => (prev === id ? null : id))
+  function pair(leftId, rightId) {
+    if (!leftId || !rightId || map[leftId] || rightUsed.has(rightId)) return
+    onChange({ pairs: [...pairs, { left: leftId, right: rightId }] })
+    setActive(null)
   }
 
-  function pickRight(id) {
-    if (disabled || rightUsed.has(id) || !activeLeft) return
-    onChange({ pairs: [...pairs, { left: activeLeft, right: id }] })
-    setActiveLeft(null)
-  }
-
-  function unpair(leftId) {
+  function clickLeft(id) {
     if (disabled) return
-    onChange({ pairs: pairs.filter((p) => p.left !== leftId) })
+    if (map[id]) {
+      onChange({ pairs: pairs.filter((p) => p.left !== id) })
+      setActive(null)
+      return
+    }
+    if (active?.side === 'left' && active.id === id) {
+      setActive(null)
+      return
+    }
+    if (active?.side === 'right') {
+      pair(id, active.id)
+      return
+    }
+    setActive({ side: 'left', id })
+  }
+
+  function clickRight(id) {
+    if (disabled) return
+    if (rightUsed.has(id)) {
+      const leftId = rightOwner[id]
+      onChange({ pairs: pairs.filter((p) => p.right !== id) })
+      setActive(null)
+      return
+    }
+    if (active?.side === 'right' && active.id === id) {
+      setActive(null)
+      return
+    }
+    if (active?.side === 'left') {
+      pair(active.id, id)
+      return
+    }
+    setActive({ side: 'right', id })
   }
 
   function pairState(leftId) {
@@ -446,7 +480,7 @@ export function MatchExercise({ exercise, response, onChange, disabled, result }
           const state = pairState(item.id)
           const cls = [
             'option',
-            activeLeft === item.id ? 'is-selected' : '',
+            active?.side === 'left' && active.id === item.id ? 'is-selected' : '',
             state === 'ok' ? 'is-correct' : '',
             state === 'bad' ? 'is-wrong' : '',
             chosen ? 'is-selected' : '',
@@ -458,9 +492,15 @@ export function MatchExercise({ exercise, response, onChange, disabled, result }
               key={item.id}
               type="button"
               className={cls}
-              disabled={disabled || Boolean(chosen)}
-              onClick={() => (chosen ? unpair(item.id) : pickLeft(item.id))}
-              title={chosen ? 'Нажмите, чтобы отменить / 点击取消' : undefined}
+              disabled={disabled}
+              onClick={() => clickLeft(item.id)}
+              title={
+                chosen
+                  ? locale === 'en'
+                    ? 'Click to undo the pair'
+                    : 'Нажмите, чтобы отменить пару'
+                  : undefined
+              }
             >
               <span className="option__body">
                 <span className="option__hanzi hanzi">{optionLabel(item, locale)}</span>
@@ -482,9 +522,16 @@ export function MatchExercise({ exercise, response, onChange, disabled, result }
             <button
               key={item.id}
               type="button"
-              className={`option ${used ? 'is-selected' : ''}`}
-              disabled={disabled || used}
-              onClick={() => pickRight(item.id)}
+              className={`option ${used || (active?.side === 'right' && active.id === item.id) ? 'is-selected' : ''}`}
+              disabled={disabled}
+              onClick={() => clickRight(item.id)}
+              title={
+                used
+                  ? locale === 'en'
+                    ? 'Click to undo the pair'
+                    : 'Нажмите, чтобы отменить пару'
+                  : undefined
+              }
             >
               <span className="option__body">
                 <span>{optionLabel(item, locale)}</span>
@@ -497,7 +544,11 @@ export function MatchExercise({ exercise, response, onChange, disabled, result }
 
       {pairs.length > 0 && !disabled ? (
         <div className="xs muted" style={{ gridColumn: '1 / -1' }}>
-          <Bi ru="Нажмите на слово слева, чтобы отменить пару." zh="点击左侧词语可取消配对。" inline />
+          <Bi
+            ru="Нажмите на слово с любой стороны, чтобы отменить пару."
+            zh="点击任意一侧的词语可取消配对。"
+            inline
+          />
         </div>
       ) : null}
     </div>

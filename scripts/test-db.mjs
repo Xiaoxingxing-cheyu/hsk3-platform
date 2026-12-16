@@ -465,6 +465,146 @@ async function main() {
   )
   check('учебные события записаны', event.c >= 2, `events=${event.c}`)
 
+  // ---- per-module scoring rules (preview / review / exam) -------------
+  const ruleLesson = await one(
+    `insert into lessons (course_id, ordinal, title_ru, title_zh, is_published)
+     values ($1, 2, 'Правила', '规则', true) returning id`,
+    [course.id],
+  )
+  async function addRuleExercises(module, count) {
+    const ids = []
+    for (let i = 1; i <= count; i++) {
+      const ex = await one(
+        `insert into exercises (lesson_id, module, ordinal, type, prompt, options, points)
+         values ($1, $2, $3, 'choice', '{"ru":"x","zh":""}'::jsonb, '[]'::jsonb, 10)
+         returning id`,
+        [ruleLesson.id, module, i],
+      )
+      ids.push(ex.id)
+    }
+    return ids
+  }
+  async function addRuleAttempt(module) {
+    const started = await asService(() =>
+      one(`select app_start_attempt($1, $2, $3, 'device-aaaaaaaa-1') as r`, [
+        student,
+        ruleLesson.id,
+        module,
+      ]),
+    )
+    return started.r.attempt_id
+  }
+  async function addRuleAnswer(attemptId, exerciseId, { correct, everWrong, points }) {
+    await db.query(
+      `insert into exercise_answers
+         (attempt_id, exercise_id, student_id, submitted_answer, is_correct, ever_wrong, points_awarded)
+       values ($1, $2, $3, '{}'::jsonb, $4, $5, $6)`,
+      [attemptId, exerciseId, student, correct, Boolean(everWrong), points ?? 0],
+    )
+  }
+  async function finalizeRuleAttempt(attemptId) {
+    const done = await asService(() =>
+      one(`select app_finalize_attempt($1) as r`, [attemptId]),
+    )
+    return done.r
+  }
+  async function ruleProgress(module) {
+    return one(
+      `select status, completion_pct, xp_earned, best_score from lesson_progress
+       where student_id = $1 and lesson_id = $2 and module = $3`,
+      [student, ruleLesson.id, module],
+    )
+  }
+
+  // Preview: not completed until every final answer is correct, and unscored.
+  const previewRuleEx = await addRuleExercises('preview', 2)
+  const xpBeforePreview = (await one(`select xp_total from profiles where id = $1`, [student])).xp_total
+  const previewFailAttempt = await addRuleAttempt('preview')
+  await addRuleAnswer(previewFailAttempt, previewRuleEx[0], { correct: true })
+  await addRuleAnswer(previewFailAttempt, previewRuleEx[1], { correct: false, everWrong: true })
+  const previewFail = await finalizeRuleAttempt(previewFailAttempt)
+  const previewFailProgress = await ruleProgress('preview')
+  check(
+    'предпросмотр: с неверным ответом модуль не завершён',
+    previewFail?.ok === true &&
+      previewFailProgress?.status !== 'completed' &&
+      previewFailProgress?.xp_earned === 0,
+    `status=${previewFailProgress?.status} xp=${previewFailProgress?.xp_earned}`,
+  )
+
+  const previewOkAttempt = await addRuleAttempt('preview')
+  await addRuleAnswer(previewOkAttempt, previewRuleEx[0], { correct: true, everWrong: true })
+  await addRuleAnswer(previewOkAttempt, previewRuleEx[1], { correct: true })
+  const previewOk = await finalizeRuleAttempt(previewOkAttempt)
+  const previewOkProgress = await ruleProgress('preview')
+  const xpAfterPreview = (await one(`select xp_total from profiles where id = $1`, [student])).xp_total
+  check(
+    'предпросмотр: завершён только когда все ответы в итоге верны, XP=0',
+    previewOk?.ok === true &&
+      previewOkProgress?.status === 'completed' &&
+      previewOkProgress?.xp_earned === 0 &&
+      xpAfterPreview === xpBeforePreview,
+    `status=${previewOkProgress?.status} xp=${previewOkProgress?.xp_earned} profile_xp=${xpAfterPreview}`,
+  )
+
+  // Review: a question that was ever wrong is never counted; pass is > 80.
+  const reviewRuleEx = await addRuleExercises('review', 5)
+  const reviewLowAttempt = await addRuleAttempt('review')
+  for (let i = 0; i < 5; i++) {
+    await addRuleAnswer(reviewLowAttempt, reviewRuleEx[i], {
+      // 4 first-try correct + 1 corrected: is_correct=true but ever_wrong=true
+      correct: true,
+      everWrong: i === 4,
+      points: i === 4 ? 0 : 10,
+    })
+  }
+  const reviewLow = await finalizeRuleAttempt(reviewLowAttempt)
+  const reviewLowProgress = await ruleProgress('review')
+  check(
+    'повторение: исправленная ошибка не засчитывается (4/5 = 80, не пройдено)',
+    reviewLow?.ok === true &&
+      reviewLow?.score_pct === 80 &&
+      reviewLow?.correct_count === 4 &&
+      reviewLowProgress?.status === 'in_progress' &&
+      reviewLow?.xp_earned === 40,
+    `score=${reviewLow?.score_pct} correct=${reviewLow?.correct_count} status=${reviewLowProgress?.status} xp=${reviewLow?.xp_earned}`,
+  )
+
+  const reviewPassAttempt = await addRuleAttempt('review')
+  for (let i = 0; i < 5; i++) {
+    await addRuleAnswer(reviewPassAttempt, reviewRuleEx[i], { correct: true, points: 10 })
+  }
+  const reviewPass = await finalizeRuleAttempt(reviewPassAttempt)
+  const reviewPassProgress = await ruleProgress('review')
+  check(
+    'повторение: 5/5 = 100 > 80, модуль пройден',
+    reviewPass?.ok === true &&
+      reviewPass?.score_pct === 100 &&
+      reviewPassProgress?.status === 'completed',
+    `score=${reviewPass?.score_pct} status=${reviewPassProgress?.status}`,
+  )
+
+  // Exam: a wrong (or ever-wrong) question contributes no points/score.
+  const examRuleEx = await addRuleExercises('exam', 4)
+  const examRuleAttempt = await addRuleAttempt('exam')
+  await addRuleAnswer(examRuleAttempt, examRuleEx[0], { correct: true, points: 10 })
+  await addRuleAnswer(examRuleAttempt, examRuleEx[1], { correct: true, points: 10 })
+  await addRuleAnswer(examRuleAttempt, examRuleEx[2], { correct: false, everWrong: true, points: 0 })
+  await addRuleAnswer(examRuleAttempt, examRuleEx[3], {
+    correct: true,
+    everWrong: true,
+    points: 0,
+  })
+  const examRule = await finalizeRuleAttempt(examRuleAttempt)
+  check(
+    'тест: ошибочный/переделанный вопрос не засчитан (2/4 = 50, XP=20)',
+    examRule?.ok === true &&
+      examRule?.score_pct === 50 &&
+      examRule?.correct_count === 2 &&
+      examRule?.xp_earned === 20,
+    `score=${examRule?.score_pct} correct=${examRule?.correct_count} xp=${examRule?.xp_earned}`,
+  )
+
   // ---- device reset by owner teacher --------------------------------
   const reset = await asService(() =>
     one(`select app_reset_student_devices($1, $2) as r`, [student, teacherA]),

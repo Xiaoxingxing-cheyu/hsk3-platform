@@ -146,6 +146,22 @@ Deno.serve(async (req) => {
 
       const graded = gradeAnswer(exercise as ExerciseRow, key, body.response ?? {}, locale)
 
+      // Existing row (when the student retries the same task) remembers that
+      // the task was already wrong at least once. Such a task never scores in
+      // review/exam. Preview is unscored altogether.
+      const { data: existingAnswer } = await admin
+        .from('exercise_answers')
+        .select('ever_wrong')
+        .eq('attempt_id', attemptId)
+        .eq('exercise_id', exerciseId)
+        .maybeSingle()
+      const everWrongBefore = existingAnswer?.ever_wrong === true
+      const everWrong = everWrongBefore || !graded.isCorrect
+      const pointsAwarded =
+        graded.isCorrect && attempt.module !== 'preview' && !everWrongBefore
+          ? graded.pointsAwarded
+          : 0
+
       const { error: upsertError } = await admin.from('exercise_answers').upsert(
         {
           attempt_id: attemptId,
@@ -153,7 +169,8 @@ Deno.serve(async (req) => {
           student_id: caller.user.id,
           submitted_answer: body.response ?? {},
           is_correct: graded.isCorrect,
-          points_awarded: graded.pointsAwarded,
+          ever_wrong: everWrong,
+          points_awarded: pointsAwarded,
           feedback: {
             correct_answer: graded.correctAnswer,
             explanation: graded.explanation,
@@ -177,7 +194,8 @@ Deno.serve(async (req) => {
       return ok(req, {
         exercise_id: exerciseId,
         is_correct: graded.isCorrect,
-        points_awarded: graded.pointsAwarded,
+        ever_wrong: everWrong,
+        points_awarded: pointsAwarded,
         max_points: exercise.points,
         correct_answer: graded.correctAnswer,
         explanation: graded.explanation,

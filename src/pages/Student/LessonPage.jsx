@@ -89,21 +89,23 @@ export function LessonPage() {
     return acc
   }, {})
 
-  // Unlock order: pre-study -> review -> lesson test. A module counts as
-  // finished when its progress row has status = completed.
+  // Unlock order: pre-study (all answers correct) -> review (score above 80)
+  // -> lesson test.
   const previewDone = byModule.preview?.status === 'completed'
-  const reviewDone = byModule.review?.status === 'completed'
+  const reviewRow = byModule.review
+  const reviewPassed =
+    reviewRow?.status === 'completed' && Number(reviewRow?.best_score ?? 0) > 80
 
   const previewLockMsg = locale === 'en'
     ? 'Please complete the pre-study first / 请先完成课前预习'
     : 'Сначала завершите предварительное изучение / 请先完成课前预习'
-  const reviewLockMsg = locale === 'en'
-    ? 'Please complete the review first / 请先完成课后复习'
-    : 'Сначала завершите повторение / 请先完成课后复习'
+  const reviewScoreLockMsg = locale === 'en'
+    ? 'Please raise your Review score above 80! / 请将课后复习模块的分数提高到80分以上哦！'
+    : 'Пожалуйста, поднимите балл за повторение выше 80! / 请将课后复习模块的分数提高到80分以上哦！'
   const examEmpty = counts.exam === 0
-  const examLocked = !reviewDone || examEmpty
-  const examLockMsg = !reviewDone
-    ? reviewLockMsg
+  const examLocked = !reviewPassed || examEmpty
+  const examLockMsg = !reviewPassed
+    ? reviewScoreLockMsg
     : locale === 'en'
       ? 'There are no test tasks yet / 测试暂无题目'
       : 'В тесте пока нет заданий / 测试暂无题目'
@@ -181,13 +183,11 @@ export function LessonPage() {
                   )}
                 </span>
                 <span>
-                  {gated
+                  {gated || m.key === 'video' || m.key === 'preview'
                     ? '—'
-                    : m.key === 'video'
-                      ? '—'
-                      : done
-                        ? formatPercent(st?.best_score ?? pct)
-                        : `${pct}%`}
+                    : done
+                      ? formatPercent(st?.best_score ?? pct)
+                      : `${pct}%`}
                 </span>
               </div>
             </>
@@ -284,7 +284,19 @@ export function LessonPage() {
                   />
                 </span>
                 <span className="small muted">
-                  {st ? `${st.completion_pct}%` : <Bi ru="не начато" zh="未开始" inline />}
+                  {st ? (
+                    m === 'preview' ? (
+                      st.status === 'completed' ? (
+                        '✓'
+                      ) : (
+                        '—'
+                      )
+                    ) : (
+                      `${st.completion_pct}%`
+                    )
+                  ) : (
+                    <Bi ru="не начато" zh="未开始" inline />
+                  )}
                 </span>
               </div>
             )

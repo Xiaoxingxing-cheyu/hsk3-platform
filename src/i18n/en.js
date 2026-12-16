@@ -10,6 +10,9 @@
  * `npm run i18n:check` verifies coverage.
  */
 export default {
+  'Нажмите на слово с любой стороны, чтобы отменить пару.':
+    'Tap a word on either side to undo the pair.',
+  'Не засчитано': 'Not scored',
   'Выйти из занятия?': 'Leave the lesson?',
   'Изменить студента': 'Edit student',
   'Ответы студента': 'Student answers',
@@ -130,7 +133,6 @@ export default {
   'Мои курсы': 'My courses',
   'Мои результаты': 'My results',
   'Нажимайте на слова ниже…': 'Tap the words below…',
-  'Нажмите на слово слева, чтобы отменить пару.': 'Tap a word on the left to undo the pair.',
   Назад: 'Back',
   'Назначение курсов': 'Course assignment',
   'Настройка подключения': 'Connection setup',

@@ -251,8 +251,8 @@ async function main() {
       body: { action: 'finalize', attempt_id: attemptId, lesson_id: lessonId, module: 'preview' },
     })
     check(
-      'finalize: 100% и XP начислены',
-      finalized.data?.score_pct === 100 && (finalized.data?.xp_earned ?? 0) > 0,
+      'finalize: 100% (предпросмотр без баллов, XP=0)',
+      finalized.data?.score_pct === 100 && finalized.data?.xp_earned === 0,
       `score=${finalized.data?.score_pct}% xp=${finalized.data?.xp_earned}`,
     )
 
@@ -340,6 +340,53 @@ async function main() {
         !ruGrade.error && ruGrade.data?.is_correct === true,
         ruGrade.error?.message ?? `answer="${ruText}"`,
       )
+
+      // A review question answered wrong once never scores again, even after
+      // it is corrected in the retry queue.
+      const reviewChoice = (reviewRows ?? []).find((e) => e.type === 'choice')
+      if (reviewChoice) {
+        const { data: choiceKey } = await admin
+          .from('exercise_keys')
+          .select('answer')
+          .eq('exercise_id', reviewChoice.id)
+          .maybeSingle()
+        const wrongChoice = await student.functions.invoke('submit-exam', {
+          body: {
+            action: 'grade',
+            attempt_id: reviewAttemptId,
+            lesson_id: lessonId,
+            module: 'review',
+            exercise_id: reviewChoice.id,
+            response: { option_id: '__wrong__' },
+            locale: 'en',
+          },
+        })
+        check(
+          'повторение: ошибка фиксируется (ever_wrong), баллов нет',
+          wrongChoice.data?.is_correct === false &&
+            wrongChoice.data?.ever_wrong === true &&
+            wrongChoice.data?.points_awarded === 0,
+          JSON.stringify(wrongChoice.data ?? wrongChoice.error),
+        )
+        const fixedChoice = await student.functions.invoke('submit-exam', {
+          body: {
+            action: 'grade',
+            attempt_id: reviewAttemptId,
+            lesson_id: lessonId,
+            module: 'review',
+            exercise_id: reviewChoice.id,
+            response: correctResponse(reviewChoice, choiceKey),
+            locale: 'en',
+          },
+        })
+        check(
+          'повторение: переделанный вопрос верный, но 0 баллов',
+          fixedChoice.data?.is_correct === true &&
+            fixedChoice.data?.ever_wrong === true &&
+            fixedChoice.data?.points_awarded === 0,
+          JSON.stringify(fixedChoice.data ?? fixedChoice.error),
+        )
+      }
 
       // Close the review attempt so no dangling in-progress rows remain.
       await student.functions.invoke('submit-exam', {
