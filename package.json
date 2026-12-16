@@ -8,6 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 4173",
+    "local": "node scripts/local-preview.mjs",
+    "local:reset": "node scripts/local-qa.mjs reset",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:db": "node scripts/test-db.mjs",
