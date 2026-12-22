@@ -8,6 +8,8 @@
 **Живой сайт / 线上地址:** <https://hsk3-platform.netlify.app>
 **Репозиторий / 代码仓库:** <https://github.com/Xiaoxingxing-cheyu/hsk3-platform>
 
+**项目总结（可编辑 Markdown）/ 项目总览:** [PROJECT_SUMMARY.md](PROJECT_SUMMARY.md) — 全部功能、账号密码、当前进度、待验收/待发布/待开发，以及代码与数据库链接。每次保存项目进度时同步更新。
+
 Два входа с одним набором заданий / 两个入口，同一套题目:
 
 | Трек / 语言轨 | Ссылка / 链接 |
