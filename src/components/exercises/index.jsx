@@ -699,7 +699,7 @@ export function MatchExercise({ exercise, response, onChange, disabled, result, 
                 />
               ) : null}
               <span className="option__body">
-                <span className="option__hanzi hanzi">{optionLabel(item, locale)}</span>
+                <span className={item.image ? 'option__sub' : 'option__hanzi hanzi'}>{optionLabel(item, locale)}</span>
                 {item.pinyin ? <span className="option__sub pinyin">{item.pinyin}</span> : null}
               </span>
               {chosen ? <span className="option__sub">🔗</span> : null}
