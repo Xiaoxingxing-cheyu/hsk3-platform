@@ -1837,24 +1837,24 @@
               "en": "Say it aloud.",
               "zh": "请大声朗读。",
               "skill": "speaking",
-              "say": "您",
-              "pinyin": "nín",
+              "say": "老师，您好",
+              "pinyin": "lǎoshī, nín hǎo",
               "translation": {
-                "ru": "Вы (вежливо)",
-                "en": "you (polite)",
-                "zh": "您"
+                "ru": "Здравствуйте, учитель!",
+                "en": "Hello, teacher!",
+                "zh": "老师，您好"
               }
             },
             "options": [],
             "media": {},
             "answer": {
-              "target": "您",
-              "min_similarity": 0.8
+              "target": "老师，您好",
+              "min_similarity": 0.7
             },
             "explanation": {
-              "ru": "nín",
-              "en": "nín",
-              "zh": "nín"
+              "ru": "lǎoshī, nín hǎo",
+              "en": "lǎoshī, nín hǎo",
+              "zh": "lǎoshī, nín hǎo"
             }
           },
           {
@@ -2005,80 +2005,80 @@
               "en": "Say it aloud.",
               "zh": "请大声朗读。",
               "skill": "speaking",
-              "say": "好",
-              "pinyin": "hǎo",
+              "say": "好，谢谢",
+              "pinyin": "hǎo, xièxie",
               "translation": {
-                "ru": "хороший; хорошо",
-                "en": "good; fine",
-                "zh": "好"
+                "ru": "Хорошо, спасибо!",
+                "en": "Okay, thank you!",
+                "zh": "好，谢谢"
               }
             },
             "options": [],
             "media": {},
             "answer": {
-              "target": "好",
-              "min_similarity": 0.8
-            },
-            "explanation": {
-              "ru": "hǎo",
-              "en": "hǎo",
-              "zh": "hǎo"
-            }
-          },
-          {
-            "type": "speech",
-            "points": 10,
-            "prompt": {
-              "ru": "Произнесите вслух.",
-              "en": "Say it aloud.",
-              "zh": "请大声朗读。",
-              "skill": "speaking",
-              "say": "们",
-              "pinyin": "men",
-              "translation": {
-                "ru": "суффикс множественного числа",
-                "en": "plural suffix",
-                "zh": "们"
-              }
-            },
-            "options": [],
-            "media": {},
-            "answer": {
-              "target": "们",
-              "min_similarity": 0.8
-            },
-            "explanation": {
-              "ru": "men",
-              "en": "men",
-              "zh": "men"
-            }
-          },
-          {
-            "type": "speech",
-            "points": 10,
-            "prompt": {
-              "ru": "Произнесите вслух.",
-              "en": "Say it aloud.",
-              "zh": "请大声朗读。",
-              "skill": "speaking",
-              "say": "老师您好",
-              "pinyin": "lǎoshī nín hǎo",
-              "translation": {
-                "ru": "Здравствуйте, учитель!",
-                "en": "Hello, teacher!",
-                "zh": "老师您好"
-              }
-            },
-            "options": [],
-            "media": {},
-            "answer": {
-              "target": "老师您好",
+              "target": "好，谢谢",
               "min_similarity": 0.7
             },
             "explanation": {
-              "ru": "lǎoshī nín hǎo",
-              "en": "lǎoshī nín hǎo",
-              "zh": "lǎoshī nín hǎo"
+              "ru": "hǎo, xièxie",
+              "en": "hǎo, xièxie",
+              "zh": "hǎo, xièxie"
+            }
+          },
+          {
+            "type": "speech",
+            "points": 10,
+            "prompt": {
+              "ru": "Произнесите вслух.",
+              "en": "Say it aloud.",
+              "zh": "请大声朗读。",
+              "skill": "speaking",
+              "say": "同学们好",
+              "pinyin": "tóngxuémen hǎo",
+              "translation": {
+                "ru": "Здравствуйте, ребята!",
+                "en": "Hello, class!",
+                "zh": "同学们好"
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": {
+              "target": "同学们好",
+              "min_similarity": 0.7
+            },
+            "explanation": {
+              "ru": "tóngxuémen hǎo",
+              "en": "tóngxuémen hǎo",
+              "zh": "tóngxuémen hǎo"
+            }
+          },
+          {
+            "type": "speech",
+            "points": 10,
+            "prompt": {
+              "ru": "Произнесите вслух.",
+              "en": "Say it aloud.",
+              "zh": "请大声朗读。",
+              "skill": "speaking",
+              "say": "大家好",
+              "pinyin": "dàjiā hǎo",
+              "translation": {
+                "ru": "Здравствуйте, все!",
+                "en": "Hello, everyone!",
+                "zh": "大家好"
+              }
+            },
+            "options": [],
+            "media": {},
+            "answer": {
+              "target": "大家好",
+              "min_similarity": 0.7
+            },
+            "explanation": {
+              "ru": "dàjiā hǎo",
+              "en": "dàjiā hǎo",
+              "zh": "dàjiā hǎo"
             }
           },
           {

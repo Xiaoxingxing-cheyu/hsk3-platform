@@ -736,6 +736,7 @@ credits Netlify (каждый production-деплой = 15 credits; 16.12.2026 �
   No continues, Yes exits with no result; expired exam auto-finalizes; RU QA login shows RU+ZH text;
   create-student track=en stored and course assigned.
 - Follow-up 2 (23.12): all leave paths are guarded while a module is active: the runner ✕, the page-header back arrow (passed via `backRequest`), and browser Back (history guard entry + popstate). Both preview/review save dialog and exam exit confirmation use the same modal. Browser check: 11/11 (header back/No+Yes, browser Back/No+Yes repeatedly, exam browser-back timer, header back exam exit).
+- Follow-up 3 (23.12): single-character speech targets 您/们 were unstable in browser recognition. Preview speech targets changed: 您 → 老师，您好; 们 → 同学们好; 好 → 好，谢谢; 老师您好 → 大家好. Regenerated JSON and re-seeded cloud. API grade check: "老师你好" passes for 老师，您好; "同学们" passes for 同学们好; "好谢谢" passes for 好，谢谢; "大家好" passes.
 - Follow-up (23.12): PinyinCard has a separate speaker button on every syllable/character
   (`SpeakButton text={s.hanzi || s.text}`); browser check: on 你好 card three buttons read
   "你好" (word), "你", "好". Both QA accounts were reset after the check.

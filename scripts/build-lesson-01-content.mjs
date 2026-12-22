@@ -524,9 +524,12 @@ preview.push(meaningChoice('老师', 'учитель, преподаватель
 ], 3, { zh: '「老师」是教授知识的人。' }))
 
 const previewSpeechItems = [
-  word('你好'), word('王老师'), word('大家'), word('学生'), word('老师'), word('您'), word('你们'),
-  word('谢谢'), word('不客气'), word('同学'), word('再见'), word('好'), word('们'),
-  { hanzi: '老师您好', pinyin: 'lǎoshī nín hǎo', ru: 'Здравствуйте, учитель!', en: 'Hello, teacher!' },
+  word('你好'), word('王老师'), word('大家'), word('学生'), word('老师'),
+  { hanzi: '老师，您好', pinyin: 'lǎoshī, nín hǎo', ru: 'Здравствуйте, учитель!', en: 'Hello, teacher!' },
+  word('你们'), word('谢谢'), word('不客气'), word('同学'), word('再见'),
+  { hanzi: '好，谢谢', pinyin: 'hǎo, xièxie', ru: 'Хорошо, спасибо!', en: 'Okay, thank you!' },
+  { hanzi: '同学们好', pinyin: 'tóngxuémen hǎo', ru: 'Здравствуйте, ребята!', en: 'Hello, class!' },
+  { hanzi: '大家好', pinyin: 'dàjiā hǎo', ru: 'Здравствуйте, все!', en: 'Hello, everyone!' },
   { hanzi: '同学们，再见', pinyin: 'tóngxuémen, zàijiàn', ru: 'До свидания, ребята!', en: 'Goodbye, class!' },
 ]
 for (const item of previewSpeechItems) preview.push(speechEx(item))
