@@ -1,0 +1,16 @@
+Stroke-order data for Lesson 1 characters
+==========================================
+
+Files in this directory are character data from:
+  https://github.com/chanind/hanzi-writer-data (version 2.0.1)
+and are used with the free/open-source `hanzi-writer` library
+  https://github.com/chanind/hanzi-writer (MIT license).
+
+The Hanzi Writer data is derived from the Make Me a Hanzi project:
+  https://github.com/skishore/makemeahanzi
+Make Me a Hanzi extracted the data from fonts by Arphic Technology, released
+under the Arphic Public License. A copy of that license:
+  https://raw.githubusercontent.com/chanind/hanzi-writer-data/master/ARPHICPL.TXT
+
+No paid service or external API is used: these 18 JSON files are bundled
+locally under public/hanzi-data and loaded by the stroke-order study card.

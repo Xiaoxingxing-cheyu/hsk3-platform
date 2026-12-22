@@ -4,9 +4,10 @@ import { Bi } from '../../components/common/Bi.jsx'
 import { EmptyState, ErrorState, LoadingScreen } from '../../components/common/States.jsx'
 import { useToast } from '../../components/common/Toast.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
-import { getLesson, listExercises } from '../../services/supabase/courses.js'
+import { getCourse, getLesson, listExercises } from '../../services/supabase/courses.js'
 import { listMyProgress } from '../../services/supabase/progress.js'
 import { formatPercent, MODULE_LABELS } from '../../lib/format.js'
+import { isLessonLocked, LESSON_LOCK_MESSAGE } from '../../lib/lessonAccess.js'
 import { useLocale } from '../../i18n/index.jsx'
 
 const MODULES = [
@@ -56,15 +57,18 @@ export function LessonPage() {
   const desc = (m) => (locale === 'en' ? (m.descEn ?? m.descRu) : m.descRu)
   const { data, loading, error, reload } = useAsync(async () => {
     const lesson = await getLesson(lessonId)
-    if (!lesson) return { lesson: null, progress: [], counts: {} }
-    const [progress, preview, review, exam] = await Promise.all([
+    if (!lesson) return { lesson: null, course: null, progress: [], allProgress: [], counts: {} }
+    const [course, progress, preview, review, exam] = await Promise.all([
+      getCourse(lesson.course_id),
       listMyProgress(),
-      listExercises(lessonId, 'preview'),
-      listExercises(lessonId, 'review'),
-      listExercises(lessonId, 'exam'),
+      listExercises(lessonId, 'preview', lesson.course?.level),
+      listExercises(lessonId, 'review', lesson.course?.level),
+      listExercises(lessonId, 'exam', lesson.course?.level),
     ])
     return {
       lesson,
+      course,
+      allProgress: progress,
       progress: progress.filter((p) => p.lesson_id === lessonId),
       counts: { preview: preview.length, review: review.length, exam: exam.length },
     }
@@ -73,7 +77,7 @@ export function LessonPage() {
   if (loading) return <LoadingScreen ru="Загружаем урок…" zh="正在加载课程…" />
   if (error) return <ErrorState message={error.message} onRetry={reload} />
 
-  const { lesson, progress, counts } = data
+  const { lesson, course, progress, counts, allProgress } = data
   if (!lesson) {
     return (
       <EmptyState emoji="🔒" ru="Урок недоступен" zh="无法访问该课程">
@@ -81,6 +85,26 @@ export function LessonPage() {
           <Bi ru="Возможно, курс не назначен или урок скрыт." zh="课程可能未分配或内容未发布。" />
         </p>
       </EmptyState>
+    )
+  }
+
+  if (isLessonLocked(lesson, course?.lessons ?? [], allProgress ?? progress)) {
+    return (
+      <div>
+        <Link to={`/student/courses/${lesson.course_id}`} className="small">
+          ← <Bi ru="К курсу" zh="返回课程" inline />
+        </Link>
+        <EmptyState
+          emoji="🔒"
+          ru={LESSON_LOCK_MESSAGE.ru}
+          en={LESSON_LOCK_MESSAGE.en}
+          zh={LESSON_LOCK_MESSAGE.zh}
+        >
+          <Link className="btn btn--ghost btn--sm" to={`/student/courses/${lesson.course_id}`}>
+            <Bi ru="К курсу" zh="返回课程" />
+          </Link>
+        </EmptyState>
+      </div>
     )
   }
 

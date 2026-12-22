@@ -15,6 +15,8 @@ const action = (process.argv[2] || 'reset').toLowerCase()
 const username = process.env.QA_USERNAME || 'qa_local'
 const password = process.env.QA_PASSWORD || 'QAlocal2026!'
 const courseCode = process.env.QA_COURSE || 'new-hsk1'
+const track = process.env.QA_TRACK === 'ru' ? 'ru' : 'en'
+const displayName = process.env.QA_NAME || (track === 'ru' ? 'QA RU' : 'QA Local')
 
 const url = process.env.VITE_SUPABASE_URL
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -55,7 +57,7 @@ if (!profile) {
     email: `${username}@hsk3.local`,
     password,
     email_confirm: true,
-    user_metadata: { username, role: 'student', teacher_id: teacher.id, display_name: 'QA Local' },
+    user_metadata: { username, role: 'student', teacher_id: teacher.id, display_name: displayName, locale: track },
   })
   if (created.error) {
     console.error('✗ Не удалось создать QA-ученика:', created.error.message)
@@ -68,6 +70,12 @@ if (!profile) {
 }
 
 const studentId = profile.id
+const { error: trackError } = await admin
+  .from('profiles')
+  .update({ locale: track, display_name: displayName })
+  .eq('id', studentId)
+if (trackError) console.warn('! Не удалось установить трек:', trackError.message)
+
 const { data: assigned } = await admin
   .from('student_courses')
   .select('id')
@@ -104,5 +112,6 @@ console.log('\nQA-ученик для локальных тестов:')
 console.log(`  логин:    ${username}`)
 console.log(`  пароль:   ${password}`)
 console.log(`  курс:     ${courseCode}`)
-console.log('  вход:     /ru/login или /en/login (локальный предпросмотр или прод)')
-console.log('  сброс:    npm run local:reset (или reset-test-student.bat)')
+console.log(`  трек:     ${track} (аккаунт может войти только через /${track}/login)`)
+console.log(`  вход:     /${track}/login (локальный предпросмотр или прод)`)
+console.log('  сброс:    npm run local:reset (QA_TRACK=ru QA_USERNAME=qa_ru для RU)')

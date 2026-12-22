@@ -605,6 +605,64 @@ async function main() {
     `score=${examRule?.score_pct} correct=${examRule?.correct_count} xp=${examRule?.xp_earned}`,
   )
 
+  // Exam pass mark is now 80 (not 70): 75 stays in progress, 100 completes.
+  const exam75Attempt = await addRuleAttempt('exam')
+  await addRuleAnswer(exam75Attempt, examRuleEx[0], { correct: true, points: 10 })
+  await addRuleAnswer(exam75Attempt, examRuleEx[1], { correct: true, points: 10 })
+  await addRuleAnswer(exam75Attempt, examRuleEx[2], { correct: true, points: 10 })
+  await addRuleAnswer(exam75Attempt, examRuleEx[3], { correct: false, everWrong: true, points: 0 })
+  const exam75 = await finalizeRuleAttempt(exam75Attempt)
+  const exam75Progress = await ruleProgress('exam')
+  check(
+    'тест: 75 баллов недостаточно для следующего урока',
+    exam75?.score_pct === 75 && exam75Progress?.status === 'in_progress',
+    `score=${exam75?.score_pct} status=${exam75Progress?.status}`,
+  )
+  const exam100Attempt = await addRuleAttempt('exam')
+  for (let i = 0; i < 4; i++) {
+    await addRuleAnswer(exam100Attempt, examRuleEx[i], { correct: true, points: 10 })
+  }
+  const exam100 = await finalizeRuleAttempt(exam100Attempt)
+  const exam100Progress = await ruleProgress('exam')
+  check(
+    'тест: 100 баллов — порог 80 пройден, следующий урок открыт',
+    exam100?.score_pct === 100 && exam100Progress?.status === 'completed',
+    `score=${exam100?.score_pct} status=${exam100Progress?.status}`,
+  )
+
+  // Study cards never contribute to answered/correct totals even if an API
+  // client tries to submit an answer for them.
+  const studyPreview = await one(
+    `insert into exercises (lesson_id, module, ordinal, type, prompt, options, media, points)
+     values ($1, 'preview', 3, 'stroke', '{}'::jsonb, '[]'::jsonb, '{}'::jsonb, 10)
+     returning id`,
+    [ruleLesson.id],
+  )
+  const previewWithCardStart = await asService(() =>
+    one(`select app_start_attempt($1, $2, 'preview', 'device-aaaaaaaa-1') as r`, [
+      student,
+      ruleLesson.id,
+    ]),
+  )
+  check(
+    'новая карточка笔顺 не входит в количество оцениваемых заданий',
+    previewWithCardStart?.r?.total_questions === 2,
+    `total=${previewWithCardStart?.r?.total_questions}`,
+  )
+  const previewWithCardAttempt = previewWithCardStart.r.attempt_id
+  await addRuleAnswer(previewWithCardAttempt, previewRuleEx[0], { correct: true, points: 0 })
+  await addRuleAnswer(previewWithCardAttempt, previewRuleEx[1], { correct: true, points: 0 })
+  await addRuleAnswer(previewWithCardAttempt, studyPreview.id, { correct: true, points: 10 })
+  const previewWithCard = await finalizeRuleAttempt(previewWithCardAttempt)
+  check(
+    'ответ на учебную карточку не завышает итог (2/2 = 100)',
+    previewWithCard?.score_pct === 100 &&
+      previewWithCard?.total_questions === 2 &&
+      previewWithCard?.correct_count === 2 &&
+      previewWithCard?.answered_count === 2,
+    `score=${previewWithCard?.score_pct} total=${previewWithCard?.total_questions} correct=${previewWithCard?.correct_count} answered=${previewWithCard?.answered_count}`,
+  )
+
   // ---- device reset by owner teacher --------------------------------
   const reset = await asService(() =>
     one(`select app_reset_student_devices($1, $2) as r`, [student, teacherA]),

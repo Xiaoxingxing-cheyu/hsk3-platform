@@ -7,6 +7,7 @@
  * calling the API directly.
  */
 import { requireSupabaseClient } from './client.js'
+import { pinyinVisibleForLevel } from '../../lib/lessonAccess.js'
 
 function fail(context, error) {
   // eslint-disable-next-line no-console
@@ -88,7 +89,7 @@ export async function getLesson(lessonId) {
  * `exercise_keys` is a separate, completely protected table: it has RLS
  * enabled and no policy, so `authenticated` cannot read it at all.
  */
-export async function listExercises(lessonId, module) {
+export async function listExercises(lessonId, module, courseLevel = null) {
   const supabase = requireSupabaseClient()
   const { data, error } = await supabase
     .from('exercises')
@@ -99,5 +100,10 @@ export async function listExercises(lessonId, module) {
     .order('ordinal', { ascending: true })
 
   if (error) fail('listExercises', error)
+  // The pinyin-composition card belongs to the HSK 1/2 pronunciation stage.
+  // HSK 3+ links must not show this module. Other skill content is unaffected.
+  if (!pinyinVisibleForLevel(courseLevel)) {
+    return (data || []).filter((exercise) => exercise.type !== 'pinyin')
+  }
   return data || []
 }

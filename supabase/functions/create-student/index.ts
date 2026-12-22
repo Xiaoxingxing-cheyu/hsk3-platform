@@ -65,6 +65,7 @@ Deno.serve(async (req) => {
   const username = String(body.username ?? '').trim().toLowerCase()
   const password = String(body.password ?? '')
   const displayName = body.display_name ? String(body.display_name).trim().slice(0, 120) : null
+  const track = body.track === 'en' ? 'en' : 'ru'
   const courseIds: string[] = Array.isArray(body.course_ids) ? body.course_ids.map(String) : []
 
   if (!USERNAME_RE.test(username)) {
@@ -100,6 +101,7 @@ Deno.serve(async (req) => {
       role: 'student',
       teacher_id: caller.user.id,
       display_name: displayName ?? username,
+      locale: track,
     },
   })
 
@@ -113,6 +115,17 @@ Deno.serve(async (req) => {
   }
 
   const studentId = created.user.id
+
+  // The account is permanently tied to one learning track. The trigger creates
+  // a profile with the default locale, so apply the selected track explicitly.
+  const { error: trackError } = await admin
+    .from('profiles')
+    .update({ locale: track })
+    .eq('id', studentId)
+  if (trackError) {
+    console.error('could not set student track', trackError)
+    return fail(req, 'TRACK_UPDATE_FAILED', trackError.message, 500)
+  }
 
   // Assign initial courses (validated to exist and be published).
   if (courseIds.length > 0) {
@@ -140,6 +153,7 @@ Deno.serve(async (req) => {
       id: studentId,
       username,
       display_name: displayName ?? username,
+      track,
       assigned_courses: courseIds.length,
     },
   })

@@ -54,6 +54,32 @@ Deno.serve(async (req) => {
   }
 
   const admin = adminClient()
+  const locale = body.locale === 'en' ? 'en' : body.locale === 'ru' ? 'ru' : null
+
+  // A student belongs to exactly one entry track. Reject the wrong link
+  // BEFORE touching device bindings, and report it as "user not found".
+  if (action !== 'logout' && caller.role === 'student') {
+    const { data: account, error: accountError } = await admin
+      .from('profiles')
+      .select('locale')
+      .eq('id', caller.user.id)
+      .maybeSingle()
+    if (accountError) {
+      console.error('could not load profile track', accountError)
+      return fail(req, 'PROFILE_LOAD_FAILED', accountError.message, 500)
+    }
+    if (!account || locale !== account.locale) {
+      return fail(
+        req,
+        'USER_NOT_FOUND',
+        locale === 'en'
+          ? 'User does not exist / 用户不存在'
+          : 'Пользователь не существует / 用户不存在',
+        404,
+      )
+    }
+  }
+
   const { data, error } = await admin.rpc('app_register_device', {
     p_user_id: caller.user.id,
     p_device_id: deviceId,
@@ -85,17 +111,6 @@ Deno.serve(async (req) => {
       return fail(req, 'PROFILE_NOT_FOUND', 'Профиль не найден / 未找到用户资料', 404)
     }
     return fail(req, 'DEVICE_REJECTED', 'Устройство отклонено / 设备被拒绝', 403, data ?? {})
-  }
-
-  // Remember which entry link the learner uses (informational, shown to the
-  // teacher). Accounts are shared: the same student can open the other track.
-  const locale = body.locale === 'en' ? 'en' : body.locale === 'ru' ? 'ru' : null
-  if (locale && action !== 'logout') {
-    const { error: localeError } = await admin
-      .from('profiles')
-      .update({ locale })
-      .eq('id', caller.user.id)
-    if (localeError) console.error('could not store locale', localeError)
   }
 
   return ok(req, {

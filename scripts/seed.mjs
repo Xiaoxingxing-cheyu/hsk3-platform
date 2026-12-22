@@ -78,7 +78,7 @@ function validateLessonFile(data, file) {
       if (!Array.isArray(list)) throw new Error(`${file}: modules.${module} должен быть массивом`)
       for (const [i, ex] of list.entries()) {
         if (!ex.type) throw new Error(`${file}: ${module}[${i}] без type`)
-        if (ex.type !== 'intro' && !ex.answer) {
+        if (!['intro', 'stroke', 'pinyin', 'dictation'].includes(ex.type) && !ex.answer) {
           throw new Error(`${file}: ${module}[${i}] (${ex.type}) без answer`)
         }
       }
@@ -151,7 +151,16 @@ async function upsertVideo(lessonId, video) {
 }
 
 async function upsertExercises(lessonId, module, list) {
-  if (list.length === 0) return 0
+  if (list.length === 0) {
+    const { error } = await supabase
+      .from('exercises')
+      .update({ is_active: false })
+      .eq('lesson_id', lessonId)
+      .eq('module', module)
+      .eq('is_active', true)
+    if (error) throw new Error(`exercises deactivate empty ${module}: ${error.message}`)
+    return 0
+  }
 
   const rows = list.map((ex, index) => ({
     lesson_id: lessonId,

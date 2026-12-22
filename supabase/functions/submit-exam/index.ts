@@ -14,6 +14,8 @@ import { adminClient, getCaller, hasActiveDevice } from '../_shared/clients.ts'
 import { fail, ok, preflight, readJson } from '../_shared/http.ts'
 import { gradeAnswer, type ExerciseRow } from '../_shared/grading.ts'
 
+const EXAM_DURATION_MS = 25 * 60 * 1000
+
 const CODE_STATUS: Record<string, number> = {
   ATTEMPT_NOT_FOUND: 404,
   LESSON_NOT_FOUND: 404,
@@ -21,6 +23,7 @@ const CODE_STATUS: Record<string, number> = {
   NO_EXERCISES: 409,
   INVALID_MODULE: 400,
   FORBIDDEN: 403,
+  EXAM_EXPIRED: 409,
 }
 
 Deno.serve(async (req) => {
@@ -77,14 +80,29 @@ Deno.serve(async (req) => {
         )
       }
 
+      const startedAt = new Date(data.started_at).getTime()
+      const deadlineAt =
+        module === 'exam' && Number.isFinite(startedAt)
+          ? new Date(startedAt + EXAM_DURATION_MS).toISOString()
+          : null
+      const { data: attemptRow } = await admin
+        .from('exercise_attempts')
+        .select('resume_state')
+        .eq('id', data.attempt_id)
+        .maybeSingle()
+
       return ok(req, {
         attempt: {
           id: data.attempt_id,
           attempt_no: data.attempt_no,
           total_questions: data.total_questions,
           started_at: data.started_at,
+          resumed: Boolean(data.resumed),
         },
         total_questions: data.total_questions,
+        resumed: Boolean(data.resumed),
+        resume_state: attemptRow?.resume_state ?? {},
+        deadline_at: deadlineAt,
       })
     }
 
@@ -100,7 +118,7 @@ Deno.serve(async (req) => {
 
       const { data: attempt, error: attemptError } = await admin
         .from('exercise_attempts')
-        .select('id, student_id, lesson_id, module, status, total_questions')
+        .select('id, student_id, lesson_id, module, status, total_questions, started_at')
         .eq('id', attemptId)
         .maybeSingle()
 
@@ -110,6 +128,12 @@ Deno.serve(async (req) => {
       }
       if (attempt.status !== 'in_progress') {
         return fail(req, 'ATTEMPT_CLOSED', 'Попытка уже завершена / 本次练习已结束', 409)
+      }
+      if (attempt.module === 'exam' && attempt.started_at) {
+        const elapsed = Date.now() - new Date(attempt.started_at).getTime()
+        if (elapsed > EXAM_DURATION_MS) {
+          return fail(req, 'EXAM_EXPIRED', 'Время экзамена истекло / 考试时间已到', 409)
+        }
       }
 
       const { data: exercise, error: exerciseError } = await admin
@@ -202,6 +226,73 @@ Deno.serve(async (req) => {
         answered_count: answeredCount ?? 0,
         total_questions: attempt.total_questions,
       })
+    }
+
+    // ---------------------------------------------------------------------
+    // save-progress: keep a preview/review continuation snapshot
+    // ---------------------------------------------------------------------
+    if (action === 'save-progress') {
+      const attemptId = String(body.attempt_id ?? '')
+      if (!attemptId) return fail(req, 'INVALID_REQUEST', 'attempt_id is required', 400)
+      const { data: attempt } = await admin
+        .from('exercise_attempts')
+        .select('id, student_id, module, status')
+        .eq('id', attemptId)
+        .maybeSingle()
+      if (!attempt || attempt.student_id !== caller.user.id) {
+        return fail(req, 'ATTEMPT_NOT_FOUND', 'Попытка не найдена / 未找到本次练习', 404)
+      }
+      if (attempt.status !== 'in_progress') {
+        return fail(req, 'ATTEMPT_CLOSED', 'Попытка уже завершена / 本次练习已结束', 409)
+      }
+      const state = body.state
+      if (!state || typeof state !== 'object' || Array.isArray(state)) {
+        return fail(req, 'INVALID_STATE', 'Некорректное состояние прогресса / 进度状态无效', 400)
+      }
+      if (JSON.stringify(state).length > 2_000_000) {
+        return fail(req, 'STATE_TOO_LARGE', 'Слишком большое состояние прогресса / 进度状态过大', 413)
+      }
+      const { error: saveError } = await admin
+        .from('exercise_attempts')
+        .update({ resume_state: state })
+        .eq('id', attemptId)
+      if (saveError) {
+        console.error('save progress failed', saveError)
+        return fail(req, 'SAVE_FAILED', saveError.message, 500)
+      }
+      return ok(req, { saved: true, attempt_id: attemptId })
+    }
+
+    // ---------------------------------------------------------------------
+    // discard: owner chooses "No, do not save" (or exits an exam)
+    // ---------------------------------------------------------------------
+    if (action === 'discard') {
+      const attemptId = String(body.attempt_id ?? '')
+      if (!attemptId) return fail(req, 'INVALID_REQUEST', 'attempt_id is required', 400)
+      const { data: attempt } = await admin
+        .from('exercise_attempts')
+        .select('id, student_id, status')
+        .eq('id', attemptId)
+        .maybeSingle()
+      if (!attempt || attempt.student_id !== caller.user.id) {
+        return fail(req, 'ATTEMPT_NOT_FOUND', 'Попытка не найдена / 未找到本次练习', 404)
+      }
+      if (attempt.status !== 'in_progress') {
+        return fail(req, 'ATTEMPT_CLOSED', 'Попытка уже завершена / 本次练习已结束', 409)
+      }
+      // Deleting the open attempt also cascades its draft answers. Nothing is
+      // finalized, so no score/progress is written and the next visit starts
+      // a fresh attempt.
+      const { error: deleteError } = await admin
+        .from('exercise_attempts')
+        .delete()
+        .eq('id', attemptId)
+        .eq('student_id', caller.user.id)
+      if (deleteError) {
+        console.error('discard attempt failed', deleteError)
+        return fail(req, 'DISCARD_FAILED', deleteError.message, 500)
+      }
+      return ok(req, { discarded: true, attempt_id: attemptId })
     }
 
     // ---------------------------------------------------------------------

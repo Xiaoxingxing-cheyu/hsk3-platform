@@ -104,6 +104,21 @@ export function ResultScreen({ summary, module, answers = [], onExit, onRepeat }
           </p>
         ) : null}
 
+        {module === 'exam' ? (
+          <p className="xs muted" style={{ maxWidth: 460 }}>
+            {score >= 80
+              ? locale === 'en'
+                ? 'Exam passed — the next lesson is now unlocked.'
+                : 'Экзамен сдан — следующий урок открыт.'
+              : locale === 'en'
+                ? 'To unlock the next lesson, score at least 80 on this exam.'
+                : 'Чтобы открыть следующий урок, наберите не менее 80 баллов за экзамен.'}
+            <span className="bi__zh" lang="zh" style={{ display: 'block' }}>
+              {score >= 80 ? '考试通过，下一课已解锁。' : '需要将上一课的考试成绩达到80分以上哦！'}
+            </span>
+          </p>
+        ) : null}
+
         <div className="row mt-4" style={{ justifyContent: 'center' }}>
           {onRepeat ? (
             <button type="button" className="btn btn--ghost" onClick={onRepeat}>

@@ -21,7 +21,12 @@ export function AssignmentsPage() {
       listAllCourses(),
       listAssignments(),
     ])
-    return { students, courses, assignments }
+    const visibleIds = new Set(students.map((student) => student.id))
+    return {
+      students,
+      courses,
+      assignments: assignments.filter((assignment) => visibleIds.has(assignment.student_id)),
+    }
   }, [])
 
   const selected = params.get('student') || ''

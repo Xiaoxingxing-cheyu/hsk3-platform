@@ -15,7 +15,10 @@ export function ProgressPage() {
   const studentsQuery = useAsync(() => listStudents(), [])
   const students = studentsQuery.data || []
   // Default to the first student so the page is useful without extra clicks.
-  const studentId = params.get('student') || students[0]?.id || ''
+  const requestedStudentId = params.get('student') || ''
+  const studentId = students.some((student) => student.id === requestedStudentId)
+    ? requestedStudentId
+    : students[0]?.id || ''
   const student = students.find((s) => s.id === studentId)
 
   const detail = useAsync(async () => {

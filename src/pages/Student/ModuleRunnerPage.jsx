@@ -8,10 +8,11 @@ import { Bi, BtnLabel } from '../../components/common/Bi.jsx'
 import { EmptyState, ErrorState, LoadingScreen } from '../../components/common/States.jsx'
 import { ExerciseRunner } from '../../components/lesson/ExerciseRunner.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
-import { getLesson, listExercises } from '../../services/supabase/courses.js'
+import { getCourse, getLesson, listExercises } from '../../services/supabase/courses.js'
 import { listMyProgress } from '../../services/supabase/progress.js'
 import { useLocale } from '../../i18n/index.jsx'
 import { MODULE_LABELS } from '../../lib/format.js'
+import { isLessonLocked, LESSON_LOCK_MESSAGE } from '../../lib/lessonAccess.js'
 
 export function ModuleRunnerPage({ module }) {
   const { lessonId } = useParams()
@@ -21,16 +22,18 @@ export function ModuleRunnerPage({ module }) {
 
   const { data, loading, error, reload } = useAsync(async () => {
     const lesson = await getLesson(lessonId)
-    if (!lesson) return { lesson: null, exercises: [], progress: {} }
-    const [exercises, progressRows] = await Promise.all([
-      listExercises(lessonId, module),
+    if (!lesson) return { lesson: null, course: null, exercises: [], progress: {}, lessonLocked: true }
+    const [course, progressRows, exercises] = await Promise.all([
+      getCourse(lesson.course_id),
       listMyProgress(),
+      listExercises(lessonId, module, lesson.course?.level),
     ])
+    const lessonLocked = isLessonLocked(lesson, course?.lessons ?? [], progressRows)
     const progress = {}
     for (const row of progressRows) {
       if (row.lesson_id === lessonId) progress[row.module] = row
     }
-    return { lesson, exercises, progress }
+    return { lesson, course, exercises, progress, lessonLocked }
   }, [lessonId, module])
 
   const backToLesson = () => navigate(`/student/lessons/${lessonId}`)
@@ -42,7 +45,11 @@ export function ModuleRunnerPage({ module }) {
   const reviewRow = data?.progress?.review
   const reviewPassed =
     reviewRow?.status === 'completed' && Number(reviewRow?.best_score ?? 0) > 80
-  const locked = module === 'review' ? !previewDone : module === 'exam' ? !reviewPassed : false
+  const moduleLocked = module === 'review' ? !previewDone : module === 'exam' ? !reviewPassed : false
+  const locked = Boolean(data?.lessonLocked) || moduleLocked
+  const runnerActive = Boolean(
+    !loading && !error && data?.lesson && !locked && data.exercises.length > 0,
+  )
   const lockRu =
     module === 'review'
       ? 'Сначала завершите предварительное изучение'
@@ -75,15 +82,17 @@ export function ModuleRunnerPage({ module }) {
             gap: 12,
           }}
         >
-          <button
-            type="button"
-            onClick={backToLesson}
-            aria-label="Назад / 返回"
-            className="btn btn--ghost btn--sm"
-            style={{ minHeight: 36, padding: '4px 12px' }}
-          >
-            ←
-          </button>
+          {!runnerActive ? (
+            <button
+              type="button"
+              onClick={backToLesson}
+              aria-label="Назад / 返回"
+              className="btn btn--ghost btn--sm"
+              style={{ minHeight: 36, padding: '4px 12px' }}
+            >
+              ←
+            </button>
+          ) : null}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 800, fontSize: 'var(--fs-sm)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {(locale === 'en' ? (data?.lesson?.title_en ?? data?.lesson?.title_ru) : data?.lesson?.title_ru) ||
@@ -108,6 +117,17 @@ export function ModuleRunnerPage({ module }) {
           <EmptyState emoji="🔒" ru="Урок недоступен" zh="无法访问该课程">
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => navigate('/student/courses')}>
               <BtnLabel ru="К моим курсам" zh="返回我的课程" />
+            </button>
+          </EmptyState>
+        ) : data.lessonLocked ? (
+          <EmptyState
+            emoji="🔒"
+            ru={LESSON_LOCK_MESSAGE.ru}
+            en={LESSON_LOCK_MESSAGE.en}
+            zh={LESSON_LOCK_MESSAGE.zh}
+          >
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => navigate(`/student/courses/${data.lesson.course_id}`)}>
+              <BtnLabel ru="К курсу" en="Back to course" zh="返回课程" />
             </button>
           </EmptyState>
         ) : data.exercises.length === 0 ? (

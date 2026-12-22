@@ -16,7 +16,11 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DEFAULT_DIR = join(ROOT, 'supabase', 'seed', 'lessons')
-const KNOWN_TYPES = new Set(['intro', 'choice', 'tone', 'match', 'order', 'input', 'speech'])
+const STUDY_TYPES = new Set(['intro', 'stroke', 'pinyin', 'dictation'])
+const KNOWN_TYPES = new Set([
+  ...STUDY_TYPES,
+  'choice', 'tone', 'match', 'order', 'input', 'speech',
+])
 const KNOWN_MODULES = new Set(['preview', 'review', 'exam'])
 
 const target = process.argv[2] ? resolve(process.argv[2]) : DEFAULT_DIR
@@ -69,7 +73,7 @@ for (const file of files) {
         if (!KNOWN_TYPES.has(ex.type)) fail(name, `${where}: неизвестный type "${ex.type}"`)
         if (!ex.prompt?.ru) fail(name, `${where}: нет prompt.ru`)
         if (!ex.prompt?.en) fail(name, `${where}: нет prompt.en (английский трек)`)
-        if (ex.type !== 'intro' && !ex.answer) fail(name, `${where}: нет answer (обязателен)`)
+        if (!STUDY_TYPES.has(ex.type) && !ex.answer) fail(name, `${where}: нет answer (обязателен)`)
 
         if (ex.type === 'choice') {
           const ids = new Set((ex.options ?? []).map((o) => o.id))

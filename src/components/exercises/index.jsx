@@ -293,6 +293,195 @@ export function IntroCard({ exercise }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Study cards for the new lesson content                              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Animated stroke-order card. The drawing data is bundled locally in
+ * `public/hanzi-data` (hanzi-writer-data, free/open data); no paid service
+ * is involved. This card is ungraded.
+ */
+export function StrokeOrderCard({ exercise }) {
+  const locale = useLocale()
+  const p = exercise.prompt || {}
+  const targetRef = useRef(null)
+  const writerRef = useRef(null)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    let cancelled = false
+    const el = targetRef.current
+    if (!el || !p.char) return undefined
+    el.innerHTML = ''
+    setError(null)
+    ;(async () => {
+      try {
+        const mod = await import('hanzi-writer')
+        if (cancelled) return
+        const HanziWriter = mod.default ?? mod
+        const writer = HanziWriter.create(el, p.char, {
+          width: 220,
+          height: 220,
+          padding: 12,
+          showCharacter: false,
+          showOutline: true,
+          strokeColor: '#2f8f6b',
+          outlineColor: '#cbd5d0',
+          radicalColor: '#2f8f6b',
+          charDataLoader: (char, onLoad, onError) => {
+            fetch(`/hanzi-data/${encodeURIComponent(char)}.json`)
+              .then((response) => {
+                if (!response.ok) throw new Error(`stroke data ${response.status}`)
+                return response.json()
+              })
+              .then(onLoad)
+              .catch(onError)
+          },
+        })
+        writerRef.current = writer
+        writer.animateCharacter()
+      } catch (err) {
+        if (!cancelled) setError(err?.message || 'stroke data')
+      }
+    })()
+    return () => {
+      cancelled = true
+      try {
+        writerRef.current?.cancelQuiz?.()
+      } catch {
+        /* ignore */
+      }
+      el.innerHTML = ''
+      writerRef.current = null
+    }
+  }, [p.char, exercise.id])
+
+  const meaning = localizedField(p.meanings, locale)
+  return (
+    <div className="stack stack--sm" style={{ alignItems: 'center' }}>
+      <div
+        ref={targetRef}
+        role="img"
+        aria-label={`${p.char || ''} stroke order / 笔顺`}
+        style={{
+          width: 220,
+          height: 220,
+          maxWidth: '100%',
+          border: '1px solid var(--c-line)',
+          borderRadius: 16,
+          background: '#fff',
+        }}
+      />
+      <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+        <span className="pinyin" style={{ fontSize: '1.2rem' }}>
+          {p.pinyin}
+        </span>
+        <SpeakButton text={p.char || ''} size="sm" />
+        <button type="button" className="btn btn--ghost btn--sm" onClick={() => writerRef.current?.animateCharacter()}>
+          ↻ <Bi ru="Повторить" en="Replay" zh="重播笔顺" inline />
+        </button>
+      </div>
+      {meaning ? <div className="small muted">{meaning}</div> : null}
+      {error ? (
+        <div className="xs muted">
+          <Bi
+            ru="Не удалось загрузить анимацию. Напишите иероглиф по образцу."
+            en="Could not load the animation. Copy the character outline."
+            zh="笔顺动画加载失败，可照着字形书写。"
+          />
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/** Pinyin initial / final / tone breakdown. Ungraded (shown on HSK 1–2 only). */
+export function PinyinCard({ exercise }) {
+  const locale = useLocale()
+  const p = exercise.prompt || {}
+  const syllables = Array.isArray(p.syllables) ? p.syllables : []
+  return (
+    <div>
+      <div className="row" style={{ alignItems: 'center', gap: 12, marginBottom: 14 }}>
+        <span className="hanzi" style={{ fontSize: '2rem' }}>
+          {p.hanzi}
+        </span>
+        <span className="pinyin" style={{ fontSize: '1.35rem' }}>
+          {p.pinyin}
+        </span>
+        <SpeakButton text={p.hanzi || ''} size="sm" />
+      </div>
+      <div className="stack stack--sm">
+        {syllables.map((s, index) => {
+          const tone = Number(s.tone ?? 0)
+          const toneInfo = TONE_NAMES[tone] ?? TONE_NAMES[5]
+          return (
+            <div key={`${s.text || index}`} className="card" style={{ boxShadow: 'none', padding: 14 }}>
+              <div className="row" style={{ gap: 10, alignItems: 'baseline', marginBottom: 8 }}>
+                {s.hanzi ? <span className="hanzi" style={{ fontSize: '1.25rem' }}>{s.hanzi}</span> : null}
+                <span className="pinyin" style={{ fontWeight: 700 }}>{s.text}</span>
+                <span className="small muted">{toneInfo?.[locale] ?? ''} · {toneInfo?.zh ?? ''}</span>
+              </div>
+              <div className="row" style={{ gap: 14, flexWrap: 'wrap' }}>
+                <span>
+                  <Bi ru="声母" en="Initial" zh="声母" inline />: <strong lang="en">{s.initial || '∅'}</strong>
+                </span>
+                <span>
+                  <Bi ru="韵母" en="Final" zh="韵母" inline />: <strong lang="en">{s.final || '—'}</strong>
+                </span>
+                <span>
+                  <Bi ru="声调" en="Tone" zh="声调" inline />: <strong>{tone === 5 ? '·' : tone}</strong>
+                </span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      {p.note ? <p className="small muted" style={{ marginTop: 12 }}>{localizedField(p.note, locale)}</p> : null}
+    </div>
+  )
+}
+
+/** Write characters from pinyin on scratch paper, then reveal the answer. */
+export function DictationCard({ exercise }) {
+  const locale = useLocale()
+  const p = exercise.prompt || {}
+  const [revealed, setRevealed] = useState(false)
+
+  useEffect(() => {
+    setRevealed(false)
+  }, [exercise.id])
+
+  return (
+    <div className="stack stack--sm" style={{ alignItems: 'center' }}>
+      <div className="pinyin" style={{ fontSize: '2rem', fontWeight: 700 }} lang="en">
+        {p.pinyin}
+      </div>
+      {p.meanings ? (
+        <div className="small muted">{localizedField(p.meanings, locale)}</div>
+      ) : null}
+      <button type="button" className="btn btn--secondary btn--sm" onClick={() => setRevealed((v) => !v)}>
+        {revealed ? (
+          <Bi ru="Скрыть ответ" en="Hide characters" zh="隐藏汉字" inline />
+        ) : (
+          <Bi ru="Показать иероглифы" en="Show characters" zh="查看正确汉字" inline />
+        )}
+      </button>
+      {revealed ? (
+        <div className="row" style={{ alignItems: 'center', gap: 12 }}>
+          <span className="hanzi" style={{ fontSize: '2.4rem' }}>{p.hanzi}</span>
+          <SpeakButton text={p.hanzi || ''} size="sm" />
+        </div>
+      ) : (
+        <div className="xs muted">
+          <Bi ru="Сначала напишите на черновике." en="Write it on scratch paper first." zh="先在草稿纸上写一写。" />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
 /* Single choice                                                       */
 /* ------------------------------------------------------------------ */
 
@@ -502,6 +691,13 @@ export function MatchExercise({ exercise, response, onChange, disabled, result, 
                   : undefined
               }
             >
+              {item.image ? (
+                <img
+                  src={item.image}
+                  alt={optionLabel(item, locale)}
+                  style={{ display: 'block', width: '100%', maxWidth: 190, borderRadius: 8, marginBottom: 6 }}
+                />
+              ) : null}
               <span className="option__body">
                 <span className="option__hanzi hanzi">{optionLabel(item, locale)}</span>
                 {item.pinyin ? <span className="option__sub pinyin">{item.pinyin}</span> : null}
@@ -832,6 +1028,12 @@ export function ExerciseBody({ exercise, response, onChange, disabled, result, h
   switch (exercise.type) {
     case 'intro':
       return <IntroCard exercise={exercise} />
+    case 'stroke':
+      return <StrokeOrderCard exercise={exercise} />
+    case 'pinyin':
+      return <PinyinCard exercise={exercise} />
+    case 'dictation':
+      return <DictationCard exercise={exercise} />
     case 'choice':
       return (
         <ChoiceExercise
@@ -929,6 +1131,12 @@ export function exerciseLabel(exercise) {
       return { ru: 'Письменный ответ', en: 'Written answer', zh: '书写' }
     case 'speech':
       return bySkill.speaking
+    case 'stroke':
+      return { ru: 'Порядок черт', en: 'Stroke order', zh: '笔顺' }
+    case 'pinyin':
+      return bySkill.pinyin
+    case 'dictation':
+      return { ru: 'Диктант', en: 'Dictation', zh: '默写' }
     default:
       return { ru: 'Задание', en: 'Task', zh: '练习' }
   }

@@ -3,14 +3,17 @@ import { Link, useParams } from 'react-router-dom'
 import { Bi } from '../../components/common/Bi.jsx'
 import { EmptyState, ErrorState, LoadingScreen, ProgressBar } from '../../components/common/States.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
+import { useToast } from '../../components/common/Toast.jsx'
 import { getCourse } from '../../services/supabase/courses.js'
 import { listMyProgress } from '../../services/supabase/progress.js'
 import { MODULE_LABELS, pluralRu, pluralEn } from '../../lib/format.js'
+import { isLessonLocked, lessonLockMessage } from '../../lib/lessonAccess.js'
 import { useLocale } from '../../i18n/index.jsx'
 
 export function CourseDetailPage() {
   const { courseId } = useParams()
   const locale = useLocale()
+  const toast = useToast()
   const { data, loading, error, reload } = useAsync(async () => {
     const [course, progress] = await Promise.all([getCourse(courseId), listMyProgress(courseId)])
     return { course, progress }
@@ -110,28 +113,65 @@ export function CourseDetailPage() {
         <div className="stack stack--sm">
           {course.lessons.map((lesson) => {
             const m = byLesson[lesson.id] || {}
-            return (
-              <Link key={lesson.id} to={`/student/lessons/${lesson.id}`} className="review-row">
-                <span className="review-row__idx">{lesson.ordinal}</span>
+            const locked = isLessonLocked(lesson, course.lessons, progress)
+            const lockMsg = lessonLockMessage(locale)
+            const content = (
+              <>
+                <span className="review-row__idx">{locked ? '🔒' : lesson.ordinal}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'block', fontWeight: 700 }}>{locale === 'en' ? (lesson.title_en ?? lesson.title_ru) : lesson.title_ru}</span>
                   <span className="bi__zh" lang="zh">
                     {lesson.title_zh}
                   </span>
+                  {locked ? (
+                    <span className="xs muted" style={{ display: 'block', marginTop: 4 }}>
+                      {lockMsg}
+                    </span>
+                  ) : null}
                 </span>
-                <span className="row" style={{ gap: 4 }}>
-                  {['preview', 'video', 'review'].map((mod) => {
-                    const st = m[mod]?.status
-                    const tone =
-                      st === 'completed' ? '' : st === 'in_progress' ? 'badge--amber' : 'badge--muted'
-                    return (
-                      <span key={mod} className={`badge ${tone}`} title={MODULE_LABELS[mod].ru}>
-                        {mod === 'preview' ? 'A' : mod === 'video' ? 'B' : 'C'}
-                      </span>
-                    )
-                  })}
-                </span>
-                <span aria-hidden="true">›</span>
+                {!locked ? (
+                  <span className="row" style={{ gap: 4 }}>
+                    {['preview', 'video', 'review'].map((mod) => {
+                      const st = m[mod]?.status
+                      const tone =
+                        st === 'completed' ? '' : st === 'in_progress' ? 'badge--amber' : 'badge--muted'
+                      return (
+                        <span key={mod} className={`badge ${tone}`} title={MODULE_LABELS[mod].ru}>
+                          {mod === 'preview' ? 'A' : mod === 'video' ? 'B' : 'C'}
+                        </span>
+                      )
+                    })}
+                  </span>
+                ) : null}
+                <span aria-hidden="true">{locked ? '🔒' : '›'}</span>
+              </>
+            )
+            if (locked) {
+              return (
+                <button
+                  key={lesson.id}
+                  type="button"
+                  className="review-row"
+                  aria-disabled="true"
+                  title={lockMsg}
+                  style={{
+                    width: '100%',
+                    textAlign: 'left',
+                    border: 'none',
+                    background: 'transparent',
+                    color: 'inherit',
+                    opacity: 0.55,
+                    cursor: 'not-allowed',
+                  }}
+                  onClick={() => toast.show(lockMsg)}
+                >
+                  {content}
+                </button>
+              )
+            }
+            return (
+              <Link key={lesson.id} to={`/student/lessons/${lesson.id}`} className="review-row">
+                {content}
               </Link>
             )
           })}

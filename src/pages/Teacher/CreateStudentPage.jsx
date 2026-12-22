@@ -21,6 +21,7 @@ export function CreateStudentPage() {
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [selected, setSelected] = useState([])
+  const [track, setTrack] = useState(locale === 'en' ? 'en' : 'ru')
   const [busy, setBusy] = useState(false)
   const [formError, setFormError] = useState(null)
   const [created, setCreated] = useState(null)
@@ -66,6 +67,7 @@ export function CreateStudentPage() {
         password,
         displayName: displayName.trim() || name,
         courseIds: selected,
+        track,
       })
       setCreated({ ...student, username: name, password })
       setUsername('')
@@ -117,6 +119,10 @@ export function CreateStudentPage() {
             </div>
             <div>
               <Bi ru="Пароль" zh="密码" inline />: <code>{created.password}</code>
+            </div>
+            <div>
+              <Bi ru="Трек" en="Track" zh="学习链接" inline />:{' '}
+              <code>{created.track === 'en' ? 'EN /en' : 'RU /ru'}</code>
             </div>
             <div className="bi__zh" lang="zh">
               请把用户名和密码交给学生，首次登录后请提醒其妥善保管。
@@ -195,6 +201,33 @@ export function CreateStudentPage() {
               autoComplete="new-password"
             />
           </div>
+        </div>
+
+        <div className="field">
+          <span className="field__label">
+            <Bi ru="Учебный трек (ссылка входа)" en="Learning track (entry link)" zh="学习链接（只能登录其中一个）" />
+          </span>
+          <div className="row" style={{ gap: 16, alignItems: 'center' }}>
+            <label className="checkbox-row" style={{ margin: 0 }}>
+              <input type="radio" name="new-track" value="ru" checked={track === 'ru'} onChange={() => setTrack('ru')} />
+              <span>
+                <strong>RU /ru</strong> · Русский / 俄语
+              </span>
+            </label>
+            <label className="checkbox-row" style={{ margin: 0 }}>
+              <input type="radio" name="new-track" value="en" checked={track === 'en'} onChange={() => setTrack('en')} />
+              <span>
+                <strong>EN /en</strong> · English / 英语
+              </span>
+            </label>
+          </div>
+          <p className="xs muted" style={{ marginTop: 8 }}>
+            <Bi
+              ru="Аккаунт сможет войти только по выбранной ссылке; на другой ссылке будет «Пользователь не существует». Учительский аккаунт видит учеников текущей ссылки."
+              en="This account can sign in only through the selected link; the other link will say “User does not exist”. The teacher pages show students of the current link."
+              zh="该账号只能登录所选链接，另一个链接会提示“用户不存在”。教师端按当前链接显示对应学生。"
+            />
+          </p>
         </div>
 
         <div className="field">

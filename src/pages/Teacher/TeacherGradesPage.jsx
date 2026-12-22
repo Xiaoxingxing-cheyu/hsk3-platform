@@ -23,7 +23,10 @@ export function TeacherGradesPage() {
   const studentsQuery = useAsync(() => listStudents(), [])
   const students = studentsQuery.data || []
   // Default to the first student so results are visible immediately.
-  const studentId = params.get('student') || students[0]?.id || ''
+  const requestedStudentId = params.get('student') || ''
+  const studentId = students.some((student) => student.id === requestedStudentId)
+    ? requestedStudentId
+    : students[0]?.id || ''
 
   const attemptsQuery = useAsync(
     () => (studentId ? listStudentAttempts(studentId) : Promise.resolve([])),

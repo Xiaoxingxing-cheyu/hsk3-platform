@@ -19,7 +19,10 @@ export function DevicesPage() {
   const studentsQuery = useAsync(() => listStudents(), [])
   const students = studentsQuery.data || []
   // Default to the first student so the device list is visible immediately.
-  const studentId = params.get('student') || students[0]?.id || ''
+  const requestedStudentId = params.get('student') || ''
+  const studentId = students.some((student) => student.id === requestedStudentId)
+    ? requestedStudentId
+    : students[0]?.id || ''
 
   const devicesQuery = useAsync(
     () => (studentId ? listStudentDevices(studentId) : Promise.resolve([])),

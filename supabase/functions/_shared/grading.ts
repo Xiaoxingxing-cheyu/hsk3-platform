@@ -11,7 +11,17 @@
  *    scoring. A small edit distance tolerance absorbs recogniser noise.
  */
 
-export type ExerciseType = 'intro' | 'choice' | 'tone' | 'match' | 'order' | 'input' | 'speech'
+export type ExerciseType =
+  | 'intro'
+  | 'choice'
+  | 'tone'
+  | 'match'
+  | 'order'
+  | 'input'
+  | 'speech'
+  | 'stroke'
+  | 'pinyin'
+  | 'dictation'
 
 export interface ExerciseRow {
   id: string
@@ -175,6 +185,9 @@ export function gradeAnswer(
 
   switch (exercise.type) {
     case 'intro':
+    case 'stroke':
+    case 'pinyin':
+    case 'dictation':
       return {
         isCorrect: true,
         pointsAwarded: 0,

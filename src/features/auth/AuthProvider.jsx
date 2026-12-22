@@ -88,6 +88,24 @@ export function AuthProvider({ children }) {
         return
       }
 
+      // A student account is permanently tied to exactly one entry link.
+      // Never bind a device or load data for a wrong-link login; report it
+      // exactly like a non-existent account, as agreed with the owner.
+      if (profile.role === 'student' && profile.locale !== locale) {
+        const message =
+          locale === 'en'
+            ? 'User does not exist / 用户不存在'
+            : 'Пользователь не существует / 用户不存在'
+        blockedRef.current = null
+        try {
+          await getSupabaseClient().auth.signOut()
+        } catch {
+          /* ignore: the local session must not survive a wrong-link login */
+        }
+        setState({ ...INITIAL, status: 'anon', error: null })
+        throw new Error(message)
+      }
+
       const device = await ensureDevice()
       if (!device.ok) {
         blockedRef.current = device.blocked

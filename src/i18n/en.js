@@ -13,7 +13,26 @@ export default {
   'Нажмите на слово с любой стороны, чтобы отменить пару.':
     'Tap a word on either side to undo the pair.',
   'Не засчитано': 'Not scored',
-  'Выйти из занятия?': 'Leave the lesson?',
+  'Не удалось загрузить анимацию. Напишите иероглиф по образцу.':
+    'Could not load the animation. Copy the character outline.',
+  '声母': 'Initial',
+  '韵母': 'Final',
+  '声调': 'Tone',
+  'Скрыть ответ': 'Hide characters',
+  'Показать иероглифы': 'Show characters',
+  'Сначала напишите на черновике.': 'Write it on scratch paper first.',
+  'Нет, продолжить': 'No, continue',
+  'Да, выйти': 'Yes, exit',
+  'Нет, не сохранять': 'No, do not save',
+  'Да, сохранить': 'Yes, save',
+  'Если выйти сейчас, результат экзамена не сохранится. Пока окно открыто, таймер продолжает идти.':
+    'If you leave now, this exam result will not be saved. The timer keeps running while this dialog is open.',
+  'Да — сохранить прогресс и продолжить с этого места. Нет — начать этот модуль заново при следующем входе.':
+    'Yes — save your progress and continue from here next time. No — start this module over when you come back.',
+  'Трек': 'Track',
+  'Учебный трек (ссылка входа)': 'Learning track (entry link)',
+  'Аккаунт сможет войти только по выбранной ссылке; на другой ссылке будет «Пользователь не существует». Учительский аккаунт видит учеников текущей ссылки.':
+    'This account can sign in only through the selected link; the other link will say “User does not exist”. The teacher pages show students of the current link.',
   'Изменить студента': 'Edit student',
   'Ответы студента': 'Student answers',
   'Изменить': 'Edit',

@@ -706,6 +706,49 @@ credits Netlify (каждый production-деплой = 15 credits; 16.12.2026 �
 
 ---
 
+## 19. Новая партия:教材/练习册 Lesson 1 + новые типы + single-track (2026-12-23, в работе)
+
+Текущая партия НЕ завершена. Сводка для владельца — в `PROJECT_SUMMARY.md`, раздел 0.
+
+Что уже сделано локально/в БД:
+- Новый Lesson 1 JSON: preview 80 / review 70 / exam 10 = 160 заданий; Lesson 2
+  добавлен с пустыми модулями. JSON в `supabase/seed/lessons/new-hsk1-lesson-01.json`,
+  **в облако ещё не загружен**.
+- Новые типы `stroke`, `pinyin`, `dictation` (учебные карточки, не входят в score):
+  миграция `0008_new_exercise_types.sql` + `0010_graded_answers_only.sql` уже в облаке.
+- Новая логика: preview/复习 draft `resume_state` (`save-progress`/`discard`),
+  exam 25 минут (`deadline_at`, `EXAM_EXPIRED`), exam pass >=80, Lesson 2 lock по
+  exam >=80. Код Edge Functions и UI готов; **Edge Functions не задеплоены**.
+- Single-track: `profiles.locale` — фиксированный трек ученика. `0009_single_track_accounts.sql`
+  уже в облаке: `ivanov01` → en, его устройства очищены; `qa_local` → en; создан
+  `qa_ru / QAlocal2026!` → ru (пустой прогресс). `register-device` больше не пишет
+  locale и отклоняет чужой трек как USER_NOT_FOUND; `create-student` принимает
+  `track`; teacher listStudents фильтруется по текущему URL-треку; CreateStudent
+  имеет выбор RU/EN. Старый `profiles.locale` учителя не важен.
+- Добавлены `public/hanzi-data` (18 JSON, hanzi-writer-data v2.0.1, Arphic/MIT,
+  attribution рядом), `public/images/lesson1/wb-dialogue-1..3.png` (вырезаны из
+  страницы Workbook 004, для задания «看图片，选择正确的对话»).
+
+Блокер:
+- `SUPABASE_ACCESS_TOKEN` в `.env.local` истёк (CLI: 401 Invalid access token).
+  Нужен новый Personal Access Token; после замены в `.env.local` выполнять:
+  1. `npx supabase functions deploy submit-exam register-device create-student --project-ref qruuxrasxwdbzbzqmlhn --yes`
+     (если CLI не принимает список — по одному).
+  2. `node scripts/archive-old-lesson-01.mjs` (только один раз, пока активны 54 старых задания;
+     архивирует их: is_active=false, ordinal+=1000, сохраняет старые ответы/историю).
+  3. `npm run seed` → новые 160 задания + Lesson 2.
+  4. Пересобрать/перезапустить локальный预览 и обновить тесты под новый контент.
+
+Локальные проверки без деплоя уже зелёные: `npm run build`, `npm test` 51/51,
+`npm run test:db` 51/51, `npm run content:check`, `npm run i18n:check`.
+Старые `test:e2e`, `test:browser`, `test:flow`, `test:rules` рассчитаны на старые
+54 задания и общие треки — их надо переписать/заменить новыми тестами.
+
+Пока не сделано: деплой функций, seed, браузерная проверка новых фич, финальная
+правка PROJECT_SUMMARY (раздел 0), git push/Netlify. НЕ пушить до проверки.
+
+---
+
 ## 13. Решение 2026-12-13: четыре модуля отложены
 
 Обсуждали «диалог», «письмо», «культура», «аудирование». **Решено не делать сейчас** —

@@ -9,6 +9,7 @@
 import { requireSupabaseClient } from './client.js'
 import { callFunction } from './functions.js'
 import { currentUserId } from './progress.js'
+import { detectRoute } from '../../i18n/index.jsx'
 
 function fail(context, error) {
   // eslint-disable-next-line no-console
@@ -18,8 +19,14 @@ function fail(context, error) {
   throw err
 }
 
-/** Students owned by the signed-in teacher, with attempt counters. */
-export async function listStudents() {
+/** The current entry link is the fixed track for student accounts. */
+function activeTrack() {
+  if (typeof window === 'undefined') return 'ru'
+  return detectRoute(window.location.pathname).locale
+}
+
+/** Students owned by the signed-in teacher on the current link, with attempt counters. */
+export async function listStudents(track = activeTrack()) {
   const supabase = requireSupabaseClient()
   const { data, error } = await supabase
     .from('profiles')
@@ -28,6 +35,7 @@ export async function listStudents() {
        attempts:exercise_attempts (id, module, status, score_pct, completed_at)`,
     )
     .eq('role', 'student')
+    .eq('locale', track)
     .order('created_at', { ascending: false })
 
   if (error) fail('listStudents', error)
@@ -103,12 +111,13 @@ export async function setStudentCourses(studentId, courseIds) {
 }
 
 /** Create a student account through the protected Edge Function. */
-export async function createStudent({ username, password, displayName, courseIds = [] }) {
+export async function createStudent({ username, password, displayName, courseIds = [], track = activeTrack() }) {
   const data = await callFunction('create-student', {
     username,
     password,
     display_name: displayName || null,
     course_ids: courseIds,
+    track: track === 'en' ? 'en' : 'ru',
   })
   return data.student
 }

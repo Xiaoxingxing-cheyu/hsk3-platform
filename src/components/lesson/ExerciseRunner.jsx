@@ -36,6 +36,11 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
   const [confirmQuit, setConfirmQuit] = useState(false)
   const [summary, setSummary] = useState(null)
   const [fatalError, setFatalError] = useState(null)
+  const [examDeadline, setExamDeadline] = useState(null)
+  const [timeLeft, setTimeLeft] = useState(null)
+  const finishingRef = useRef(false)
+  const timeoutFiredRef = useRef(false)
+  const finishRef = useRef(null)
 
   const entry = queue[index]
   const current = entry?.exercise
@@ -43,6 +48,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
   const total = queue.length
   const isIntro = current?.type === 'intro'
   const isExam = module === 'exam'
+  const isStudyCard = ['intro', 'stroke', 'pinyin', 'dictation'].includes(current?.type)
   const answeredCount = answers.length
 
   // Stop any audio when the runner leaves the screen.
@@ -63,6 +69,35 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
         })
         if (cancelled) return
         setAttemptId(data.attempt.id)
+        if (module === 'exam') {
+          const deadline = data.deadline_at ? Date.parse(data.deadline_at) : NaN
+          if (Number.isFinite(deadline)) setExamDeadline(deadline)
+        }
+
+        // Continue a saved preview/review snapshot (chosen "Yes, save" when
+        // leaving). Queue order, retries, feedback and answers are restored.
+        const saved = data.resume_state
+        if (saved && saved.v === 1 && Array.isArray(saved.queue)) {
+          const byId = new Map(exercises.map((e) => [e.id, e]))
+          const restoredQueue = saved.queue
+            .map((item) => ({ exercise: byId.get(item.id), redo: Boolean(item.redo) }))
+            .filter((item) => item.exercise)
+          if (restoredQueue.length > 0) {
+            const nextIndex = Math.min(
+              Math.max(Number(saved.index) || 0, 0),
+              restoredQueue.length - 1,
+            )
+            setQueue(restoredQueue)
+            setIndex(nextIndex)
+            setWrongCount(Number(saved.wrongCount) || 0)
+            setAnswers(Array.isArray(saved.answers) ? saved.answers : [])
+            setXp(Number(saved.xp) || 0)
+            setResponse(
+              saved.response ?? emptyResponse(restoredQueue[nextIndex].exercise.type),
+            )
+            setResult(saved.result ?? null)
+          }
+        }
       } catch (err) {
         if (cancelled) return
         setFatalError(err.message)
@@ -71,7 +106,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
     return () => {
       cancelled = true
     }
-  }, [lesson.id, module])
+  }, [lesson.id, module, exercises])
 
   /** Show a queue entry, clearing all feedback and colours. */
   const advanceTo = useCallback((nextIndex, nextQueue) => {
@@ -118,6 +153,10 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
         ]
       })
     } catch (err) {
+      if (err?.code === 'EXAM_EXPIRED') {
+        await finish()
+        return
+      }
       toast.error(err.message)
     } finally {
       setBusy(false)
@@ -125,9 +164,11 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
   }
 
   async function finish() {
-    if (!attemptId) return
+    if (!attemptId || finishingRef.current) return
+    finishingRef.current = true
     stopSpeaking()
     setBusy(true)
+    setConfirmQuit(false)
     try {
       const data = await callFunction('submit-exam', {
         action: 'finalize',
@@ -140,12 +181,31 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
     } catch (err) {
       toast.error(err.message)
     } finally {
+      finishingRef.current = false
       setBusy(false)
     }
   }
+  finishRef.current = finish
+
+  // Absolute 25-minute exam deadline. A modal being open does not pause the
+  // countdown; the timer is based on the server-provided started_at/deadline.
+  useEffect(() => {
+    if (module !== 'exam' || !examDeadline) return undefined
+    const tick = () => {
+      const remaining = examDeadline - Date.now()
+      setTimeLeft(Math.max(0, Math.ceil(remaining / 1000)))
+      if (remaining <= 0 && attemptId && !summary && !timeoutFiredRef.current) {
+        timeoutFiredRef.current = true
+        finishRef.current?.()
+      }
+    }
+    tick()
+    const interval = setInterval(tick, 500)
+    return () => clearInterval(interval)
+  }, [module, examDeadline, attemptId, summary])
 
   function primaryAction() {
-    if (isIntro) {
+    if (isStudyCard) {
       stopSpeaking()
       if (index + 1 >= total) return finish()
       return advanceTo(index + 1, queue)
@@ -188,7 +248,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
     function onKey(e) {
       if (e.key !== 'Enter' || busy || summary || confirmQuit) return
       if (e.target instanceof HTMLTextAreaElement) return
-      const ready = isIntro || result || isResponseComplete(current?.type, response)
+      const ready = isStudyCard || result || isResponseComplete(current?.type, response)
       if (!ready) return
       e.preventDefault()
       primaryAction()
@@ -241,8 +301,8 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
     )
   }
 
-  const canSubmit = isIntro || Boolean(result) || isResponseComplete(current.type, response)
-  const progressValue = isIntro ? index : result ? index + 1 : index
+  const canSubmit = isStudyCard || Boolean(result) || isResponseComplete(current.type, response)
+  const progressValue = isStudyCard ? index : result ? index + 1 : index
   // The correct answer / explanation appear once the student has failed twice
   // on this appearance (or when the answer is correct). In the exam a wrong
   // answer only says "Incorrect": no answer reveal, no explanation, no queue.
@@ -262,6 +322,49 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
         ? { ru: 'Правильный ответ', en: 'Correct answer', zh: '正确答案' }
         : { ru: 'Попробуйте ещё раз', en: 'Try again', zh: '请再试一次' }
 
+  async function saveAndExit() {
+    if (!attemptId || busy) return
+    setBusy(true)
+    try {
+      await callFunction('submit-exam', {
+        action: 'save-progress',
+        attempt_id: attemptId,
+        state: {
+          v: 1,
+          queue: queue.map((item) => ({ id: item.exercise.id, redo: Boolean(item.redo) })),
+          index,
+          wrongCount,
+          answers,
+          xp,
+          response,
+          result,
+        },
+      })
+      setConfirmQuit(false)
+      onExit?.()
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function discardAndExit() {
+    if (!attemptId || busy) return
+    if (isExam) timeoutFiredRef.current = true
+    setBusy(true)
+    try {
+      await callFunction('submit-exam', { action: 'discard', attempt_id: attemptId })
+      setConfirmQuit(false)
+      onExit?.()
+    } catch (err) {
+      if (isExam) timeoutFiredRef.current = false
+      toast.error(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <div className="runner">
       <div className="runner__top">
@@ -270,6 +373,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
             type="button"
             className="runner__quit"
             aria-label={locale === 'en' ? 'Exit' : 'Выйти'}
+            disabled={!attemptId}
             onClick={() => setConfirmQuit(true)}
           >
             ✕
@@ -279,6 +383,12 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
           </span>
           {module !== 'preview' ? (
             <span title={locale === 'en' ? 'Experience' : 'Опыт'}>⚡ {xp} XP</span>
+          ) : null}
+          {isExam && timeLeft !== null ? (
+            <span title={locale === 'en' ? 'Time left' : 'Оставшееся время'}>
+              ⏱ {String(Math.floor(timeLeft / 60)).padStart(2, '0')}:
+              {String(timeLeft % 60).padStart(2, '0')}
+            </span>
           ) : null}
         </div>
         <ProgressBar
@@ -342,6 +452,22 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
           </div>
         ) : null}
 
+        {current.media?.image ? (
+          <img
+            src={current.media.image}
+            alt={localizedField(current.prompt?.image_alt ?? {}, locale) || current.prompt?.zh || ''}
+            style={{
+              display: 'block',
+              width: '100%',
+              maxWidth: 520,
+              height: 'auto',
+              marginBottom: 16,
+              borderRadius: 12,
+              border: '1px solid var(--c-line)',
+            }}
+          />
+        ) : null}
+
         <ExerciseBody
           exercise={current}
           response={response}
@@ -396,9 +522,9 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
               <span className="spinner" aria-hidden="true" />
             ) : (
               <BtnLabel
-                ru={result ? 'Продолжить' : isIntro ? 'Понятно' : 'Проверить'}
-                en={result ? 'Continue' : isIntro ? 'Got it' : 'Check'}
-                zh={result ? '继续' : isIntro ? '明白了' : '检查'}
+                ru={result ? 'Продолжить' : isStudyCard ? (isIntro ? 'Понятно' : 'Продолжить') : 'Проверить'}
+                en={result ? 'Continue' : isStudyCard ? (isIntro ? 'Got it' : 'Continue') : 'Check'}
+                zh={result ? '继续' : isStudyCard ? (isIntro ? '明白了' : '继续') : '检查'}
               />
             )}
           </button>
@@ -407,35 +533,71 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
 
       <Modal
         open={confirmQuit}
-        titleRu="Выйти из занятия?"
-        titleEn="Leave the lesson?"
-        titleZh="确定退出吗？"
-        onClose={() => setConfirmQuit(false)}
+        titleRu={isExam ? 'Выйти из текущего экзамена?' : 'Сохранить текущий прогресс?'}
+        titleEn={isExam ? 'Leave the current exam?' : 'Save your progress?'}
+        titleZh={isExam ? '是否退出当前考试？' : '是否保存当前进度？'}
+        onClose={() => {
+          if (!busy) setConfirmQuit(false)
+        }}
         footer={
-          <>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setConfirmQuit(false)}>
-              <BtnLabel ru="Продолжить" zh="继续" />
-            </button>
-            <button
-              type="button"
-              className="btn btn--danger btn--sm"
-              onClick={() => {
-                setConfirmQuit(false)
-                onExit?.()
-              }}
-            >
-              <BtnLabel ru="Выйти" zh="退出" />
-            </button>
-          </>
+          isExam ? (
+            <>
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                disabled={busy}
+                onClick={() => setConfirmQuit(false)}
+              >
+                <BtnLabel ru="Нет, продолжить" en="No, continue" zh="否，继续考试" />
+              </button>
+              <button
+                type="button"
+                className="btn btn--danger btn--sm"
+                disabled={busy}
+                onClick={discardAndExit}
+              >
+                <BtnLabel ru="Да, выйти" en="Yes, exit" zh="是，退出考试" />
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                disabled={busy}
+                onClick={discardAndExit}
+              >
+                <BtnLabel ru="Нет, не сохранять" en="No, do not save" zh="否，不保存" />
+              </button>
+              <button
+                type="button"
+                className="btn btn--sm"
+                disabled={busy}
+                onClick={saveAndExit}
+              >
+                <BtnLabel ru="Да, сохранить" en="Yes, save" zh="是，保存" />
+              </button>
+            </>
+          )
         }
       >
-        <p className="small muted">
-          <Bi
-            ru={`Отвечено ${answeredCount} из ${total}. Прогресс сохранится, но результат не будет зачтён до завершения.`}
-            en={`Answered ${answeredCount} of ${total}. Progress is kept, but the result counts only after you finish.`}
-            zh={`已作答 ${answeredCount} / ${total}。进度会保留，但未完成前不会计分。`}
-          />
-        </p>
+        {isExam ? (
+          <p className="small muted">
+            <Bi
+              ru="Если выйти сейчас, результат экзамена не сохранится. Пока окно открыто, таймер продолжает идти."
+              en="If you leave now, this exam result will not be saved. The timer keeps running while this dialog is open."
+              zh="现在退出不会保存本次考试成绩。弹窗期间计时不会暂停。"
+            />
+          </p>
+        ) : (
+          <p className="small muted">
+            <Bi
+              ru="Да — сохранить прогресс и продолжить с этого места. Нет — начать этот модуль заново при следующем входе."
+              en="Yes — save your progress and continue from here next time. No — start this module over when you come back."
+              zh="是：保存进度，下次从这里继续。否：下次进入时从头开始。"
+            />
+          </p>
+        )}
       </Modal>
     </div>
   )
