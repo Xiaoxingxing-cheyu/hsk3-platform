@@ -417,10 +417,15 @@ export function PinyinCard({ exercise }) {
           const toneInfo = TONE_NAMES[tone] ?? TONE_NAMES[5]
           return (
             <div key={`${s.text || index}`} className="card" style={{ boxShadow: 'none', padding: 14 }}>
-              <div className="row" style={{ gap: 10, alignItems: 'baseline', marginBottom: 8 }}>
+              <div className="row" style={{ gap: 10, alignItems: 'center', marginBottom: 8 }}>
                 {s.hanzi ? <span className="hanzi" style={{ fontSize: '1.25rem' }}>{s.hanzi}</span> : null}
                 <span className="pinyin" style={{ fontWeight: 700 }}>{s.text}</span>
                 <span className="small muted">{toneInfo?.[locale] ?? ''} · {toneInfo?.zh ?? ''}</span>
+                <SpeakButton
+                  text={s.hanzi || s.text}
+                  size="sm"
+                  label={`${locale === 'en' ? 'Listen' : 'Прослушать'} ${s.hanzi || s.text} (${s.text})`}
+                />
               </div>
               <div className="row" style={{ gap: 14, flexWrap: 'wrap' }}>
                 <span>
