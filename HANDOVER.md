@@ -735,6 +735,7 @@ credits Netlify (каждый production-деплой = 15 credits; 16.12.2026 �
   save → same task 15/80 resumes; No → 1/80; exam countdown, exit dialog (Yes/No), timer keeps running,
   No continues, Yes exits with no result; expired exam auto-finalizes; RU QA login shows RU+ZH text;
   create-student track=en stored and course assigned.
+- Follow-up 2 (23.12): all leave paths are guarded while a module is active: the runner ✕, the page-header back arrow (passed via `backRequest`), and browser Back (history guard entry + popstate). Both preview/review save dialog and exam exit confirmation use the same modal. Browser check: 11/11 (header back/No+Yes, browser Back/No+Yes repeatedly, exam browser-back timer, header back exam exit).
 - Follow-up (23.12): PinyinCard has a separate speaker button on every syllable/character
   (`SpeakButton text={s.hanzi || s.text}`); browser check: on 你好 card three buttons read
   "你好" (word), "你", "好". Both QA accounts were reset after the check.

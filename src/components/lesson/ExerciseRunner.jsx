@@ -17,7 +17,7 @@ import { speak, stopSpeaking } from '../../features/speech/speech.js'
 import { ResultScreen } from './ResultScreen.jsx'
 import { localizedField, useLocale } from '../../i18n/index.jsx'
 
-export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, onRepeat, backTo }) {
+export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, onRepeat, backTo, backRequest = 0 }) {
   const toast = useToast()
   const navigate = useNavigate()
   const locale = useLocale()
@@ -41,6 +41,8 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
   const finishingRef = useRef(false)
   const timeoutFiredRef = useRef(false)
   const finishRef = useRef(null)
+  const handledBackRequestRef = useRef(backRequest)
+  const pendingHeaderBackRef = useRef(false)
 
   const entry = queue[index]
   const current = entry?.exercise
@@ -203,6 +205,56 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
     const interval = setInterval(tick, 500)
     return () => clearInterval(interval)
   }, [module, examDeadline, attemptId, summary])
+
+  // Browser Back (including a second visit after resuming) must never quietly
+  // leave a module. Keep a history guard entry and show the same save/exit
+  // dialog that the in-runner ✕ button uses.
+  useEffect(() => {
+    if (summary || fatalError) return undefined
+    const currentHref = window.location.href
+    const armed = window.history.state?.__hskRunnerGuard === true
+    if (!armed) {
+      window.history.pushState(
+        { ...(window.history.state || {}), __hskRunnerGuard: true },
+        '',
+        currentHref,
+      )
+    }
+    const onPopState = () => {
+      window.history.pushState(
+        { ...(window.history.state || {}), __hskRunnerGuard: true },
+        '',
+        window.location.href,
+      )
+      setConfirmQuit(true)
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [summary, fatalError])
+
+  // The page header's back arrow must also open the save/exit dialog instead
+  // of bypassing the runner. ModuleRunnerPage increments backRequest on click.
+  useEffect(() => {
+    if (backRequest === handledBackRequestRef.current) return
+    handledBackRequestRef.current = backRequest
+    if (summary || fatalError) {
+      pendingHeaderBackRef.current = false
+      onExit?.()
+      return
+    }
+    if (!attemptId) {
+      pendingHeaderBackRef.current = true
+      return
+    }
+    setConfirmQuit(true)
+  }, [backRequest, summary, fatalError, attemptId, onExit])
+
+  useEffect(() => {
+    if (pendingHeaderBackRef.current && attemptId && !summary && !fatalError) {
+      pendingHeaderBackRef.current = false
+      setConfirmQuit(true)
+    }
+  }, [attemptId, summary, fatalError])
 
   function primaryAction() {
     if (isStudyCard) {

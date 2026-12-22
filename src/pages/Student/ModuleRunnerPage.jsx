@@ -19,6 +19,7 @@ export function ModuleRunnerPage({ module }) {
   const locale = useLocale()
   const navigate = useNavigate()
   const [runKey, setRunKey] = useState(0)
+  const [backRequestCount, setBackRequestCount] = useState(0)
 
   const { data, loading, error, reload } = useAsync(async () => {
     const lesson = await getLesson(lessonId)
@@ -82,17 +83,18 @@ export function ModuleRunnerPage({ module }) {
             gap: 12,
           }}
         >
-          {!runnerActive ? (
-            <button
-              type="button"
-              onClick={backToLesson}
-              aria-label="Назад / 返回"
-              className="btn btn--ghost btn--sm"
-              style={{ minHeight: 36, padding: '4px 12px' }}
-            >
-              ←
-            </button>
-          ) : null}
+          <button
+            type="button"
+            onClick={() => {
+              if (runnerActive) setBackRequestCount((count) => count + 1)
+              else backToLesson()
+            }}
+            aria-label="Назад / 返回"
+            className="btn btn--ghost btn--sm"
+            style={{ minHeight: 36, padding: '4px 12px' }}
+          >
+            ←
+          </button>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 800, fontSize: 'var(--fs-sm)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {(locale === 'en' ? (data?.lesson?.title_en ?? data?.lesson?.title_ru) : data?.lesson?.title_ru) ||
@@ -148,6 +150,7 @@ export function ModuleRunnerPage({ module }) {
             lesson={data.lesson}
             module={module}
             exercises={data.exercises}
+            backRequest={backRequestCount}
             onExit={backToLesson}
             onRepeat={() => setRunKey((k) => k + 1)}
             backTo={`/student/lessons/${lessonId}`}
