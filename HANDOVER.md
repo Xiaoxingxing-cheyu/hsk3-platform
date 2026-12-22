@@ -706,46 +706,43 @@ credits Netlify (каждый production-деплой = 15 credits; 16.12.2026 �
 
 ---
 
-## 19. Новая партия:教材/练习册 Lesson 1 + новые типы + single-track (2026-12-23, в работе)
+## 19. Новая партия:教材/练习册 Lesson 1 + новые типы + single-track (2026-12-23)
 
-Текущая партия НЕ завершена. Сводка для владельца — в `PROJECT_SUMMARY.md`, раздел 0.
+Сводка для владельца — `PROJECT_SUMMARY.md`, разделы 0 и 4–5. Статус: **код/миграции/функции/контент готовы в облаке, локальная проверка проведена; не запушено, ждёт ручной приёмки и git push**.
 
-Что уже сделано локально/в БД:
-- Новый Lesson 1 JSON: preview 80 / review 70 / exam 10 = 160 заданий; Lesson 2
-  добавлен с пустыми модулями. JSON в `supabase/seed/lessons/new-hsk1-lesson-01.json`,
-  **в облако ещё не загружен**.
-- Новые типы `stroke`, `pinyin`, `dictation` (учебные карточки, не входят в score):
-  миграция `0008_new_exercise_types.sql` + `0010_graded_answers_only.sql` уже в облаке.
-- Новая логика: preview/复习 draft `resume_state` (`save-progress`/`discard`),
-  exam 25 минут (`deadline_at`, `EXAM_EXPIRED`), exam pass >=80, Lesson 2 lock по
-  exam >=80. Код Edge Functions и UI готов; **Edge Functions не задеплоены**.
-- Single-track: `profiles.locale` — фиксированный трек ученика. `0009_single_track_accounts.sql`
-  уже в облаке: `ivanov01` → en, его устройства очищены; `qa_local` → en; создан
-  `qa_ru / QAlocal2026!` → ru (пустой прогресс). `register-device` больше не пишет
-  locale и отклоняет чужой трек как USER_NOT_FOUND; `create-student` принимает
-  `track`; teacher listStudents фильтруется по текущему URL-треку; CreateStudent
-  имеет выбор RU/EN. Старый `profiles.locale` учителя не важен.
-- Добавлены `public/hanzi-data` (18 JSON, hanzi-writer-data v2.0.1, Arphic/MIT,
-  attribution рядом), `public/images/lesson1/wb-dialogue-1..3.png` (вырезаны из
-  страницы Workbook 004, для задания «看图片，选择正确的对话»).
+Что сделано и уже в облаке:
+- Новый Lesson 1: preview 80 / review 70 / exam 10 = 160 активных заданий; Lesson 2 — пустые предпросмотр/повторение/тест. Старые 54 задания архивированы (`is_active=false`, `ordinal+1000`, история сохранена).
+- Новые типы `stroke`, `pinyin`, `dictation` — учебные карточки (не входят в score):
+  `0008_new_exercise_types.sql` + `0010_graded_answers_only.sql` (filter join). 
+- Логика: `resume_state` / действия Edge Function `save-progress`, `discard`; exam 25 минут
+  (`deadline_at` + `EXAM_EXPIRED` + auto-finalize в UI); exam pass >=80; Lesson 2 lock по exam >=80.
+- Single-track: `profiles.locale` = фиксированный трек ученика. `0009_single_track_accounts.sql`
+  в облаке: `ivanov01` → en (устройства очищены, старый прогресс сохранён), `qa_local` → en,
+  `qa_ru / QAlocal2026!` → ru (новый, пустой). `register-device` не пишет locale и отклоняет чужой
+  трек как USER_NOT_FOUND; `create-student` принимает `track`; teacher listStudents фильтруется по
+  URL-треку; CreateStudent — выбор RU/EN.
+- Добавлены `public/hanzi-data` (18 JSON, hanzi-writer-data 2.0.1; attribution/README) и
+  `public/images/lesson1/wb-dialogue-1..3.png` (3 картинки из Workbook 004 для «看图片，选择正确的对话»).
+- Миграции 0008/0009/0010 применены к Supabase; функции `submit-exam`, `register-device`,
+  `create-student` задеплоены. `check-device` не менялся.
 
-Блокер:
-- `SUPABASE_ACCESS_TOKEN` в `.env.local` истёк (CLI: 401 Invalid access token).
-  Нужен новый Personal Access Token; после замены в `.env.local` выполнять:
-  1. `npx supabase functions deploy submit-exam register-device create-student --project-ref qruuxrasxwdbzbzqmlhn --yes`
-     (если CLI не принимает список — по одному).
-  2. `node scripts/archive-old-lesson-01.mjs` (только один раз, пока активны 54 старых задания;
-     архивирует их: is_active=false, ordinal+=1000, сохраняет старые ответы/историю).
-  3. `npm run seed` → новые 160 задания + Lesson 2.
-  4. Пересобрать/перезапустить локальный预览 и обновить тесты под новый контент.
+Проверки (2026-12-23):
+- `npm run build` OK; `npm test` 51/51; `npm run test:db` 51/51; `content:check` OK; `i18n:check` OK.
+- Real API checks: wrong-track register-device → USER_NOT_FOUND; preview start total=43;
+  save-progress→start returns same resume_state; discard→new attempt; exam start returns deadline.
+- Browser checks (dev 5173, временные скрипты): single-track wrong link message; teacher EN/RU lists split;
+  Lesson2 locked → exam 80 unlock → empty Lesson2 opens; pinyin card, Hanzi Writer SVG, dictation reveal;
+  save → same task 15/80 resumes; No → 1/80; exam countdown, exit dialog (Yes/No), timer keeps running,
+  No continues, Yes exits with no result; expired exam auto-finalizes; RU QA login shows RU+ZH text;
+  create-student track=en stored and course assigned.
 
-Локальные проверки без деплоя уже зелёные: `npm run build`, `npm test` 51/51,
-`npm run test:db` 51/51, `npm run content:check`, `npm run i18n:check`.
-Старые `test:e2e`, `test:browser`, `test:flow`, `test:rules` рассчитаны на старые
-54 задания и общие треки — их надо переписать/заменить новыми тестами.
-
-Пока не сделано: деплой функций, seed, браузерная проверка новых фич, финальная
-правка PROJECT_SUMMARY (раздел 0), git push/Netlify. НЕ пушить до проверки.
+Ещё не сделано:
+- Owner manual acceptance via `start-local.bat` (qa_local EN, qa_ru RU; same password).
+- Old `test:e2e`, `test:browser`, `test:flow`, `test:rules`, `test:locale` scripts are still for old 54 tasks/shared accounts — rewrite later; don't count them as passed.
+- `git push` / Netlify not done. Local main has all previous unpushed commits + new work.
+  **ВАЖНО: production frontend still 170f3a7, but cloud backend/content are new — the old frontend cannot
+  render the new types, so the live Lesson 1 is currently broken. Do not let students use it; push after acceptance.**
+- PAT in `.env.local` (updated 2026-12-23) should be revoked after finishing.
 
 ---
 

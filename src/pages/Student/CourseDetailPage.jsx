@@ -152,7 +152,6 @@ export function CourseDetailPage() {
                   key={lesson.id}
                   type="button"
                   className="review-row"
-                  aria-disabled="true"
                   title={lockMsg}
                   style={{
                     width: '100%',
