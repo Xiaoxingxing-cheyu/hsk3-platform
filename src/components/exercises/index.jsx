@@ -429,13 +429,13 @@ export function PinyinCard({ exercise }) {
               </div>
               <div className="row" style={{ gap: 14, flexWrap: 'wrap' }}>
                 <span>
-                  <Bi ru="声母" en="Initial" zh="声母" inline />: <strong lang="en">{s.initial || '∅'}</strong>
+                  <Bi ru="Инициаль" en="Initial" zh="声母" inline />: <strong lang="en">{s.initial || '∅'}</strong>
                 </span>
                 <span>
-                  <Bi ru="韵母" en="Final" zh="韵母" inline />: <strong lang="en">{s.final || '—'}</strong>
+                  <Bi ru="Финаль" en="Final" zh="韵母" inline />: <strong lang="en">{s.final || '—'}</strong>
                 </span>
                 <span>
-                  <Bi ru="声调" en="Tone" zh="声调" inline />: <strong>{tone === 5 ? '·' : tone}</strong>
+                  <Bi ru="Тон" en="Tone" zh="声调" inline />: <strong>{tone === 5 ? '·' : tone}</strong>
                 </span>
               </div>
             </div>
