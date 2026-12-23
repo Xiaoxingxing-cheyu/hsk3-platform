@@ -22,9 +22,9 @@
 - 考试：默认 25 分钟绝对截止时间（本地 `.env.local` 已恢复 `VITE_EXAM_DURATION_MINUTES=25`，Netlify 未设该变量时默认 25；服务端上限 25 分钟，前端取本地与服务器截止时间中较早的一个）。此前 2 分钟仅用于本地快速验收，现已恢复为 25 分钟。**每次进入考试页都会先弹「考试须知」**（提示限时和“未答完自动退出并记录分数”），只有点击「继续考试」才创建/恢复 exam attempt 并开始倒计时；点击「退出考试」直接回课时页，不会创建 attempt。进入后显示倒计时；退出二次确认“是否退出当前考试？”；是=放弃本次 attempt 且不保存成绩，否=继续且计时不暂停；弹窗期间超时仍会自动结束，超时后自动 finalize。课时页 Lesson test 卡片也显示对应限时。**已实测通过。**
 - 单轨账号：`ivanov01 → EN`（其旧进度保留并归英语），`qa_local → EN`，新建 `qa_ru → RU`（密码同 `QAlocal2026!`，进度空）；`register-device` 拒绝错误链接并显示“用户不存在”；`create-student` 接受 track；教师端列表按当前链接过滤；创建学生表单加 RU/EN 选择。教师仍可登录两个链接。**已实测通过。**
 - 云端已应用迁移 `0008_new_exercise_types.sql`、`0009_single_track_accounts.sql`、`0010_graded_answers_only.sql`；`submit-exam`、`register-device`、`create-student` 三个 Edge Functions 已部署。
-- 旧前端和新后台/新题库已出现版本差：**当前 `https://hsk3-platform.netlify.app` 仍是旧前端 170f3a7，无法识别新题型**。验收通过后必须 `git push` 让 Netlify 构建新前端；在此之前不要让学生使用线上第一课。
+- **2026-12-23 已发布上线**：本地 `main` 已推送到 GitHub（从 `170f3a7` 到 `eef338d`，含 21 个待发布提交），Netlify 已构建新前端（新资源 `index-DrbdPIZa.js`）；生产站点 EN/RU 已登录验证 12/12 通过。线上已恢复与新题库匹配的新前端。
 - 当天后续补充已全部完成并验证：① 拼音组成卡每个汉字旁有独立朗读按钮（顶部整词朗读也保留）；② 题目内 ✕、页头返回箭头、浏览器返回都会弹出保存/退出窗口，并已测试连续多次返回；③ 浏览器识别不稳的单字语音目标已替换：「您」→「老师，您好」、「们」→「同学们好」、「好」→「好，谢谢」、「老师您好」→「大家好」。
-- 当前本地最新业务提交：`886c6f6`；所有改动均未推送。本地、线上与默认配置现已统一恢复为 25 分钟。
+- 最新业务提交 `886c6f6` 已包含在本次发布中；本地 `main` 与 `origin/main` 同步。本地、线上与默认配置现均为 25 分钟。
 
 **已验证（2026-12-23）：**
 
@@ -50,9 +50,9 @@ Edge Functions esbuild 语法打包 OK
 
 **还差：**
 
-1. 您在本机做最终人工验收（本地预览：qa_local 用于 `/en`，qa_ru 用于 `/ru`）。
+1. ✅ 本地人工验收已通过（含临时 2 分钟倒计时测试；现已恢复并统一为 25 分钟），并已发布上线。
 2. 旧的 `test:e2e`、`test:browser`、`test:flow`、`test:rules`、`test:locale` 仍按旧 54 题/共享账号写，尚未改写；目前不要把它们当作通过依据。
-3. 尚未 `git push` / Netlify 发布；线上前端仍是旧版 170f3a7。验收通过后一起推送此前未发布的内容和本次新功能。
+3. ✅ 2026-12-23 已执行 `git push origin main` 并完成 Netlify 生产部署；线上新前端已验证。
 
 
 ---
@@ -63,7 +63,7 @@ Edge Functions esbuild 语法打包 OK
 
 | 用途 | 链接 | 说明 |
 |---|---|---|
-| 代码仓库（GitHub，main） | <https://github.com/Xiaoxingxing-cheyu/hsk3-platform> | 本地有未推送提交，线上 `main` 目前是 `170f3a7` |
+| 代码仓库（GitHub，main） | <https://github.com/Xiaoxingxing-cheyu/hsk3-platform> | 已发布；本地与 origin/main 同步（2026-12-23） |
 | 线上网站 | <https://hsk3-platform.netlify.app> | Netlify 自动部署 |
 | 俄语登录入口 | <https://hsk3-platform.netlify.app/ru/login> | RU 轨 |
 | 英语登录入口 | <https://hsk3-platform.netlify.app/en/login> | EN 轨 |
@@ -143,7 +143,7 @@ Edge Functions esbuild 语法打包 OK
 - 登录用**用户名**，内部会映射成 `用户名@hsk3.local` 的 Supabase Auth 邮箱。
 - **没有公开注册**，学生账号由教师端创建。
 - 学生设备上限 **2 台**，教师 **5 台**；退出登录会释放设备槽，教师可重置学生设备。
-- 单轨账号（后端已生效，本地前端已实现，线上前端待推送）：`ivanov01` 固定为英语，`qa_local` 为英语，`qa_ru` 为俄语；学生不能登录另一个链接（提示“用户不存在”）。教师账号仍可登录两个链接，教师端按当前链接显示对应学生。旧线上前端还没有同步这次的界面改动。
+- 单轨账号（后端已生效，本地与线上前端均已上线）：`ivanov01` 固定为英语，`qa_local` 为英语，`qa_ru` 为俄语；学生不能登录另一个链接（提示“用户不存在”）。教师账号仍可登录两个链接，教师端按当前链接显示对应学生。
 - ⚠ 教师密码已在历史文档/聊天中出现过，建议之后修改。本文档请勿公开。
 
 ---
@@ -219,11 +219,11 @@ Edge Functions esbuild 语法打包 OK
 
 ### 4.1 代码与发布状态
 
-- 本地 `main` 含此前未发布的评分/本地预览/文档改动，加上本次新功能批次；**尚未推送**。远端 `origin/main` 仍是 `170f3a7`。
-- 线上 Netlify 前端仍是旧版 `170f3a7`（不能识别新的 stroke/pinyin/dictation 题型）。
+- **2026-12-23 已把本地 `main` 推送到 GitHub 并上线**：推送前 `origin/main` 为 `170f3a7`，本次 push 到 `eef338d`（21 个提交）；之后只有文档同步提交。Netlify 自动构建成功，线上新资源为 `index-DrbdPIZa.js`，可识别新的 stroke/pinyin/dictation 题型。
+- 生产站点 EN/RU 已验证：两入口 HTTP 200；登录、25 分钟限时文案、新课时状态、考试须知弹窗、EN Continue 后 `⏱ 25:00`、RU 退出考试回课时页，共 12/12 通过。
 - 云端 Supabase：迁移已应用到 `0010_graded_answers_only.sql`；`submit-exam`、`register-device`、`create-student` 已重新部署；`check-device` 未改。
 - 云端题库：第一课 160 个 active 题（预览 80 / 复习 70 / 考试 10）；旧 54 题已归档 inactive（保留旧尝试/答案历史）；第二课 0 题。
-- ⚠ **当前线上是旧前端 + 新后台 + 新题库**，线上第一课会显示“未知题型”。验收通过后需要立即 `git push` 触发 Netlify；在此之前不要让学生使用线上第一课。
+- **两轨确认（2026-12-23）**：`qa_local`（locale en）与 `qa_ru`（locale ru）指向同一课程 `86bea502-540d-4336-9e01-a654faa93176`、同一课次记录和同一组 160 个 active 题目/答案 key（ID 签名一致，预习 80/复习 70/考试 10）；代码共用同一套路由与页面组件，只在 `src/main.jsx` 根据 `/en` 或 `/ru` 前缀设置 `LocaleProvider`/basename，并从语言字段取俄语或英语。两轨没有分叉题库或逻辑。
 
 ### 4.2 账号与数据快照
 
@@ -290,19 +290,13 @@ Edge Functions esbuild 打包 OK
    - 单轨：EN 账号不能登 RU；RU 账号不能登 EN；教师按链接只看对应学生；创建学生可选 track
    - 上一批四规则：配对可取消、预习无分/全对、复习错题不计分、>80 门槛、考试错题只提示错误
 
-### 5.2 待发布
+### 5.2 已发布（2026-12-23）
 
-- 本地领先远端的所有提交尚未推送；验收通过后执行：
-
-```powershell
-cd C:\Users\86189\Documents\deepseek-harness\default-workspace\hsk3-platform
-git push
-```
-
-- 一次 push 触发 Netlify 生产部署（约 15 credits）。
-- 推送后线上前端才会支持新题型、单轨账号、计时和保存等；**在此之前线上第一课无法正常使用**。
-- 推送后请告知，我可以重新做线上验证。
-- 文档含账号密码；推送前如需控制可见范围请先处理第 2 节。
+- 本地验收通过后执行 `git push origin main`（从 `170f3a7` 到 `eef338d`），Netlify 自动构建并上线；线上新资源 `index-DrbdPIZa.js`。
+- 生产验收 12/12 通过：EN/RU 登录页 200、登录、25 分钟限时文案、课时页仅开始/已完成、考试须知双按钮、EN Continue 后 `⏱ 25:00`、RU 退出考试回课时页。
+- 两轨共库同题：同一课程/课次/160 题 ID；只按 `/en`、`/ru` 前缀切换界面语言。
+- 旧的 `test:e2e` / `test:browser` / `test:flow` / `test:rules` / `test:locale` 仍按旧 54 题写，尚未改写；不要作为通过依据。
+- 文档含账号密码；仓库可见范围请先处理第 2 节。
 
 ### 5.3 待后续开发 / 待定
 
@@ -380,6 +374,7 @@ npm run i18n:check
 | 2026-12-23（课时页状态） | 课时页所有模块进度只显示「开始 / 已完成」，删除百分比、继续、锁定、暂无练习等状态文字（锁定用置灰/点击提示保留）；视频与空模块显示开始；EN/RU 浏览器验证 8/8 |
 | 2026-12-23（考试须知+本地2分钟） | Lesson test 卡片显示限时；每次进入考试先弹考试须知（继续考试/退出考试）；只有点继续才创建 attempt 并启动倒计时；本地 `.env.local` 设 2 分钟验收，生产默认 25；EN/RU 浏览器验证 12/12 + 俄语弹窗通过 |
 | 2026-12-23（恢复25分钟） | 本地验收通过后，`.env.local` 的 VITE_EXAM_DURATION_MINUTES 从 2 恢复为 25；本地预览重新构建，页面/须知显示 25 分钟；生产默认仍 25 分钟；QA 进度保留 |
+| 2026-12-23（发布上线） | 确认 EN/RU 共用同一路由/组件/课程和 160 题 ID、仅语言不同；推送到 GitHub main，Netlify 生产构建成功（index-DrbdPIZa.js）；线上 EN/RU 登录、25 分钟文案和倒计时、考试须知验证 12/12 通过 |
 
 ---
 
