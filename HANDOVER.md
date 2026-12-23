@@ -710,7 +710,7 @@ credits Netlify (каждый production-деплой = 15 credits; 16.12.2026 �
 
 Сводка для владельца — `PROJECT_SUMMARY.md`, разделы 0 и 4–5. Статус: **код/миграции/функции/контент готовы в облаке, локальная проверка проведена; не запушено, ждёт ручной приёмки и git push**.
 
-Итог дня 23.12: `git status` чистый, последний бизнес-коммит `74e4b1f`; впереди origin/main на 13 коммитов (этот docs-sync — отдельно). Локальный preview остановлен, QA-аккаунты сброшены. Утром: `start-local.bat` → `qa_local` (/en) или `qa_ru` (/ru), пароль у обоих `QAlocal2026!`. Напоминание: production frontend старый, облако/контент новые — не пускать студентов до push.
+Обновление 23.12 (день): preview снова запущен для приёмки (`start-local.bat` → `qa_local` /en или `qa_ru` /ru, пароль `QAlocal2026!`). `qa_local` уже прошёл pre-study и сейчас в review — **не сбрасывать QA-прогресс**. Последний бизнес-коммит `99f6694` (плюс docs-sync); всё ещё не запушено. Напоминание: production frontend старый, облако/контент новые — не пускать студентов до push.
 
 Что сделано и уже в облаке:
 - Новый Lesson 1: preview 80 / review 70 / exam 10 = 160 активных заданий; Lesson 2 — пустые предпросмотр/повторение/тест. Старые 54 задания архивированы (`is_active=false`, `ordinal+1000`, история сохранена).
@@ -739,6 +739,7 @@ credits Netlify (каждый production-деплой = 15 credits; 16.12.2026 �
   create-student track=en stored and course assigned.
 - Follow-up 2 (23.12): all leave paths are guarded while a module is active: the runner ✕, the page-header back arrow (passed via `backRequest`), and browser Back (history guard entry + popstate). Both preview/review save dialog and exam exit confirmation use the same modal. Browser check: 11/11 (header back/No+Yes, browser Back/No+Yes repeatedly, exam browser-back timer, header back exam exit).
 - Follow-up 3 (23.12): single-character speech targets 您/们 were unstable in browser recognition. Preview speech targets changed: 您 → 老师，您好; 们 → 同学们好; 好 → 好，谢谢; 老师您好 → 大家好. Regenerated JSON and re-seeded cloud. API grade check: "老师你好" passes for 老师，您好; "同学们" passes for 同学们好; "好谢谢" passes for 好，谢谢; "大家好" passes.
+- Follow-up 4 (23.12): **ALL single-character speech targets removed**. Review: 茶→喝茶, 狗→小狗, 猫→小猫, 菜→蔬菜, 口→门口, 饭→吃饭, 喝→好喝, 二→第二; exam 茶→喝茶. `validate-content.mjs`, generator and unit test now reject speech targets with fewer than 2 Han characters. Added manual fallback on every speech exercise: "Не распознаётся? Введите текстом / Cannot recognize? Type it instead / 识别不出来？改为文字输入" → text input; recognition errors like network/not-allowed also auto-open the text input. Browser test with temp student (never touched QA): 6/6 passed; typed 你好 graded correct and stored on server. Unit tests now 52/52. QA current progress was preserved, local preview running.
 - Follow-up (23.12): PinyinCard has a separate speaker button on every syllable/character
   (`SpeakButton text={s.hanzi || s.text}`); browser check: on 你好 card three buttons read
   "你好" (word), "你", "好". Both QA accounts were reset after the check.
