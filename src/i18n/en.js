@@ -268,6 +268,12 @@ export default {
   'Требуется подключение Supabase': 'Supabase connection required',
   'У вас пока нет студентов. Создайте первый аккаунт.':
     'You have no students yet. Create the first account.',
+  'Введите логин студента для подтверждения:': "Type the student's username to confirm:",
+  'Это действие навсегда удалит студента, его аккаунт, назначенные курсы, прогресс, попытки, ответы и привязки устройств. Восстановить данные нельзя.':
+    'This permanently deletes the student, their account, course assignments, progress, attempts, answers and device bindings. This cannot be undone.',
+  Удалить: 'Delete',
+  'Удалить навсегда': 'Delete permanently',
+  'Удалить студента': 'Delete student',
   Управление: 'Manage',
   'Управление устройствами': 'Device management',
   Урок: 'Lesson',

@@ -6,7 +6,7 @@ import { Modal } from '../../components/common/Modal.jsx'
 import { EmptyState, ErrorState, LoadingScreen } from '../../components/common/States.jsx'
 import { useToast } from '../../components/common/Toast.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
-import { listStudents, resetStudentDevices, updateStudent } from '../../services/supabase/teacher.js'
+import { deleteStudent, listStudents, resetStudentDevices, updateStudent } from '../../services/supabase/teacher.js'
 import { formatDate, formatPercent } from '../../lib/format.js'
 import { useLocale } from '../../i18n/index.jsx'
 
@@ -15,6 +15,8 @@ export function StudentsPage() {
   const locale = useLocale()
   const { data: students, loading, error, reload } = useAsync(() => listStudents(), [])
   const [editing, setEditing] = useState(null)
+  const [deleting, setDeleting] = useState(null)
+  const [deleteConfirm, setDeleteConfirm] = useState('')
   const [busy, setBusy] = useState(false)
 
   async function handleResetDevices(student) {
@@ -54,6 +56,33 @@ export function StudentsPage() {
       })
       toast.success(locale === 'en' ? 'Saved / 已保存' : 'Сохранено / 已保存')
       setEditing(null)
+      await reload()
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function closeDelete() {
+    if (busy) return
+    setDeleting(null)
+    setDeleteConfirm('')
+  }
+
+  async function handleDelete(e) {
+    e.preventDefault()
+    if (!deleting || busy || deleteConfirm.trim() !== deleting.username) return
+    setBusy(true)
+    try {
+      await deleteStudent(deleting.id, deleteConfirm.trim())
+      toast.success(
+        locale === 'en'
+          ? `Student ${deleting.username} deleted / 已删除学生`
+          : `Студент ${deleting.username} удалён / 已删除学生`,
+      )
+      setDeleting(null)
+      setDeleteConfirm('')
       await reload()
     } catch (err) {
       toast.error(err.message)
@@ -167,6 +196,19 @@ export function StudentsPage() {
                           <Bi ru="Сброс устройств" zh="重置设备" />
                         </span>
                       </button>
+                      <button
+                        type="button"
+                        className="btn btn--warn btn--sm"
+                        disabled={busy}
+                        onClick={() => {
+                          setDeleteConfirm('')
+                          setDeleting(s)
+                        }}
+                      >
+                        <span className="btn__inner">
+                          <Bi ru="Удалить" en="Delete" zh="删除" />
+                        </span>
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -229,6 +271,66 @@ export function StudentsPage() {
             <p className="xs muted">
               <Bi ru="Логин изменить нельзя." zh="用户名不可修改。" />
             </p>
+          </form>
+        ) : null}
+      </Modal>
+
+      <Modal
+        open={Boolean(deleting)}
+        titleRu="Удалить студента"
+        titleEn="Delete student"
+        titleZh="删除学生"
+        onClose={closeDelete}
+        footer={
+          <>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={closeDelete} disabled={busy}>
+              <BtnLabel ru="Отмена" zh="取消" />
+            </button>
+            <button
+              type="submit"
+              form="delete-student-form"
+              className="btn btn--warn btn--sm"
+              disabled={busy || deleteConfirm.trim() !== (deleting?.username || '')}
+            >
+              <BtnLabel ru="Удалить навсегда" en="Delete permanently" zh="永久删除" />
+            </button>
+          </>
+        }
+      >
+        {deleting ? (
+          <form id="delete-student-form" onSubmit={handleDelete}>
+            <div className="alert alert--warn" style={{ marginBottom: 12 }}>
+              <span className="alert__icon">⚠️</span>
+              <div>
+                <Bi
+                  ru="Это действие навсегда удалит студента, его аккаунт, назначенные курсы, прогресс, попытки, ответы и привязки устройств. Восстановить данные нельзя."
+                  en="This permanently deletes the student, their account, course assignments, progress, attempts, answers and device bindings. This cannot be undone."
+                  zh="此操作将永久删除该学生及其账号、课程分配、学习进度、答题记录、答案和设备绑定，且无法恢复。"
+                />
+              </div>
+            </div>
+            <p className="small" style={{ marginBottom: 10 }}>
+              <strong>{deleting.display_name || '—'}</strong>{' '}
+              <span className="mono">({deleting.username})</span>
+            </p>
+            <div className="field">
+              <label className="field__label" htmlFor="delete-student-confirm">
+                <Bi
+                  ru="Введите логин студента для подтверждения:"
+                  en="Type the student's username to confirm:"
+                  zh="请输入学生用户名以确认："
+                />
+              </label>
+              <input
+                id="delete-student-confirm"
+                className="input"
+                autoComplete="off"
+                value={deleteConfirm}
+                disabled={busy}
+                onChange={(e) => setDeleteConfirm(e.target.value)}
+                placeholder={deleting.username}
+              />
+            </div>
           </form>
         ) : null}
       </Modal>

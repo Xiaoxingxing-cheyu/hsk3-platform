@@ -133,6 +133,15 @@ export async function updateStudent(studentId, { displayName, password }) {
   return data.student
 }
 
+/** Permanently delete a student owned by the signed-in teacher. */
+export async function deleteStudent(studentId, confirmUsername) {
+  const data = await callFunction('delete-student', {
+    student_id: studentId,
+    confirm_username: confirmUsername,
+  })
+  return data.deleted
+}
+
 /** Revoke every device binding of a student (teacher only). */
 export async function resetStudentDevices(studentId) {
   return callFunction('register-device', { action: 'reset', student_id: studentId })

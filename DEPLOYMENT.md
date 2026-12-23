@@ -105,6 +105,7 @@ npx supabase link --project-ref <project-ref>
 npx supabase functions deploy register-device
 npx supabase functions deploy check-device
 npx supabase functions deploy create-student
+npx supabase functions deploy delete-student
 npx supabase functions deploy submit-exam
 ```
 
@@ -136,6 +137,7 @@ npx supabase secrets set ALLOWED_ORIGINS="https://your-app.vercel.app,http://loc
 npx supabase functions deploy register-device --project-ref <ref> --yes
 npx supabase functions deploy check-device    --project-ref <ref> --yes
 npx supabase functions deploy create-student  --project-ref <ref> --yes
+npx supabase functions deploy delete-student    --project-ref <ref> --yes
 npx supabase functions deploy submit-exam     --project-ref <ref> --yes
 ```
 
