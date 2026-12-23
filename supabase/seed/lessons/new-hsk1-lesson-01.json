@@ -2779,24 +2779,24 @@
               "en": "Say it aloud.",
               "zh": "请大声朗读。",
               "skill": "speaking",
-              "say": "茶",
-              "pinyin": "chá",
+              "say": "喝茶",
+              "pinyin": "hē chá",
               "translation": {
-                "ru": "чай",
-                "en": "tea",
-                "zh": "茶"
+                "ru": "пить чай",
+                "en": "drink tea",
+                "zh": "喝茶"
               }
             },
             "options": [],
             "media": {},
             "answer": {
-              "target": "茶",
+              "target": "喝茶",
               "min_similarity": 0.8
             },
             "explanation": {
-              "ru": "chá",
-              "en": "chá",
-              "zh": "chá"
+              "ru": "hē chá",
+              "en": "hē chá",
+              "zh": "hē chá"
             }
           },
           {
@@ -2807,24 +2807,24 @@
               "en": "Say it aloud.",
               "zh": "请大声朗读。",
               "skill": "speaking",
-              "say": "狗",
-              "pinyin": "gǒu",
+              "say": "小狗",
+              "pinyin": "xiǎo gǒu",
               "translation": {
-                "ru": "собака",
-                "en": "dog",
-                "zh": "狗"
+                "ru": "маленькая собака, щенок",
+                "en": "puppy",
+                "zh": "小狗"
               }
             },
             "options": [],
             "media": {},
             "answer": {
-              "target": "狗",
+              "target": "小狗",
               "min_similarity": 0.8
             },
             "explanation": {
-              "ru": "gǒu",
-              "en": "gǒu",
-              "zh": "gǒu"
+              "ru": "xiǎo gǒu",
+              "en": "xiǎo gǒu",
+              "zh": "xiǎo gǒu"
             }
           },
           {
@@ -2835,24 +2835,24 @@
               "en": "Say it aloud.",
               "zh": "请大声朗读。",
               "skill": "speaking",
-              "say": "猫",
-              "pinyin": "māo",
+              "say": "小猫",
+              "pinyin": "xiǎo māo",
               "translation": {
-                "ru": "кошка",
-                "en": "cat",
-                "zh": "猫"
+                "ru": "котёнок",
+                "en": "kitten",
+                "zh": "小猫"
               }
             },
             "options": [],
             "media": {},
             "answer": {
-              "target": "猫",
+              "target": "小猫",
               "min_similarity": 0.8
             },
             "explanation": {
-              "ru": "māo",
-              "en": "māo",
-              "zh": "māo"
+              "ru": "xiǎo māo",
+              "en": "xiǎo māo",
+              "zh": "xiǎo māo"
             }
           },
           {
@@ -2863,24 +2863,24 @@
               "en": "Say it aloud.",
               "zh": "请大声朗读。",
               "skill": "speaking",
-              "say": "菜",
-              "pinyin": "cài",
+              "say": "蔬菜",
+              "pinyin": "shūcài",
               "translation": {
                 "ru": "овощи",
                 "en": "vegetables",
-                "zh": "菜"
+                "zh": "蔬菜"
               }
             },
             "options": [],
             "media": {},
             "answer": {
-              "target": "菜",
+              "target": "蔬菜",
               "min_similarity": 0.8
             },
             "explanation": {
-              "ru": "cài",
-              "en": "cài",
-              "zh": "cài"
+              "ru": "shūcài",
+              "en": "shūcài",
+              "zh": "shūcài"
             }
           },
           {
@@ -2947,24 +2947,24 @@
               "en": "Say it aloud.",
               "zh": "请大声朗读。",
               "skill": "speaking",
-              "say": "口",
-              "pinyin": "kǒu",
+              "say": "门口",
+              "pinyin": "ménkǒu",
               "translation": {
-                "ru": "рот",
-                "en": "mouth",
-                "zh": "口"
+                "ru": "вход, дверь",
+                "en": "doorway",
+                "zh": "门口"
               }
             },
             "options": [],
             "media": {},
             "answer": {
-              "target": "口",
+              "target": "门口",
               "min_similarity": 0.8
             },
             "explanation": {
-              "ru": "kǒu",
-              "en": "kǒu",
-              "zh": "kǒu"
+              "ru": "ménkǒu",
+              "en": "ménkǒu",
+              "zh": "ménkǒu"
             }
           },
           {
@@ -2975,24 +2975,24 @@
               "en": "Say it aloud.",
               "zh": "请大声朗读。",
               "skill": "speaking",
-              "say": "饭",
-              "pinyin": "fàn",
+              "say": "吃饭",
+              "pinyin": "chīfàn",
               "translation": {
-                "ru": "еда, рис",
-                "en": "meal, cooked rice",
-                "zh": "饭"
+                "ru": "есть, обедать",
+                "en": "eat a meal",
+                "zh": "吃饭"
               }
             },
             "options": [],
             "media": {},
             "answer": {
-              "target": "饭",
+              "target": "吃饭",
               "min_similarity": 0.8
             },
             "explanation": {
-              "ru": "fàn",
-              "en": "fàn",
-              "zh": "fàn"
+              "ru": "chīfàn",
+              "en": "chīfàn",
+              "zh": "chīfàn"
             }
           },
           {
@@ -3003,24 +3003,24 @@
               "en": "Say it aloud.",
               "zh": "请大声朗读。",
               "skill": "speaking",
-              "say": "喝",
-              "pinyin": "hē",
+              "say": "好喝",
+              "pinyin": "hǎohē",
               "translation": {
-                "ru": "пить",
-                "en": "to drink",
-                "zh": "喝"
+                "ru": "вкусный (о напитке)",
+                "en": "tasty (to drink)",
+                "zh": "好喝"
               }
             },
             "options": [],
             "media": {},
             "answer": {
-              "target": "喝",
+              "target": "好喝",
               "min_similarity": 0.8
             },
             "explanation": {
-              "ru": "hē",
-              "en": "hē",
-              "zh": "hē"
+              "ru": "hǎohē",
+              "en": "hǎohē",
+              "zh": "hǎohē"
             }
           },
           {
@@ -3031,24 +3031,24 @@
               "en": "Say it aloud.",
               "zh": "请大声朗读。",
               "skill": "speaking",
-              "say": "二",
-              "pinyin": "èr",
+              "say": "第二",
+              "pinyin": "dì èr",
               "translation": {
-                "ru": "два",
-                "en": "two",
-                "zh": "二"
+                "ru": "второй",
+                "en": "second",
+                "zh": "第二"
               }
             },
             "options": [],
             "media": {},
             "answer": {
-              "target": "二",
+              "target": "第二",
               "min_similarity": 0.8
             },
             "explanation": {
-              "ru": "èr",
-              "en": "èr",
-              "zh": "èr"
+              "ru": "dì èr",
+              "en": "dì èr",
+              "zh": "dì èr"
             }
           },
           {
@@ -4720,24 +4720,24 @@
               "en": "Say it aloud.",
               "zh": "请大声朗读。",
               "skill": "speaking",
-              "say": "茶",
-              "pinyin": "chá",
+              "say": "喝茶",
+              "pinyin": "hē chá",
               "translation": {
-                "ru": "чай",
-                "en": "tea",
-                "zh": "茶"
+                "ru": "пить чай",
+                "en": "drink tea",
+                "zh": "喝茶"
               }
             },
             "options": [],
             "media": {},
             "answer": {
-              "target": "茶",
+              "target": "喝茶",
               "min_similarity": 0.8
             },
             "explanation": {
-              "ru": "chá",
-              "en": "chá",
-              "zh": "chá"
+              "ru": "hē chá",
+              "en": "hē chá",
+              "zh": "hē chá"
             }
           },
           {

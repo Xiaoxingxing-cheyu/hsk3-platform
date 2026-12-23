@@ -89,6 +89,17 @@ describe('new Lesson 1 content from the textbook and workbook', () => {
       }
     }
   })
+
+  it('never uses an isolated single-Han-character speech-recognition target', () => {
+    for (const list of [preview, review, exam]) {
+      for (const exercise of list) {
+        if (exercise.type !== 'speech') continue
+        const target = String(exercise.answer?.target ?? '')
+        const hanziCount = (target.match(/[\u3400-\u9fff]/g) || []).length
+        expect(hanziCount, `speech target "${target}"`).toBeGreaterThanOrEqual(2)
+      }
+    }
+  })
 })
 
 describe('lesson and level access rules', () => {

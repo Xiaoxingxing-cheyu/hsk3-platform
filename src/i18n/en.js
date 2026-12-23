@@ -15,6 +15,10 @@ export default {
   'Не засчитано': 'Not scored',
   'Не удалось загрузить анимацию. Напишите иероглиф по образцу.':
     'Could not load the animation. Copy the character outline.',
+  'Введите то, что вы прочитали. Ответ будет проверен.':
+    'Type what you read aloud. It will be checked.',
+  'Вернуться к микрофону': 'Back to microphone',
+  'Не распознаётся? Введите текстом': 'Cannot recognize? Type it instead',
   '声母': 'Initial',
   '韵母': 'Final',
   '声调': 'Tone',

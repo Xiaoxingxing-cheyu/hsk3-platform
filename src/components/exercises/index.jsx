@@ -881,6 +881,7 @@ export function SpeechExercise({ exercise, response, onChange, disabled }) {
   const [listening, setListening] = useState(false)
   const [error, setError] = useState(null)
   const [speaking, setSpeaking] = useState(false)
+  const [manual, setManual] = useState(false)
   const speakingRef = useRef(false)
   const stopRef = useRef(null)
   const supported = isSpeechRecognitionSupported()
@@ -893,6 +894,20 @@ export function SpeechExercise({ exercise, response, onChange, disabled }) {
       if (speakingRef.current) stopSpeaking()
     }
   }, [])
+
+  useEffect(() => {
+    setManual(false)
+    setError(null)
+    setListening(false)
+    stopRef.current?.stop?.()
+  }, [exercise.id])
+
+  function switchToManual() {
+    stopRef.current?.stop?.()
+    setListening(false)
+    setError(null)
+    setManual(true)
+  }
 
   function start() {
     if (disabled) return
@@ -908,6 +923,9 @@ export function SpeechExercise({ exercise, response, onChange, disabled }) {
       onError: (code) => {
         setListening(false)
         setError(code)
+        if (['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported', 'network', 'start-failed'].includes(code)) {
+          setManual(true)
+        }
       },
       onEnd: () => setListening(false),
     })
@@ -954,15 +972,23 @@ export function SpeechExercise({ exercise, response, onChange, disabled }) {
         </button>
       ) : null}
 
-      {!supported ? (
+      {!supported || manual ? (
         <div className="alert alert--warn" style={{ marginBottom: 0, textAlign: 'left' }}>
           <span className="alert__icon">⚠️</span>
           <div>
             <div>
-              <Bi
-                ru="Голосовое распознавание недоступно в этом браузере. Введите предложение вручную — ответ будет проверен."
-                zh="此浏览器不支持语音识别，请手动输入句子，系统仍会正常评分。"
-              />
+              {supported ? (
+                <Bi
+                  ru="Введите то, что вы прочитали. Ответ будет проверен."
+                  en="Type what you read aloud. It will be checked."
+                  zh="请输入你朗读的内容，系统会正常检查。"
+                />
+              ) : (
+                <Bi
+                  ru="Голосовое распознавание недоступно в этом браузере. Введите предложение вручную — ответ будет проверен."
+                  zh="此浏览器不支持语音识别，请手动输入句子，系统仍会正常评分。"
+                />
+              )}
             </div>
             <input
               type="text"
@@ -974,18 +1000,43 @@ export function SpeechExercise({ exercise, response, onChange, disabled }) {
               onChange={(e) => onChange({ transcript: e.target.value })}
               placeholder={locale === 'en' ? 'Type the sentence here' : 'Введите предложение здесь'}
             />
+            {supported ? (
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                style={{ marginTop: 10 }}
+                disabled={disabled}
+                onClick={() => setManual(false)}
+              >
+                <Bi ru="Вернуться к микрофону" en="Back to microphone" zh="返回语音输入" inline />
+              </button>
+            ) : null}
           </div>
         </div>
       ) : (
-        <button
-          type="button"
-          className={`mic-btn ${listening ? 'is-listening' : ''}`}
-          onClick={start}
-          disabled={disabled || listening}
-          aria-label={locale === 'en' ? 'Start recording' : 'Начать запись'}
-        >
-          🎤
-        </button>
+        <>
+          <button
+            type="button"
+            className={`mic-btn ${listening ? 'is-listening' : ''}`}
+            onClick={start}
+            disabled={disabled || listening}
+            aria-label={locale === 'en' ? 'Start recording' : 'Начать запись'}
+          >
+            🎤
+          </button>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={switchToManual}
+            disabled={disabled}
+          >
+            <Bi
+              ru="Не распознаётся? Введите текстом"
+              en="Cannot recognize? Type it instead"
+              zh="识别不出来？改为文字输入"
+            />
+          </button>
+        </>
       )}
 
       {listening ? (

@@ -556,7 +556,23 @@ for (const item of [
   )))
 }
 
-for (const item of [wb('茶'), wb('狗'), wb('猫'), wb('菜'), wb('杯子'), wb('鸡蛋'), wb('口'), wb('饭'), wb('喝'), wb('二'), wb('朋友'), wb('面包'), wb('妹妹'), wb('房间'), wb('电脑')]) {
+// Speech-recognition targets must contain at least two Han characters: a
+// browser language model often returns a homophone or nothing for one
+// isolated function character (e.g. 您 → 你, 们 → 门). Single-character
+// workbook words are therefore practised inside natural phrases.
+const reviewSpeechItems = [
+  { hanzi: '喝茶', pinyin: 'hē chá', ru: 'пить чай', en: 'drink tea' },
+  { hanzi: '小狗', pinyin: 'xiǎo gǒu', ru: 'маленькая собака, щенок', en: 'puppy' },
+  { hanzi: '小猫', pinyin: 'xiǎo māo', ru: 'котёнок', en: 'kitten' },
+  { hanzi: '蔬菜', pinyin: 'shūcài', ru: 'овощи', en: 'vegetables' },
+  wb('杯子'), wb('鸡蛋'),
+  { hanzi: '门口', pinyin: 'ménkǒu', ru: 'вход, дверь', en: 'doorway' },
+  { hanzi: '吃饭', pinyin: 'chīfàn', ru: 'есть, обедать', en: 'eat a meal' },
+  { hanzi: '好喝', pinyin: 'hǎohē', ru: 'вкусный (о напитке)', en: 'tasty (to drink)' },
+  { hanzi: '第二', pinyin: 'dì èr', ru: 'второй', en: 'second' },
+  wb('朋友'), wb('面包'), wb('妹妹'), wb('房间'), wb('电脑'),
+]
+for (const item of reviewSpeechItems) {
   review.push(speechEx(item))
 }
 
@@ -662,7 +678,7 @@ review.push({
 /* -------------------------------------------------------------------------- */
 
 const exam = []
-exam.push(speechEx(wb('茶')))
+exam.push(speechEx({ hanzi: '喝茶', pinyin: 'hē chá', ru: 'пить чай', en: 'drink tea' }))
 exam.push(speechEx(word('老师')))
 exam.push(initialInput({ finalMarked: 'à', initial: 'b', audio: '爸', sample: 'bà', wordChar: '爸' }))
 exam.push(initialInput({ finalMarked: 'ěng', initial: 'd', audio: '等', sample: 'děng', wordChar: '等' }))
@@ -698,6 +714,16 @@ exam.push({
 if (preview.length !== 80) throw new Error(`preview must be 80, got ${preview.length}`)
 if (review.length !== 70) throw new Error(`review must be 70, got ${review.length}`)
 if (exam.length !== 10) throw new Error(`exam must be 10, got ${exam.length}`)
+for (const list of [preview, review, exam]) {
+  for (const exercise of list) {
+    if (exercise.type !== 'speech') continue
+    const target = String(exercise.answer?.target ?? exercise.prompt?.say ?? '')
+    const hanziCount = (target.match(/[\u3400-\u9fff]/g) || []).length
+    if (hanziCount < 2) {
+      throw new Error(`speech target too short for stable recognition: "${target}" (${hanziCount} hanzi)`)
+    }
+  }
+}
 
 const lesson1 = {
   ordinal: 1,

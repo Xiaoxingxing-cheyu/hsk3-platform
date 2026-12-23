@@ -106,8 +106,16 @@ for (const file of files) {
             fail(name, `${where}: пустой accepted`)
           }
         }
-        if (ex.type === 'speech' && !ex.answer?.target) {
-          fail(name, `${where}: нет target`)
+        if (ex.type === 'speech') {
+          const target = String(ex.answer?.target ?? '')
+          if (!target) {
+            fail(name, `${where}: нет target`)
+          } else if ((target.match(/[\u3400-\u9fff]/g) || []).length < 2) {
+            fail(
+              name,
+              `${where}: speech target "${target}" contains fewer than 2 Han characters — single-character recognition is unstable`,
+            )
+          }
         }
       })
 
