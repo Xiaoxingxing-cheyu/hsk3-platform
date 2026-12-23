@@ -44,6 +44,13 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
   const finishRef = useRef(null)
   const handledBackRequestRef = useRef(backRequest)
   const pendingHeaderBackRef = useRef(false)
+  const autoSaveReadyRef = useRef(false)
+  const autoSaveBlockedRef = useRef(false)
+  const autoSaveSnapshotRef = useRef(null)
+  const autoSaveInFlightRef = useRef(false)
+  const autoSavePendingRef = useRef(false)
+  const autoSaveFlushRef = useRef(null)
+  const lastAutoSaveErrorAtRef = useRef(0)
 
   const entry = queue[index]
   const current = entry?.exercise
@@ -60,9 +67,33 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
   const stateRef = useRef({ index, attemptId })
   stateRef.current = { index, attemptId }
 
+  // Automatic draft snapshot. It is written after every settled state change,
+  // so a phone pull-to-refresh or an accidental reload resumes exactly here.
+  autoSaveSnapshotRef.current =
+    attemptId &&
+    autoSaveReadyRef.current &&
+    !autoSaveBlockedRef.current &&
+    !summary &&
+    !fatalError
+      ? {
+          attemptId,
+          state: {
+            v: 1,
+            queue: queue.map((item) => ({ id: item.exercise.id, redo: Boolean(item.redo) })),
+            index,
+            wrongCount,
+            answers,
+            xp,
+            response,
+            result,
+          },
+        }
+      : null
+
   // ---- start the attempt on the server ---------------------------------
   useEffect(() => {
     let cancelled = false
+    autoSaveReadyRef.current = false
     ;(async () => {
       try {
         const data = await callFunction('submit-exam', {
@@ -111,6 +142,8 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
             setResult(saved.result ?? null)
           }
         }
+        autoSaveBlockedRef.current = false
+        autoSaveReadyRef.current = true
       } catch (err) {
         if (cancelled) return
         setFatalError(err.message)
@@ -199,6 +232,63 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
     }
   }
   finishRef.current = finish
+
+  async function flushAutoSave() {
+    if (autoSaveInFlightRef.current) {
+      autoSavePendingRef.current = true
+      return
+    }
+    const snapshot = autoSaveSnapshotRef.current
+    if (!snapshot) return
+    autoSaveInFlightRef.current = true
+    try {
+      await callFunction('submit-exam', {
+        action: 'save-progress',
+        attempt_id: snapshot.attemptId,
+        state: snapshot.state,
+      })
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.warn('[autosave]', err)
+      const now = Date.now()
+      if (now - lastAutoSaveErrorAtRef.current > 30000) {
+        lastAutoSaveErrorAtRef.current = now
+        toast.error(
+          locale === 'en'
+            ? 'Auto-save failed. Please keep this page open and check your connection.'
+            : 'Не удалось автоматически сохранить прогресс. Не закрывайте страницу и проверьте подключение.',
+        )
+      }
+    } finally {
+      autoSaveInFlightRef.current = false
+      if (autoSavePendingRef.current) {
+        autoSavePendingRef.current = false
+        autoSaveFlushRef.current?.()
+      }
+    }
+  }
+  autoSaveFlushRef.current = flushAutoSave
+
+  useEffect(() => {
+    if (!autoSaveSnapshotRef.current) return undefined
+    const timer = window.setTimeout(() => {
+      autoSaveFlushRef.current?.()
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [attemptId, summary, fatalError, busy, index, queue, wrongCount, answers, xp, response, result])
+
+  // Native browser confirmation for an accidental reload/close. The wording
+  // is controlled by the browser; iOS/Safari may choose not to show it, which
+  // is why the auto-save above is the reliable safety net.
+  useEffect(() => {
+    if (!attemptId || summary || fatalError) return undefined
+    const onBeforeUnload = (event) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [attemptId, summary, fatalError])
 
   // Absolute exam deadline. A modal being open does not pause the
   // countdown; the timer is based on the server-provided started_at/deadline.
@@ -414,6 +504,8 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
 
   async function discardAndExit() {
     if (!attemptId || busy) return
+    autoSaveBlockedRef.current = true
+    autoSaveSnapshotRef.current = null
     if (isExam) timeoutFiredRef.current = true
     setBusy(true)
     try {
@@ -422,6 +514,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
       onExit?.()
     } catch (err) {
       if (isExam) timeoutFiredRef.current = false
+      autoSaveBlockedRef.current = false
       toast.error(err.message)
     } finally {
       setBusy(false)

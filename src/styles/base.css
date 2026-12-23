@@ -13,6 +13,10 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+  /* Stop Chrome Android's pull-to-refresh gesture from reloading an active
+     lesson. Reliable progress continuity comes from the auto-save snapshot;
+     this only prevents the accidental gesture where the browser supports it. */
+  overscroll-behavior-y: none;
 }
 
 html {
