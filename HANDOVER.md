@@ -712,6 +712,8 @@ credits Netlify (каждый production-деплой = 15 credits; 16.12.2026 �
 
 Итог 23.12 (вечер): локальный preview остановлен (порт 4173 свободен), QA-прогресс не сбрасывался. Последний релиз — `c7f6983` (delete-student, RU pinyin labels, autosave); GitHub main = c7f6983 + docs-sync, Netlify production проверен 12/12: RU labels, autosave+reload+beforeunload+overscroll, учительское удаление ученика, 25-минутный таймер. В production 25 минут; входы /en и /ru работают.
 
+Следующий шаг (24.12): владелец загрузит материалы Lesson 2 (учебник/рабочая тетрадь); после этого сгенерировать задания второго урока. Пока Lesson 2 — только пустые модули.
+
 Что сделано и уже в облаке:
 - Новый Lesson 1: preview 80 / review 70 / exam 10 = 160 активных заданий; Lesson 2 — пустые предпросмотр/повторение/тест. Старые 54 задания архивированы (`is_active=false`, `ordinal+1000`, история сохранена).
 - Новые типы `stroke`, `pinyin`, `dictation` — учебные карточки (не входят в score):
