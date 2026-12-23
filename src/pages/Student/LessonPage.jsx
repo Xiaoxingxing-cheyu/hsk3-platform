@@ -6,7 +6,7 @@ import { useToast } from '../../components/common/Toast.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
 import { getCourse, getLesson, listExercises } from '../../services/supabase/courses.js'
 import { listMyProgress } from '../../services/supabase/progress.js'
-import { formatPercent, MODULE_LABELS } from '../../lib/format.js'
+import { MODULE_LABELS } from '../../lib/format.js'
 import { isLessonLocked, LESSON_LOCK_MESSAGE } from '../../lib/lessonAccess.js'
 import { useLocale } from '../../i18n/index.jsx'
 
@@ -170,9 +170,9 @@ export function LessonPage() {
       <div className="module-grid">
         {MODULES.map((m) => {
           const st = byModule[m.key]
-          const done = st?.status === 'completed'
-          const pct = st?.completion_pct ?? 0
           const count = counts[m.key]
+          const hasQuestions = m.key !== 'video' && Number(count ?? 0) > 0
+          const done = hasQuestions && st?.status === 'completed'
           const empty = m.key !== 'video' && count === 0
           const gated = m.key === 'review' && !previewDone
 
@@ -194,24 +194,11 @@ export function LessonPage() {
               </div>
               <div className="module-card__status">
                 <span>
-                  {empty ? (
-                    <Bi ru="Нет заданий" zh="暂无练习" inline />
-                  ) : gated ? (
-                    <Bi ru="Заблокировано" en="Locked" zh="未解锁" inline />
-                  ) : done ? (
-                    <Bi ru="Завершено" zh="已完成" inline />
-                  ) : st ? (
-                    <Bi ru="Продолжить" zh="继续" inline />
+                  {done ? (
+                    <Bi ru="Завершено" en="Completed" zh="已完成" inline />
                   ) : (
-                    <Bi ru="Начать" zh="开始" inline />
+                    <Bi ru="Начать" en="Start" zh="开始" inline />
                   )}
-                </span>
-                <span>
-                  {gated || m.key === 'video' || m.key === 'preview'
-                    ? '—'
-                    : done
-                      ? formatPercent(st?.best_score ?? pct)
-                      : `${pct}%`}
                 </span>
               </div>
             </>
@@ -294,10 +281,12 @@ export function LessonPage() {
         <div className="stack stack--sm">
           {['preview', 'video', 'review', 'exam'].map((m) => {
             const st = byModule[m]
+            const hasQuestions = m !== 'video' && Number(counts[m] ?? 0) > 0
+            const done = hasQuestions && st?.status === 'completed'
             return (
               <div key={m} className="review-row">
-                <span className={`review-row__idx ${st?.status === 'completed' ? 'review-row--ok' : ''}`}>
-                  {st?.status === 'completed' ? '✓' : '·'}
+                <span className={`review-row__idx ${done ? 'review-row--ok' : ''}`}>
+                  {done ? '✓' : '·'}
                 </span>
                 <span style={{ flex: 1 }}>
                   <Bi
@@ -308,18 +297,10 @@ export function LessonPage() {
                   />
                 </span>
                 <span className="small muted">
-                  {st ? (
-                    m === 'preview' ? (
-                      st.status === 'completed' ? (
-                        '✓'
-                      ) : (
-                        '—'
-                      )
-                    ) : (
-                      `${st.completion_pct}%`
-                    )
+                  {done ? (
+                    <Bi ru="Завершено" en="Completed" zh="已完成" inline />
                   ) : (
-                    <Bi ru="не начато" zh="未开始" inline />
+                    <Bi ru="Начать" en="Start" zh="开始" inline />
                   )}
                 </span>
               </div>
