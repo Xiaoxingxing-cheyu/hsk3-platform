@@ -125,6 +125,10 @@ Edge Functions, поэтому вход и оценка работают и с �
 VITE_SUPABASE_URL=https://<project-ref>.supabase.co
 VITE_SUPABASE_ANON_KEY=<anon public key>
 
+# Необязательно: лимит времени итогового теста в минутах (по умолчанию 25).
+# Для короткой локальной проверки можно поставить 2; это только локально.
+VITE_EXAM_DURATION_MINUTES=25
+
 # Только для локальных скриптов (никогда не попадает в сборку)
 SUPABASE_SERVICE_ROLE_KEY=<service_role key>
 ```

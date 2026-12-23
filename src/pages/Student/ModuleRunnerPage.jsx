@@ -2,9 +2,10 @@
  * Focused module runner shell (preview / review / exam).
  * Renders outside the main navigation shell so the learner stays focused.
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Bi, BtnLabel } from '../../components/common/Bi.jsx'
+import { Modal } from '../../components/common/Modal.jsx'
 import { EmptyState, ErrorState, LoadingScreen } from '../../components/common/States.jsx'
 import { ExerciseRunner } from '../../components/lesson/ExerciseRunner.jsx'
 import { useAsync } from '../../features/common/useAsync.js'
@@ -13,6 +14,7 @@ import { listMyProgress } from '../../services/supabase/progress.js'
 import { useLocale } from '../../i18n/index.jsx'
 import { MODULE_LABELS } from '../../lib/format.js'
 import { isLessonLocked, LESSON_LOCK_MESSAGE } from '../../lib/lessonAccess.js'
+import { EXAM_DURATION_MINUTES } from '../../config/exam.js'
 
 export function ModuleRunnerPage({ module }) {
   const { lessonId } = useParams()
@@ -20,6 +22,11 @@ export function ModuleRunnerPage({ module }) {
   const navigate = useNavigate()
   const [runKey, setRunKey] = useState(0)
   const [backRequestCount, setBackRequestCount] = useState(0)
+  const [examConfirmed, setExamConfirmed] = useState(false)
+
+  useEffect(() => {
+    setExamConfirmed(false)
+  }, [lessonId, module])
 
   const { data, loading, error, reload } = useAsync(async () => {
     const lesson = await getLesson(lessonId)
@@ -49,7 +56,10 @@ export function ModuleRunnerPage({ module }) {
   const moduleLocked = module === 'review' ? !previewDone : module === 'exam' ? !reviewPassed : false
   const locked = Boolean(data?.lessonLocked) || moduleLocked
   const runnerActive = Boolean(
-    !loading && !error && data?.lesson && !locked && data.exercises.length > 0,
+    !loading && !error && data?.lesson && !locked && data.exercises.length > 0 && (module !== 'exam' || examConfirmed),
+  )
+  const showExamIntro = Boolean(
+    module === 'exam' && !examConfirmed && !loading && !error && data?.lesson && !locked && data.exercises.length > 0,
   )
   const lockRu =
     module === 'review'
@@ -144,6 +154,8 @@ export function ModuleRunnerPage({ module }) {
               <BtnLabel ru="К уроку" zh="返回课程" />
             </button>
           </EmptyState>
+        ) : showExamIntro ? (
+          <div style={{ minHeight: 320 }} aria-hidden="true" />
         ) : (
           <ExerciseRunner
             key={runKey}
@@ -152,11 +164,39 @@ export function ModuleRunnerPage({ module }) {
             exercises={data.exercises}
             backRequest={backRequestCount}
             onExit={backToLesson}
-            onRepeat={() => setRunKey((k) => k + 1)}
+            onRepeat={() => {
+              setRunKey((k) => k + 1)
+              if (module === 'exam') setExamConfirmed(false)
+            }}
             backTo={`/student/lessons/${lessonId}`}
           />
         )}
       </div>
+      <Modal
+        open={showExamIntro}
+        titleRu="Правила теста"
+        titleEn="Exam rules"
+        titleZh="考试须知"
+        onClose={() => {}}
+        footer={(
+          <>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={backToLesson}>
+              <BtnLabel ru="Выйти из экзамена" en="Exit exam" zh="退出考试" />
+            </button>
+            <button type="button" className="btn btn--sm" onClick={() => setExamConfirmed(true)}>
+              <BtnLabel ru="Продолжить экзамен" en="Continue exam" zh="继续考试" />
+            </button>
+          </>
+        )}
+      >
+        <p>
+          <Bi
+            ru={`Продолжительность теста: ${EXAM_DURATION_MINUTES} мин. Если по истечении времени не все вопросы будут отвечены, экзамен автоматически завершится, а результат будет сохранён.`}
+            en={`Please complete the test within ${EXAM_DURATION_MINUTES} minutes. If not all questions are answered when time runs out, the exam will end automatically and the score will be recorded.`}
+            zh={`请在${EXAM_DURATION_MINUTES}分钟内完成测试，如果${EXAM_DURATION_MINUTES}分钟时没有完成全部题目的作答，会自动退出考试并记录分数。`}
+          />
+        </p>
+      </Modal>
     </div>
   )
 }

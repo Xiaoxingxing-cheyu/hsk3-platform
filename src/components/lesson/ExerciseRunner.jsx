@@ -16,6 +16,7 @@ import { callFunction } from '../../services/supabase/functions.js'
 import { speak, stopSpeaking } from '../../features/speech/speech.js'
 import { ResultScreen } from './ResultScreen.jsx'
 import { localizedField, useLocale } from '../../i18n/index.jsx'
+import { EXAM_DURATION_MS } from '../../config/exam.js'
 
 export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, onRepeat, backTo, backRequest = 0 }) {
   const toast = useToast()
@@ -72,7 +73,17 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
         if (cancelled) return
         setAttemptId(data.attempt.id)
         if (module === 'exam') {
-          const deadline = data.deadline_at ? Date.parse(data.deadline_at) : NaN
+          // The platform limit is 25 minutes by default. For local short tests
+          // VITE_EXAM_DURATION_MINUTES can make the UI limit earlier; never
+          // exceed the server's absolute deadline.
+          const startedAt = Date.parse(data.attempt?.started_at ?? '')
+          const localDeadline = Number.isFinite(startedAt) ? startedAt + EXAM_DURATION_MS : NaN
+          const serverDeadline = data.deadline_at ? Date.parse(data.deadline_at) : NaN
+          const deadline = Number.isFinite(localDeadline)
+            ? Number.isFinite(serverDeadline)
+              ? Math.min(localDeadline, serverDeadline)
+              : localDeadline
+            : serverDeadline
           if (Number.isFinite(deadline)) setExamDeadline(deadline)
         }
 
@@ -189,7 +200,7 @@ export function ExerciseRunner({ lesson, module, exercises, onFinished, onExit, 
   }
   finishRef.current = finish
 
-  // Absolute 25-minute exam deadline. A modal being open does not pause the
+  // Absolute exam deadline. A modal being open does not pause the
   // countdown; the timer is based on the server-provided started_at/deadline.
   useEffect(() => {
     if (module !== 'exam' || !examDeadline) return undefined

@@ -8,6 +8,7 @@ import { getCourse, getLesson, listExercises } from '../../services/supabase/cou
 import { listMyProgress } from '../../services/supabase/progress.js'
 import { MODULE_LABELS } from '../../lib/format.js'
 import { isLessonLocked, LESSON_LOCK_MESSAGE } from '../../lib/lessonAccess.js'
+import { EXAM_DURATION_MINUTES } from '../../config/exam.js'
 import { useLocale } from '../../i18n/index.jsx'
 
 const MODULES = [
@@ -242,6 +243,13 @@ export function LessonPage() {
                 ru={`Комплексная проверка: ${counts.exam} заданий, оценка сохраняется для преподавателя.`}
                 en={`Mixed check: ${counts.exam} tasks, the score is saved for your teacher.`}
                 zh={`综合检测：${counts.exam} 题，成绩将保存供教师查看。`}
+              />
+            </p>
+            <p className="xs muted" style={{ marginTop: 4 }}>
+              <Bi
+                ru={`Тест нужно выполнить за ${EXAM_DURATION_MINUTES} мин.`}
+                en={`Please complete the test within ${EXAM_DURATION_MINUTES} minutes.`}
+                zh={`请在${EXAM_DURATION_MINUTES}分钟内完成测试。`}
               />
             </p>
           </div>
