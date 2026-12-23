@@ -135,3 +135,11 @@ ol {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Netlify's free-tier HUD injects a fixed "Powered by Netlify" iframe after
+   the build. On phones it covers the bottom navigation; the HUD itself offers
+   "Hide this badge", so hide the injected frame for every visitor instead. */
+#nl-badge-frame,
+#nl-hud-frame {
+  display: none !important;
+}
